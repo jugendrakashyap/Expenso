@@ -1,5 +1,7 @@
 main {
   display: flex;
+  background-color: #7857a0;
+  width: 100%;
 }
 
 .sidebar {
@@ -49,6 +51,7 @@ nav {
 .section-2 {
   display: flex;
   flex-direction: column;
+  width: 100%;
 }
 
 .addEntry-container {

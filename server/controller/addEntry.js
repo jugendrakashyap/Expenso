@@ -1,4 +1,5 @@
 const addEntryModel = require("../models/addEntrySchema");
+const installment = require("../models/Installment");
 
 const home = (req, res) => {
   res.json({ message: "This is homepage!" });
@@ -48,4 +49,29 @@ const getIncomeSourceData = async (req, res) => {
   }
 }
 
-module.exports = { home, addEntry, getEntries, getIncomeSourceData };
+const addInstallment = async (req, res) => {
+  try {
+    const { installmentNo, dueDate, EMI, principle, interest, balance, remark } = req.body;
+    console.log(req.body);
+    const data = await installment({ installmentNo, dueDate, EMI, principle, interest, balance, remark });
+    await data.save();
+    res.status(201).json({ message: "Data saved successfully!"})
+  }
+  catch (err) {
+    console.log(err);
+    res.status(500).json({ message: err.message });
+  }
+}
+
+const getInstallments = async (req, res) => {
+  try {
+    const data = await installment.find();
+    console.log(data)
+    res.status(200).json({ message: "Data fetched successfully!", data })
+  }
+  catch (err) {
+    res.status(500).json({ message: err.message })
+  }
+}
+
+module.exports = { home, addEntry, getEntries, getIncomeSourceData, getInstallments, addInstallment };

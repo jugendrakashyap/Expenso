@@ -17,7 +17,7 @@ function Home() {
   useEffect(() => {
 
     const fetchData = async () => {
-      await fetch("http://localhost:4000/getEntries")
+      await fetch("http://localhost:4000/entries")
         .then(async (res) => {
           const response = await res.json();
           setEntries(response.data);
@@ -32,7 +32,7 @@ function Home() {
 
   const getIncomeSourceData = async (value) => {
     setTotalAmount(0)
-    axios.post("http://localhost:4000/getIncomeSourceData", { incomeSource: value })
+    axios.post("http://localhost:4000/income-source-data", { incomeSource: value })
       .then(async (res) => {
         const data = res.data;
         console.log(data)
