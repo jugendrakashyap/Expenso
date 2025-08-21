@@ -22,31 +22,7 @@ const addEntry = async (req, res) => {
 
 const getEntries = async (req, res) => {
   const getEntries = await addEntryModel.find({}, { expenses: 0, expensesType: 0 }).sort({ date: -1 });
-  const getTotalAmount = await addEntryModel.aggregate([
-    {
-      $group: {
-        _id: null, // group all documents
-        totalAmount: { $sum: "$amount" } // sum 'amount' field
-      }
-    }
-  ]);
-  const totalAmount = getTotalAmount[0]?.totalAmount || 0;
-  console.log(totalAmount)
-  console.log(getEntries);
-  res.json({ message: "Data fetched successfuly!", data: getEntries, totalAmount });
-}
-
-const getIncomeSourceData = async (req, res) => {
-  try {
-    const { incomeSource } = req.body;
-    console.log(incomeSource);
-    const getData = await addEntryModel.find({ incomeSource });
-    res.status(200).json(getData);
-  }
-  catch (err) {
-    console.log(err);
-    res.status(500).json({ message: err.message })
-  }
+  res.status(200).json(getEntries);
 }
 
 const addInstallment = async (req, res) => {
@@ -74,4 +50,4 @@ const getInstallments = async (req, res) => {
   }
 }
 
-module.exports = { home, addEntry, getEntries, getIncomeSourceData, getInstallments, addInstallment };
+module.exports = { home, addEntry, getEntries, getInstallments, addInstallment };
