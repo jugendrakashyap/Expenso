@@ -1,0 +1,307 @@
+'use client';
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+import Toast from '@/components/Toast';
+import AddEntry from '@/components/AddEntry';
+import ViewEntry from '@/components/ViewEntry';
+import EditEntry from '@/components/EditEntry';
+import DeleteEntry from '@/components/DeleteEntry';
+
+const Budget = () => {
+  const [allEntries, setAllEntries] = useState([]);
+  const [entries, setEntries] = useState([]);
+  const [entry, setEntry] = useState();
+  const [totalIncome, setTotalIncome] = useState(0);
+  const [totalExpenses, setTotalExpenses] = useState(0);
+  const [petrol, setPetrol] = useState(0);
+  const [ration, setRation] = useState(0);
+  const [rent, setRent] = useState(0);
+  const [essentials, setEssentials] = useState(0);
+  const [id, setId] = useState("");
+  const [filter, setFilter] = useState("All");
+  const [dateFilter, setDateFilter] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [popup, setPopup] = useState("");
+  const [toastMsg, setToastMsg] = useState("Toast message!")
+
+  useEffect(() => {
+    const fetchDrivers = async () => {
+      await axios.get('http://localhost:4000/entries')
+        .then(res => {
+          setAllEntries(res.data);
+          setEntries(res.data);
+
+          let totalAmt = 0;
+          (res.data).map((item) => {
+            totalAmt = totalAmt + item.amount;
+          })
+          setTotalIncome(totalAmt);
+
+          let totalExp = 0;
+          (res.data).map((item) => {
+            (item.expenses).map((exp) => {
+              totalExp = totalExp + parseInt(exp, 10);
+            })
+          })
+          setTotalExpenses(totalExp);
+
+          let petrolAmt = 0;
+          (res.data).map((item) => {
+            (item.expensesType).map((exp, index) => {
+              if (exp == "Petrol") {
+                petrolAmt = petrolAmt + parseInt(item.expenses[index], 10);
+              }
+            })
+          })
+          setPetrol(petrolAmt);
+
+          let rationAmt = 0;
+          (res.data).map((item) => {
+            (item.expensesType).map((exp, index) => {
+              if (exp == "Ration" || exp == "Vegetables") {
+                rationAmt = rationAmt + parseInt(item.expenses[index], 10);
+              }
+            })
+          })
+          setRation(rationAmt);
+
+          let rentAmt = 0;
+          (res.data).map((item) => {
+            (item.expensesType).map((exp, index) => {
+              if (exp == "Home Rent") {
+                rentAmt = rentAmt + parseInt(item.expenses[index], 10);
+              }
+            })
+          })
+          setRent(rentAmt);
+
+          let essentialsAmt = 0;
+          (res.data).map((item) => {
+            (item.expensesType).map((exp, index) => {
+              if (exp == "Home Essentials" || exp == "Gas Cylinder" || exp == "RO filter") {
+                essentialsAmt = essentialsAmt + parseInt(item.expenses[index], 10);
+              }
+            })
+          })
+          setEssentials(essentialsAmt);
+
+        })
+        .catch(error => console.error('Error fetching entries:', error))
+        .finally(() => setLoading(false))
+
+    };
+    fetchDrivers();
+  }, []);
+
+  useEffect(() => {
+    const tempArr = [];
+    allEntries.map((item) => {
+      if (item.incomeSource == filter) tempArr.push(item);
+    })
+    setEntries(tempArr);
+    if (filter == "All") setEntries(allEntries);
+  }, [filter])
+
+  useEffect(() => {
+    const tempArr = [];
+    allEntries.map((item) => {
+      const isoDate = new Date(item.date);
+      const date = [
+        isoDate.getFullYear(),
+        String(isoDate.getMonth() + 1).padStart(2, "0"), // month is 0-based
+        String(isoDate.getDate()).padStart(2, "0")
+      ].join("-");
+      if (dateFilter == date) {
+        tempArr.push(item);
+      }
+    })
+    setEntries(tempArr)
+    if (dateFilter == "") setEntries(allEntries);
+  }, [dateFilter])
+
+
+  if (loading) {
+    return (
+      <div className="p-6 flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  let content;
+  if (popup == "AddEntry") {
+    content = <AddEntry setPopup={setPopup} setToastMsg={setToastMsg} />
+  } else if (popup == "View") {
+    content = <ViewEntry setPopup={setPopup} entry={entry} />
+  } else if (popup == "EditEntry") {
+    content = <EditEntry setPopup={setPopup} id={id} setId={setId} setToastMsg={setToastMsg} entry={entry} />
+  } else if (popup == "DeleteEntry") {
+    content = <DeleteEntry setPopup={setPopup} id={id} setId={setId} setToastMsg={setToastMsg} />
+  } else if (popup == "Toast") {
+    content = <Toast setPopup={setPopup} toastMsg={toastMsg} />
+  }
+
+  return (
+    <div className="p-6">
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-3xl font-bold text-gray-900">Budget Management</h1>
+        <div className="flex space-x-2">
+          <button
+            className="px-4 py-2 rounded-lg bg-blue-600 text-white cursor-pointer"
+            onClick={() => {
+              setPopup("AddEntry");
+            }}
+          >
+            Add Entry
+          </button>
+        </div>
+      </div>
+
+      {/* Show popup */}
+      {content}
+
+      {/* Summary Cards */}
+      <div className="flex flex-wrap-1 gap-6 mb-4">
+        <div className="w-full bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
+          <h3 className="text-sm font-medium text-gray-500 mb-2">Total Income</h3>
+          <p className="text-2xl font-bold text-gray-900">₹{totalIncome}</p>
+          <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
+            <div className="bg-green-600 h-1 rounded-full w-3/4"></div>
+          </div>
+        </div>
+        <div className="w-full bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
+          <h3 className="text-sm font-medium text-gray-500 mb-2">Total Expenses</h3>
+          <p className="text-2xl font-bold text-gray-900">₹{totalExpenses}</p>
+          <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
+            <div className="bg-blue-600 h-1 rounded-full w-1/2"></div>
+          </div>
+        </div>
+        <div className="w-full bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
+          <h3 className="text-sm font-medium text-gray-500 mb-2">Petrol</h3>
+          <p className="text-2xl font-bold text-gray-900">₹{petrol}</p>
+          <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
+            <div className="bg-yellow-600 h-1 rounded-full w-1/2"></div>
+          </div>
+        </div>
+        <div className="w-full bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
+          <h3 className="text-sm font-medium text-gray-500 mb-2">Ration</h3>
+          <p className="text-2xl font-bold text-gray-900">₹{ration}</p>
+          <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
+            <div className="bg-orange-600 h-1 rounded-full w-1/2"></div>
+          </div>
+        </div>
+        <div className="w-full bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
+          <h3 className="text-sm font-medium text-gray-500 mb-2">Home Rent</h3>
+          <p className="text-2xl font-bold text-gray-900">₹{rent}</p>
+          <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
+            <div className="bg-purple-600 h-1 rounded-full w-1/2"></div>
+          </div>
+        </div>
+        <div className="w-full bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
+          <h3 className="text-sm font-medium text-gray-500 mb-2">Home Essentials</h3>
+          <p className="text-2xl font-bold text-gray-900">₹{essentials}</p>
+          <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
+            <div className="bg-pink-600 h-1 rounded-full w-1/2"></div>
+          </div>
+        </div>
+
+      </div>
+
+      {/* Filters */}
+      <div className="bg-white p-4 border-1 border-gray-200 rounded-lg shadow-md mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+          <button className="border border-gray-300 px-4 py-2 rounded-lg bg-gray-200">
+            Filters
+          </button>
+          <input type="text" placeholder="Search" className="border border-gray-400 rounded-lg px-3 py-2" />
+          <input type="date" className="border border-gray-400 rounded-lg px-3 py-2" onChange={(e) => setDateFilter(e.target.value)} />
+          <select className="border border-gray-400 rounded-lg px-3 py-2" onChange={(e) => setFilter(e.target.value)}>
+            <option value={"All"}>All</option>
+            <option value={"Bhai"}>Bhai</option>
+            <option value={"Papa"}>Papa</option>
+            <option value={"Renu"}>Renu</option>
+            <option value={"Sister"}>Sister</option>
+          </select>
+        </div>
+      </div>
+      <div className="bg-white border-1 border-gray-200 rounded-lg shadow-md overflow-hidden">
+        <table className="w-full">
+          <thead className="bg-gray-50">
+            <tr>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Sr. No.</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Income Source</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Remark</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-200">
+            {entries.length != 0 ? entries.map((value, index) => (
+              <tr key={index} className="hover:bg-gray-50">
+                <td className="px-6 py-4 whitespace-nowrap font-medium text-gray-900">{index + 1}</td>
+                <td className="px-6 py-4 whitespace-nowrap text-gray-600">{new Date(value.date).toLocaleDateString("en-IN", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric"
+                })}</td>
+                <td className="px-6 py-4 whitespace-nowrap text-gray-600">{value.amount}</td>
+                <td className="px-6 py-4 whitespace-nowrap text-gray-600">{value.incomeSource}</td>
+                <td className="px-6 py-4 whitespace-nowrap text-gray-600">{value.remark}</td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm">
+                  <button
+                    className="text-blue-600 hover:text-blue-800 mr-3 cursor-pointer"
+                    onClick={() => {
+                      setPopup("View");
+                      setEntry(value)
+
+                    }}
+                  >
+                    View
+                  </button>
+                  <button
+                    className="text-green-600 hover:text-green-800 mr-3 cursor-pointer"
+                    onClick={() => {
+                      setPopup("EditEntry");
+                      setEntry(value)
+                      setId(value._id);
+                    }}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    className="text-red-600 hover:text-red-800 cursor-pointer"
+                    onClick={() => {
+                      setPopup("DeleteEntry");
+                      setEntry(value)
+                      setId(value._id);
+                    }}
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            )) : <tr className="hover:bg-gray-50">
+              <td colSpan={6} className="px-6 py-4 whitespace-nowrap text-gray-600 text-center">No data found</td>
+            </tr>}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Pagination */}
+      <div className="flex justify-between items-center mt-6">
+        <p className="text-gray-600">Showing 1-4 of 4 rides</p>
+        <div className="flex space-x-2">
+          <button className="px-3 py-1 border rounded hover:bg-gray-50">Previous</button>
+          <button className="px-3 py-1 bg-blue-600 text-white rounded">1</button>
+          <button className="px-3 py-1 border rounded hover:bg-gray-50">Next</button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Budget;
