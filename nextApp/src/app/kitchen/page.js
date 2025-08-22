@@ -63,7 +63,7 @@ const Kitchen = () => {
           </div>
         </div>
         <div className="bg-white p-6 rounded-lg shadow">
-          <h3 className="text-sm font-medium text-gray-500 mb-2">Today's Earnings</h3>
+          <h3 className="text-sm font-medium text-gray-500 mb-2">Today&apos;s Earnings</h3>
           <p className="text-2xl font-bold text-gray-900">₹8,450</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
             <div className="bg-blue-600 h-1 rounded-full w-1/2"></div>
