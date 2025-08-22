@@ -7,12 +7,12 @@ const home = (req, res) => {
 
 const addEntry = async (req, res) => {
   try {
-    const { amount, date, expenses, expensesType, incomeSource } = req.body;
+    const { amount, date, incomeSource, remark, expenses, expensesType } = req.body;
 
     console.log(amount, date, expenses, expensesType, incomeSource);
-    const entry = await addEntryModel({ amount, date, expenses, expensesType, incomeSource });
+    const entry = await addEntryModel({ amount, date, incomeSource, remark, expenses, expensesType });
     await entry.save();
-    res.json({ message: "Entry added successfuly!" });
+    res.status(201).json({ message: "Entry added successfuly!" });
   }
   catch (err) {
     console.log("error: " + err);
@@ -20,8 +20,33 @@ const addEntry = async (req, res) => {
   }
 }
 
+const updateEntry = async (req, res) => {
+  try {
+    const { id, amount, date, incomeSource, remark, expenses, expensesType } = req.body;
+    await addEntryModel.findOneAndUpdate({ _id: id }, { $set: { amount, incomeSource, remark, date, expenses, expensesType } });
+    res.status(200).json({ message: "Entry updated successfully!" });
+  }
+  catch (err) {
+    console.log(err);
+    res.status(400).json({ message: err.message });
+  }
+}
+
+const deleteEntry = async (req, res) => {
+  try {
+    const { id } = req.body;
+    console.log(id)
+    await addEntryModel.findOneAndDelete({ _id: id });
+    res.status(200).json({ message: "Entry deleted successfully!" });
+  }
+  catch (err) {
+    console.log(err);
+    res.status(404).json({ message: err.message });
+  }
+}
+
 const getEntries = async (req, res) => {
-  const getEntries = await addEntryModel.find({}, { expenses: 0, expensesType: 0 }).sort({ date: -1 });
+  const getEntries = await addEntryModel.find().sort({ date: -1 });
   res.status(200).json(getEntries);
 }
 
@@ -31,7 +56,7 @@ const addInstallment = async (req, res) => {
     console.log(req.body);
     const data = await installment({ installmentNo, dueDate, EMI, principle, interest, balance, remark });
     await data.save();
-    res.status(201).json({ message: "Data saved successfully!"})
+    res.status(201).json({ message: "Data saved successfully!" })
   }
   catch (err) {
     console.log(err);
@@ -50,4 +75,4 @@ const getInstallments = async (req, res) => {
   }
 }
 
-module.exports = { home, addEntry, getEntries, getInstallments, addInstallment };
+module.exports = { home, addEntry, updateEntry, deleteEntry, getEntries, getInstallments, addInstallment };
