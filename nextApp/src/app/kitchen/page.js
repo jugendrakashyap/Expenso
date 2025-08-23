@@ -1,10 +1,13 @@
 'use client';
 import { useEffect, useState } from 'react';
 import AddBreakfast from '@/components/AddBreakfast';
+import EditBreakfast from '@/components/EditBreakfast';
 import AddFood from '@/components/AddFood';
 import Toast from '@/components/Toast';
+import ViewIngredients from '@/components/ViewIngredients';
 
 const Kitchen = () => {
+  const [loading, setLoading] = useState(true);
   const [popup, setPopup] = useState("");
   const [toastMsg, setToastMsg] = useState("Toast message!")
 
@@ -20,6 +23,7 @@ const Kitchen = () => {
           setBreakfasts(data);
         })
         .catch(err => console.log(err))
+        .finally(() => setTimeout(() => setLoading(false), 200))
     }
     fetchData();
   }, [])
@@ -30,13 +34,28 @@ const Kitchen = () => {
     { id: 3, user: 'Emma Davis', amount: '₹280', method: 'Wallet', status: 'Failed', date: '2024-01-14' },
   ];
 
+  if (loading) {
+    return (
+      <div className="p-6 flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
   let component;
   if (popup == "Breakfast") {
     component = <AddBreakfast setPopup={setPopup} setToastMsg={setToastMsg} />
+  } else if (popup == "EditBreakfast") {
+    component = <EditBreakfast setPopup={setPopup} setToastMsg={setToastMsg} breakfasts={breakfasts} ingredientsIndex={ingredientsIndex} />
   } else if (popup == "Food") {
     component = <AddFood setPopup={setPopup} />
   } else if (popup == "Toast") {
     component = <Toast setPopup={setPopup} toastMsg={toastMsg} />
+  } else if (popup == "ViewIngredients") {
+    component = <ViewIngredients setPopup={setPopup} breakfasts={breakfasts} ingredientsIndex={ingredientsIndex} />
   }
 
   const showIngredients = (index) => {
@@ -84,7 +103,7 @@ const Kitchen = () => {
       <div className="flex gap-6">
 
         {/* Breakfast section */}
-        <div className='w-full p-6 rounded-lg shadow'>
+        <div className='w-full h-fit p-6 rounded-lg shadow'>
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-lg font-semibold">Breakfast 🍳</h3>
             <button
@@ -99,32 +118,28 @@ const Kitchen = () => {
             {breakfasts.map((breakfast, index) => (
               <li
                 key={index}
-                className="flex justify-between px-5 py-3 rounded-lg hover:bg-gray-100 cursor-pointer"
-                onClick={() => showIngredients(index)}
+                className="flex justify-between items-center px-5 py-3 rounded-lg hover:bg-gray-100"
               >
                 <p className="whitespace-nowrap font-medium text-gray-900">{index + 1}. {breakfast.breakfastName}</p>
-                <p className="whitespace-nowrap font-medium text-gray-900">🔽</p>
+                <div className='flex gap-3'>
+                  <button
+                    className="px-3 py-1.5 cursor-pointer rounded-lg underline text-purple-600"
+                    onClick={() => {
+                      setPopup("ViewIngredients");
+                      setIngredientsIndex(index);
+                    }}
+                  >
+                    Ingredients
+                  </button>
+                  <button className="px-3 py-1.5 cursor-pointer rounded-lg underline text-orange-600">Recipe</button>
+                </div>
               </li>
             ))}
-            {ingredientsIndex !== null && (
-              <li>
-                <ul>
-                  {ingredients.map((item, idx) => (
-                    <li
-                      key={idx}
-                      className="flex justify-between px-5 py-3 rounded-lg hover:bg-gray-100"
-                    >
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            )}
           </ul>
         </div>
 
         {/* Food section */}
-        <div className='w-full p-6 rounded-lg shadow'>
+        <div className='w-full h-fit p-6 rounded-lg shadow'>
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-lg font-semibold">Food 🥞</h3>
             <button
@@ -133,36 +148,30 @@ const Kitchen = () => {
             >
               Add Food
             </button>
+            {component}
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                    <input type="checkbox" className="rounded" />
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">User</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                {paymentHistory.map((payment) => (
-                  <tr key={payment.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <input type="checkbox" className="rounded" />
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap font-medium text-gray-900">{payment.user}</td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`px-2 py-1 rounded-full text-xs ${payment.status === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                        }`}>
-                        {payment.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul>
+            {breakfasts.map((breakfast, index) => (
+              <li
+                key={index}
+                className="flex justify-between items-center px-5 py-3 rounded-lg hover:bg-gray-100"
+              >
+                <p className="whitespace-nowrap font-medium text-gray-900">{index + 1}. {breakfast.breakfastName}</p>
+                <div className='flex gap-3'>
+                  <button
+                    className="px-3 py-1.5 cursor-pointer rounded-lg underline text-purple-600"
+                    onClick={() => {
+                      setPopup("ViewIngredients");
+                      setIngredientsIndex(index);
+                    }}
+                  >
+                    Ingredients
+                  </button>
+                  <button className="px-3 py-1.5 cursor-pointer rounded-lg underline text-orange-600">Recipe</button>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </div>

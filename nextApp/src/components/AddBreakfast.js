@@ -5,11 +5,12 @@ export default function AddBreakfast({ setPopup, setToastMsg }) {
     const [breakfastName, setBreakfastName] = useState("");
     const [ingredients, setIngredients] = useState([]);
     const [ingredient, setIngredient] = useState("");
+    const [imgUrl, setImgUrl] = useState(`/images/${breakfastName}.jpg`);
 
     const handlePostRequest = async (e) => {
         e.preventDefault();
         if (!breakfastName) return alert("Please enter breakfast name!")
-        await axios.post("http://localhost:4000/add-breakfast", { breakfastName, ingredients })
+        await axios.post("http://localhost:4000/add-breakfast", { breakfastName, ingredients, imgUrl })
             .then(res => {
                 setPopup("Toast");
                 setToastMsg(res.data.message);
@@ -55,7 +56,7 @@ export default function AddBreakfast({ setPopup, setToastMsg }) {
                     </div>
                     <div className='flex flex-wrap flex-col gap-1'>
                         <label>Ingredients</label>
-                        {ingredients.map((item, index) => <h1 key={index}>{index + 1}. {item}</h1>)}
+                        {ingredients.map((item, index) => <p className='bg-gray-200/60 px-3 py-2 rounded-lg' key={index}>{index + 1}. {item}</p>)}
                         <div className='flex flex-wrap gap-2'>
                             <input
                                 className="border border-gray-400 rounded-lg px-4 py-2 w-60"
@@ -68,7 +69,7 @@ export default function AddBreakfast({ setPopup, setToastMsg }) {
                                 className="rounded-lg px-4 py-2 bg-blue-500 text-white cursor-pointer"
                                 onClick={addIngredient}
                             >
-                                Add Ingredient
+                                Add
                             </button>
                         </div>
                     </div>

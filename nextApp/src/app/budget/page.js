@@ -87,7 +87,7 @@ const Budget = () => {
 
         })
         .catch(error => console.error('Error fetching entries:', error))
-        .finally(() => setLoading(false))
+        .finally(() =>  setTimeout(() => setLoading(false), 200))
 
     };
     fetchDrivers();

@@ -18,11 +18,11 @@ export default function ViewEntry({ setPopup, entry }) {
                         ×
                     </button>
                 </div>
-                <div className='flex flex-col border-t-2 border-gray-400/50 rounded-lg px-20 py-10 gap-5' action="">
+                <div className='flex flex-col border-t-2 border-gray-400/50 rounded-lg px-20 py-10 gap-5'>
                     <div className='flex gap-5'>
                         <div className='flex flex-col gap-1'>
                             <label>Amount</label>
-                            <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg'>{entry.amount}</h1>
+                            <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg'>₹{entry.amount}</h1>
                         </div>
                         <div className='flex flex-col gap-1'>
                             <label>Date</label>
@@ -42,7 +42,7 @@ export default function ViewEntry({ setPopup, entry }) {
                         <div className='flex flex-col gap-2'>
                             <label>Expense amount</label>
                             {(entry.expenses).map((item, index) =>
-                                <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg' key={index}>{item}</h1>
+                                <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg' key={index}>₹{item}</h1>
                             )}
                         </div>
                         <div className='flex flex-col gap-2'>

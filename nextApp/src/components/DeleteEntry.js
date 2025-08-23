@@ -26,7 +26,7 @@ export default function DeleteEntry({ setPopup, id, setId, setToastMsg }) {
                             setPopup("");
                         }}
                     >
-                        Cancel
+                        No
                     </button>
                     <button
                         className="rounded-lg px-4 py-2 bg-red-600 text-white cursor-pointer"
