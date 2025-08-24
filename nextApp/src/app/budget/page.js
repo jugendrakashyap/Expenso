@@ -19,7 +19,7 @@ const Budget = () => {
   const [essentials, setEssentials] = useState(0);
   const [id, setId] = useState("");
   const [filter, setFilter] = useState("All");
-  const [dateFilter, setDateFilter] = useState("");
+  const [monthFilter, setMonthFilter] = useState("");
   const [loading, setLoading] = useState(true);
   const [popup, setPopup] = useState("");
   const [toastMsg, setToastMsg] = useState("Toast message!")
@@ -87,7 +87,7 @@ const Budget = () => {
 
         })
         .catch(error => console.error('Error fetching entries:', error))
-        .finally(() =>  setTimeout(() => setLoading(false), 200))
+        .finally(() => setTimeout(() => setLoading(false), 200))
 
     };
     fetchDrivers();
@@ -105,19 +105,16 @@ const Budget = () => {
   useEffect(() => {
     const tempArr = [];
     allEntries.map((item) => {
-      const isoDate = new Date(item.date);
-      const date = [
-        isoDate.getFullYear(),
-        String(isoDate.getMonth() + 1).padStart(2, "0"), // month is 0-based
-        String(isoDate.getDate()).padStart(2, "0")
-      ].join("-");
-      if (dateFilter == date) {
-        tempArr.push(item);
-      }
+      const date = new Date(item.date);
+      const month = date.getMonth();
+      console.log("month" + month)
+      // if (monthFilter == date) {
+      //   tempArr.push(item);
+      // }
     })
     setEntries(tempArr)
-    if (dateFilter == "") setEntries(allEntries);
-  }, [dateFilter])
+    if (monthFilter == "") setEntries(allEntries);
+  }, [monthFilter])
 
 
   if (loading) {
@@ -217,7 +214,20 @@ const Budget = () => {
             Filters
           </button>
           <input type="text" placeholder="Search" className="border border-gray-400 rounded-lg px-3 py-2" />
-          <input type="date" className="border border-gray-400 rounded-lg px-3 py-2" onChange={(e) => setDateFilter(e.target.value)} />
+          <select className="border border-gray-400 rounded-lg px-3 py-2" onChange={(e) => setMonthFilter(e.target.value)}>
+            <option value={"All"}>Month</option>
+            <option value={"Jan"}>Jan</option>
+            <option value={"Feb"}>Feb</option>
+            <option value={"March"}>March</option>
+            <option value={"April"}>April</option>
+            <option value={"May"}>May</option>
+            <option value={"June"}>June</option>
+            <option value={"July"}>July</option>
+            <option value={"Aug"}>Aug</option>
+            <option value={"Sept"}>Sept</option>
+            <option value={"Nov"}>Nov</option>
+            <option value={"Dec"}>Dec</option>
+          </select>
           <select className="border border-gray-400 rounded-lg px-3 py-2" onChange={(e) => setFilter(e.target.value)}>
             <option value={"All"}>All</option>
             <option value={"Bhai"}>Bhai</option>
@@ -248,7 +258,7 @@ const Budget = () => {
                   month: "short",
                   year: "numeric"
                 })}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-gray-600">{value.amount}</td>
+                <td className="px-6 py-4 whitespace-nowrap text-gray-600">₹{value.amount}</td>
                 <td className="px-6 py-4 whitespace-nowrap text-gray-600">{value.incomeSource}</td>
                 <td className="px-6 py-4 whitespace-nowrap text-gray-600">{value.remark}</td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm">

@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 
 const Sidebar = () => {
@@ -18,11 +19,9 @@ const Sidebar = () => {
     <div className="fixed left-0 top-0 h-full bg-white shadow-xl w-64 z-50">
       {/* App Logo */}
       <div className="p-4 border-b border-gray-100">
-        <div className="flex items-center">
-          <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">
-            H
-          </div>
-          <span className="ml-3 text-xl font-bold text-gray-900">HerRides</span>
+        <div className="flex items-center shadow-xl px-2 py-2 rounded-lg border border-gray-100">
+          <Image className='border border-gray-300/50 rounded-xl shadow-lg' src={"/icon/logo.png"} width={50} height={50} alt="logo" />
+          <span className="ml-3 text-xl font-bold text-green-700">Expenso</span>
         </div>
       </div>
 

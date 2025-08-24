@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import AddBreakfast from '@/components/AddBreakfast';
-import EditBreakfast from '@/components/EditBreakfast';
+import EditFood from '@/components/EditFood';
 import AddFood from '@/components/AddFood';
 import Toast from '@/components/Toast';
 import ViewIngredients from '@/components/ViewIngredients';
@@ -12,37 +11,27 @@ const Kitchen = () => {
   const [toastMsg, setToastMsg] = useState("Toast message!")
 
   const [breakfasts, setBreakfasts] = useState([]);
+  const [category, setCategory] = useState("");
   const [ingredientsIndex, setIngredientsIndex] = useState(null);
   const [ingredientsOf, setIngredientsOf] = useState("");
 
   const [foods, setFoods] = useState([]);
-  console.log(foods.length)
 
   useEffect(() => {
     const fetchData = async () => {
-      await fetch("http://localhost:4000/breakfasts")
-        .then(async res => {
-          const data = await res.json();
-          setBreakfasts(data);
-        })
-        .catch(err => console.log(err))
-
       await fetch("http://localhost:4000/foods")
-        .then(async res => {
+        .then(async (res) => {
           const data = await res.json();
-          setFoods(data);
+          const breakfasts = data.filter(item => item.category === "Breakfast");
+          const foods = data.filter(item => item.category === "Food");
+          setBreakfasts(breakfasts)
+          setFoods(foods);
         })
         .catch(err => console.log(err))
         .finally(() => setTimeout(() => setLoading(false), 200))
     }
     fetchData();
   }, [])
-
-  const paymentHistory = [
-    { id: 1, user: 'Sarah Johnson', amount: '₹450', method: 'UPI', status: 'Completed', date: '2024-01-15' },
-    { id: 2, user: 'John Doe', amount: '₹320', method: 'Card', status: 'Completed', date: '2024-01-15' },
-    { id: 3, user: 'Emma Davis', amount: '₹280', method: 'Wallet', status: 'Failed', date: '2024-01-14' },
-  ];
 
   if (loading) {
     return (
@@ -58,8 +47,8 @@ const Kitchen = () => {
   let component;
   // if (popup == "Breakfast") {
   //   component = <AddBreakfast setPopup={setPopup} setToastMsg={setToastMsg} />
-  // } else if (popup == "EditBreakfast") {
-  //   component = <EditBreakfast setPopup={setPopup} setToastMsg={setToastMsg} breakfasts={breakfasts} ingredientsIndex={ingredientsIndex} />
+  // } else if (popup == "EditFood") {
+  //   component = <EditFood setPopup={setPopup} setToastMsg={setToastMsg} breakfasts={breakfasts} ingredientsIndex={ingredientsIndex} />
   // } else if (popup == "Food") {
   //   component = <AddFood setPopup={setPopup} setToastMsg={setToastMsg} />
   // } else if (popup == "Toast") {
@@ -69,17 +58,14 @@ const Kitchen = () => {
   // }
 
   switch (popup) {
-    case "Breakfast":
-      component = <AddBreakfast setPopup={setPopup} setToastMsg={setToastMsg} />
-      break;
     case "ViewIngredients":
-      component = <ViewIngredients setPopup={setPopup} breakfasts={breakfasts} foods={foods} ingredientsIndex={ingredientsIndex} ingredientsOf={ingredientsOf} />
+      component = <ViewIngredients setPopup={setPopup} breakfasts={breakfasts} foods={foods} category={category} ingredientsIndex={ingredientsIndex} ingredientsOf={ingredientsOf} />
       break;
-    case "EditBreakfast":
-      component = <EditBreakfast setPopup={setPopup} setToastMsg={setToastMsg} breakfasts={breakfasts} ingredientsIndex={ingredientsIndex} />
+    case "EditFood":
+      component = <EditFood setPopup={setPopup} setToastMsg={setToastMsg} category={category} breakfasts={breakfasts} foods={foods} ingredientsIndex={ingredientsIndex} />
       break;
-    case "Food":
-      component = <AddFood setPopup={setPopup} setToastMsg={setToastMsg} />
+    case "addFood":
+      component = <AddFood setPopup={setPopup} setToastMsg={setToastMsg} category={category} />
       break;
     case "Toast":
       component = <Toast setPopup={setPopup} toastMsg={toastMsg} />
@@ -128,7 +114,10 @@ const Kitchen = () => {
             <h3 className="text-lg font-semibold">Breakfast 🍳</h3>
             <button
               className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 cursor-pointer"
-              onClick={() => setPopup("Breakfast")}
+              onClick={() => {
+                setPopup("addFood");
+                setCategory("Breakfast");
+              }}
             >
               Add Breakfast
             </button>
@@ -149,6 +138,7 @@ const Kitchen = () => {
                         setPopup("ViewIngredients");
                         setIngredientsIndex(index);
                         setIngredientsOf("breakfast");
+                        setCategory("Breakfast");
                       }}
                     >
                       Ingredients
@@ -168,7 +158,10 @@ const Kitchen = () => {
             <h3 className="text-lg font-semibold">Food 🥞</h3>
             <button
               className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 cursor-pointer"
-              onClick={() => setPopup("Food")}
+              onClick={() => {
+                setPopup("addFood");
+                setCategory("Food");
+              }}
             >
               Add Food
             </button>
@@ -189,6 +182,7 @@ const Kitchen = () => {
                         setPopup("ViewIngredients");
                         setIngredientsIndex(index);
                         setIngredientsOf("food");
+                        setCategory("Food");
                       }}
                     >
                       Ingredients
