@@ -1,27 +1,43 @@
+import axios from 'axios';
 import { useState, useEffect } from 'react'
 
-export default function AddFood({ setPopup }) {
-    const [items, setItems] = useState([]);
+export default function AddFood({ setPopup, setToastMsg }) {
+    const [foodName, setFoodName] = useState("");
+    const [ingredients, setIngredients] = useState([]);
+    const [ingredient, setIngredient] = useState("");
+    const [imgUrl, setImgUrl] = useState(`/images/${foodName}.jpg`);
 
-    const handlePostRequest = async () => {
-
-    }
-
-    const addItem = (e) => {
+    const handlePostRequest = async (e) => {
         e.preventDefault();
-        let placeholder = `Item ${items.length + 5}`
-        const newItem =
-            <input
-                key={items.length}
-                className="border border-gray-400 rounded-lg px-4 py-2 w-60"
-                type="text"
-                placeholder={placeholder}
-            />
-        setItems([...items, newItem]);
+        if (!foodName) return alert("Please enter food name!")
+        await axios.post("http://localhost:4000/add-food", { foodName, ingredients, imgUrl })
+            .then(res => {
+                setPopup("Toast");
+                setToastMsg(res.data.message);
+            })
+            .catch(err => {
+                setPopup("Toast");
+                setToastMsg(err.message);
+            })
+        setInterval(() => window.location.reload(), 2000)
     }
+
+    const addIngredient = (e) => {
+        e.preventDefault();
+        if (!ingredient) {
+            return alert("Field should not be empty!");
+        }
+        setIngredients([...ingredients, ingredient]);
+        setIngredient("");
+    }
+
+
+    const removeIngredient = (ingredientIndex) => {
+        setIngredients(() => ingredients.filter((_, i) => i !== ingredientIndex));
+    };
     return (
         <div className='w-full h-full absolute z-50 top-0 left-0 flex justify-center items-center bg-gray-300/50'>
-            <div className='max-w-3/4 m-5  bg-white border-2 border-gray-400/50 rounded-lg shadow-xl'>
+            <div className='max-w-3/4 m-5 max-h-screen  bg-white border-2 border-gray-400/50 rounded-lg shadow-xl'>
                 <div className='flex justify-between items-center'>
                     <h1 className='text-lg m-3 text-blue-800 font-semibold'>Add New Food</h1>
                     <button
@@ -39,49 +55,40 @@ export default function AddFood({ setPopup }) {
                         <input
                             className="border border-gray-400 rounded-lg px-4 py-2 w-60"
                             type="text"
-                            placeholder='Enter breakfast name'
+                            placeholder='Enter food name'
+                            onChange={(e) => setFoodName(e.target.value)}
                         />
                     </div>
-                    <div className='flex flex-wrap flex-col gap-1'>
-                        <label>Ingredients</label>
+                    <label className='border-t-2 border-gray-400/50 pt-4 font-medium'>Ingredients</label>
+                    <div className='flex flex-wrap flex-col max-h-96 gap-4'>
+                        {ingredients.map((item, index) =>
+                            <div className='flex gap-1 items-center justify-between min-w-16' key={index}>
+                                <p className='bg-gray-200/60 px-3 py-2 w-full rounded-lg'>{index + 1}. {item}</p>
+                                <div className='text-xl px-3 py-1.5 rounded-lg hover:bg-gray-200 cursor-pointer' onClick={() => removeIngredient(index)}>×</div>
+                            </div>
+                        )}
                         <div className='flex flex-wrap gap-2'>
                             <input
-                                className="border border-gray-400 rounded-lg px-4 py-2 w-60"
+                                className="border border-gray-400 max-w-46 rounded-lg px-4 py-2 w-60"
                                 type="text"
-                                placeholder='Item 1'
+                                placeholder='Ingredient name'
+                                onChange={(e) => setIngredient(e.target.value)}
+                                value={ingredient}
                             />
-                            <input
-                                className="border border-gray-400 rounded-lg px-4 py-2 w-60"
-                                type="text"
-                                placeholder='Item 2'
-                            />
-                            <input
-                                className="border border-gray-400 rounded-lg px-4 py-2 w-60"
-                                type="text"
-                                placeholder='Item 3'
-                            />
-                            <input
-                                className="border border-gray-400 rounded-lg px-4 py-2 w-60"
-                                type="text"
-                                placeholder='Item 4'
-                            />
-                            {items.map((item) => item)}
+                            <button
+                                className="rounded-lg px-3 py-2 bg-blue-500 text-white cursor-pointer"
+                                onClick={addIngredient}
+                            >
+                                Add
+                            </button>
                         </div>
                     </div>
-                    <div className='flex gap-2 mt-3 justify-between'>
-                        <button
-                            className="rounded-lg px-4 py-2 bg-blue-500 text-white cursor-pointer"
-                            onClick={addItem}
-                        >
-                            Add Ingredient
-                        </button>
-                        <button
-                            className="rounded-lg px-4 py-2 bg-green-600 text-white cursor-pointer"
-                            onClick={handlePostRequest}
-                        >
-                            Save
-                        </button>
-                    </div>
+                    <button
+                        className="rounded-lg w-fit px-4 py-2 bg-green-600 text-white cursor-pointer"
+                        onClick={handlePostRequest}
+                    >
+                        Save
+                    </button>
                 </form>
             </div>
         </div>

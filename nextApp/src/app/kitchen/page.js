@@ -12,15 +12,25 @@ const Kitchen = () => {
   const [toastMsg, setToastMsg] = useState("Toast message!")
 
   const [breakfasts, setBreakfasts] = useState([]);
-  const [ingredients, setIngredients] = useState([]);
   const [ingredientsIndex, setIngredientsIndex] = useState(null);
+  const [ingredientsOf, setIngredientsOf] = useState("");
+
+  const [foods, setFoods] = useState([]);
+  console.log(foods.length)
 
   useEffect(() => {
     const fetchData = async () => {
-      await fetch("http://localhost:4000/breakfast")
+      await fetch("http://localhost:4000/breakfasts")
         .then(async res => {
           const data = await res.json();
           setBreakfasts(data);
+        })
+        .catch(err => console.log(err))
+
+      await fetch("http://localhost:4000/foods")
+        .then(async res => {
+          const data = await res.json();
+          setFoods(data);
         })
         .catch(err => console.log(err))
         .finally(() => setTimeout(() => setLoading(false), 200))
@@ -46,26 +56,36 @@ const Kitchen = () => {
   }
 
   let component;
-  if (popup == "Breakfast") {
-    component = <AddBreakfast setPopup={setPopup} setToastMsg={setToastMsg} />
-  } else if (popup == "EditBreakfast") {
-    component = <EditBreakfast setPopup={setPopup} setToastMsg={setToastMsg} breakfasts={breakfasts} ingredientsIndex={ingredientsIndex} />
-  } else if (popup == "Food") {
-    component = <AddFood setPopup={setPopup} />
-  } else if (popup == "Toast") {
-    component = <Toast setPopup={setPopup} toastMsg={toastMsg} />
-  } else if (popup == "ViewIngredients") {
-    component = <ViewIngredients setPopup={setPopup} breakfasts={breakfasts} ingredientsIndex={ingredientsIndex} />
-  }
+  // if (popup == "Breakfast") {
+  //   component = <AddBreakfast setPopup={setPopup} setToastMsg={setToastMsg} />
+  // } else if (popup == "EditBreakfast") {
+  //   component = <EditBreakfast setPopup={setPopup} setToastMsg={setToastMsg} breakfasts={breakfasts} ingredientsIndex={ingredientsIndex} />
+  // } else if (popup == "Food") {
+  //   component = <AddFood setPopup={setPopup} setToastMsg={setToastMsg} />
+  // } else if (popup == "Toast") {
+  //   component = <Toast setPopup={setPopup} toastMsg={toastMsg} />
+  // } else if (popup == "ViewIngredients") {
+  //   component = <ViewIngredients setPopup={setPopup} breakfasts={breakfasts} ingredientsIndex={ingredientsIndex} />
+  // }
 
-  const showIngredients = (index) => {
-    if (ingredientsIndex === index) {
-      setIngredientsIndex(null);
-      setIngredients([]);
-    } else {
-      setIngredientsIndex(index);
-      setIngredients(breakfasts[index].ingredients);
-    }
+  switch (popup) {
+    case "Breakfast":
+      component = <AddBreakfast setPopup={setPopup} setToastMsg={setToastMsg} />
+      break;
+    case "ViewIngredients":
+      component = <ViewIngredients setPopup={setPopup} breakfasts={breakfasts} foods={foods} ingredientsIndex={ingredientsIndex} ingredientsOf={ingredientsOf} />
+      break;
+    case "EditBreakfast":
+      component = <EditBreakfast setPopup={setPopup} setToastMsg={setToastMsg} breakfasts={breakfasts} ingredientsIndex={ingredientsIndex} />
+      break;
+    case "Food":
+      component = <AddFood setPopup={setPopup} setToastMsg={setToastMsg} />
+      break;
+    case "Toast":
+      component = <Toast setPopup={setPopup} toastMsg={toastMsg} />
+      break;
+    default:
+      component = null;
   }
 
   return (
@@ -114,28 +134,32 @@ const Kitchen = () => {
             </button>
             {component}
           </div>
-          <ul className="overflow-x-auto">
-            {breakfasts.map((breakfast, index) => (
-              <li
-                key={index}
-                className="flex justify-between items-center px-5 py-3 rounded-lg hover:bg-gray-100"
-              >
-                <p className="whitespace-nowrap font-medium text-gray-900">{index + 1}. {breakfast.breakfastName}</p>
-                <div className='flex gap-3'>
-                  <button
-                    className="px-3 py-1.5 cursor-pointer rounded-lg underline text-purple-600"
-                    onClick={() => {
-                      setPopup("ViewIngredients");
-                      setIngredientsIndex(index);
-                    }}
-                  >
-                    Ingredients
-                  </button>
-                  <button className="px-3 py-1.5 cursor-pointer rounded-lg underline text-orange-600">Recipe</button>
-                </div>
-              </li>
-            ))}
-          </ul>
+          {breakfasts.length != 0 ?
+            <ul className="border-t-2 border-gray-400/60 py-2">
+              {breakfasts.map((breakfast, index) => (
+                <li
+                  key={index}
+                  className="flex justify-between items-center px-5 py-1 rounded-lg hover:bg-gray-100"
+                >
+                  <p className="font-medium text-gray-900">{index + 1}. {breakfast.breakfastName}</p>
+                  <div className='flex gap-5'>
+                    <button
+                      className="py-1.5 cursor-pointer hover:underline rounded-lg text-purple-600"
+                      onClick={() => {
+                        setPopup("ViewIngredients");
+                        setIngredientsIndex(index);
+                        setIngredientsOf("breakfast");
+                      }}
+                    >
+                      Ingredients
+                    </button>
+                    <button className="py-1.5 cursor-pointer hover:underline rounded-lg text-orange-600">Recipe</button>
+                  </div>
+                </li>
+              ))}
+            </ul> :
+            <p className="flex justify-center h-64 items-center px-5 py-3 rounded-lg hover:bg-gray-100">No data Found</p>
+          }
         </div>
 
         {/* Food section */}
@@ -150,28 +174,32 @@ const Kitchen = () => {
             </button>
             {component}
           </div>
-          <ul>
-            {breakfasts.map((breakfast, index) => (
-              <li
-                key={index}
-                className="flex justify-between items-center px-5 py-3 rounded-lg hover:bg-gray-100"
-              >
-                <p className="whitespace-nowrap font-medium text-gray-900">{index + 1}. {breakfast.breakfastName}</p>
-                <div className='flex gap-3'>
-                  <button
-                    className="px-3 py-1.5 cursor-pointer rounded-lg underline text-purple-600"
-                    onClick={() => {
-                      setPopup("ViewIngredients");
-                      setIngredientsIndex(index);
-                    }}
-                  >
-                    Ingredients
-                  </button>
-                  <button className="px-3 py-1.5 cursor-pointer rounded-lg underline text-orange-600">Recipe</button>
-                </div>
-              </li>
-            ))}
-          </ul>
+          {breakfasts.length != 0 ?
+            <ul className="border-t-2 border-gray-400/60 py-2">
+              {foods.map((food, index) => (
+                <li
+                  key={index}
+                  className="flex justify-between items-center px-5 py-3 rounded-lg hover:bg-gray-100"
+                >
+                  <p className="whitespace-nowrap font-medium text-gray-900">{index + 1}. {food.foodName}</p>
+                  <div className='flex gap-3'>
+                    <button
+                      className="px-3 py-1.5 cursor-pointer rounded-lg text-purple-600"
+                      onClick={() => {
+                        setPopup("ViewIngredients");
+                        setIngredientsIndex(index);
+                        setIngredientsOf("food");
+                      }}
+                    >
+                      Ingredients
+                    </button>
+                    <button className="px-3 py-1.5 cursor-pointer rounded-lg text-orange-600">Recipe</button>
+                  </div>
+                </li>
+              ))}
+            </ul> :
+            <p className="flex justify-center h-64 items-center px-5 py-3 rounded-lg hover:bg-gray-100">No data Found</p>
+          }
         </div>
       </div>
     </div>

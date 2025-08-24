@@ -1,6 +1,7 @@
 import Image from "next/image"
+import { useEffect, useState } from "react"
 
-export default function ViewIngredients({ setPopup, breakfasts, ingredientsIndex }) {
+export default function ViewIngredients({ setPopup, breakfasts, foods, item, ingredientsIndex, ingredientsOf }) {
     return (
         <div className='w-full h-full fixed z-50 top-0 left-0 flex justify-center items-center bg-gray-300/50'>
             <div className='min-w-1/2 m-5 max-h-3/4  bg-white border-2 border-gray-400/50 rounded-lg shadow-xl'>

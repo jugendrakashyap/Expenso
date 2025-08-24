@@ -77,7 +77,7 @@ export default function EditBreakfast({ setPopup, setToastMsg, breakfasts, ingre
                             <div className='flex items-center gap-1'>
                                 <p>{ingredients.length + 1}.</p>
                                 <input
-                                    className="border border-gray-400 rounded-lg px-3 py-2 w-60"
+                                    className="border border-gray-400 max-w-46 rounded-lg px-3 py-2 w-60"
                                     type="text"
                                     placeholder='Enter ingredient name'
                                     onChange={(e) => setIngredient(e.target.value)}
