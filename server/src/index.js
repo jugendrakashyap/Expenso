@@ -3,8 +3,8 @@ const bodyParser = require("body-parser");
 const cors = require("cors");
 const app = express();
 
-const connectDb = require("./config/db")
-const route = require("./routes/routes");
+const connectDb = require("../config/db")
+const route = require("../routes/routes");
 
 connectDb();
 

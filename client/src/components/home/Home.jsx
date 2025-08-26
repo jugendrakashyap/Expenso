@@ -54,7 +54,7 @@ function Home() {
   const handlePostRequest = (e) => {
     e.preventDefault();
 
-    axios.post("http://localhost:4000/addEntry", { amount, date, incomeSource })
+    axios.post("http://localhost:4000/add-entry", { amount, date, incomeSource })
       .then(res => console.log(res.data))
       .catch(err => console.log(err))
 
