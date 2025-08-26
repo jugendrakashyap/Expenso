@@ -4,6 +4,7 @@ import EditFood from '@/components/EditFood';
 import AddFood from '@/components/AddFood';
 import Toast from '@/components/Toast';
 import ViewIngredients from '@/components/ViewIngredients';
+import Recipe from '@/components/Recipe';
 
 const Kitchen = () => {
   const [loading, setLoading] = useState(true);
@@ -61,6 +62,9 @@ const Kitchen = () => {
     case "ViewIngredients":
       component = <ViewIngredients setPopup={setPopup} breakfasts={breakfasts} foods={foods} category={category} ingredientsIndex={ingredientsIndex} ingredientsOf={ingredientsOf} />
       break;
+    case "Recipe":
+      component = <Recipe setPopup={setPopup} />
+      break
     case "EditFood":
       component = <EditFood setPopup={setPopup} setToastMsg={setToastMsg} category={category} breakfasts={breakfasts} foods={foods} ingredientsIndex={ingredientsIndex} />
       break;
@@ -130,7 +134,7 @@ const Kitchen = () => {
                   key={index}
                   className="flex justify-between items-center px-5 py-1 rounded-lg hover:bg-gray-100"
                 >
-                  <p className="font-medium text-gray-900">{index + 1}. {breakfast.breakfastName}</p>
+                  <p className="font-medium text-gray-900">{index + 1}. {breakfast.foodName}</p>
                   <div className='flex gap-5'>
                     <button
                       className="py-1.5 cursor-pointer hover:underline rounded-lg text-purple-600"
@@ -143,7 +147,10 @@ const Kitchen = () => {
                     >
                       Ingredients
                     </button>
-                    <button className="py-1.5 cursor-pointer hover:underline rounded-lg text-orange-600">Recipe</button>
+                    <button
+                      className="py-1.5 cursor-pointer hover:underline rounded-lg text-orange-600"
+                      onClick={() => setPopup("Recipe")}
+                    >Recipe</button>
                   </div>
                 </li>
               ))}

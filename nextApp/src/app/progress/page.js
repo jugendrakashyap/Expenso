@@ -7,7 +7,7 @@ import UserList from '../../components/UserList';
 import UserProfileCard from '../../components/UserProfileCard';
 import RideHistoryTable from '../../components/RideHistoryTable';
 
-const Users = () => {
+const Progress = () => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -229,4 +229,4 @@ const Users = () => {
   );
 };
 
-export default Users;
+export default Progress;

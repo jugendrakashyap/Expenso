@@ -6,7 +6,7 @@ const ViewAllRidesModal = ({ isOpen, onClose }) => {
   const ridesPerPage = 10;
 
   const allRides = [
-    { id: 1, rider: 'Sarah Johnson', driver: 'Mike Wilson', route: 'Airport → Downtown', status: 'Active', time: '10:30 AM', fare: '₹450' },
+    { id: 1, rider: 'JavaScript', driver: 'Mike Wilson', route: 'Airport → Downtown', status: 'Active', time: '10:30 AM', fare: '₹450' },
     { id: 2, rider: 'John Doe', driver: 'Lisa Chen', route: 'Mall → Home', status: 'En Route', time: '11:15 AM', fare: '₹320' },
     { id: 3, rider: 'Emma Davis', driver: 'Tom Brown', route: 'Office → Station', status: 'Waiting', time: '09:45 AM', fare: '₹280' },
     { id: 4, rider: 'Alex Smith', driver: 'Jane Wilson', route: 'Hotel → Airport', status: 'Completed', time: '12:00 PM', fare: '₹520' },

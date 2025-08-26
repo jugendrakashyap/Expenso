@@ -8,7 +8,7 @@ const Sidebar = () => {
 
   const menuItems = [
     { name: 'Dashboard', icon: '📊', path: '/dashboard' },
-    { name: 'User Management', icon: '👥', path: '/users' },
+    { name: 'My Progress', icon: '🖥', path: '/progress' },
     { name: 'My Budget', icon: '💰', path: '/budget' },
     { name: 'My Kitchen', icon: '👨‍🍳', path: '/kitchen' },
     { name: 'Report', icon: '📈', path: '/reports' },

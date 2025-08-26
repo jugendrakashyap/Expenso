@@ -19,7 +19,7 @@ export default function EditEntry({ setPopup, setToastMsg, id, setId, entry }) {
 
     const handlePostRequest = (e) => {
         e.preventDefault();
-        axios.post("http://localhost:4000/update-entry", { id, amount, date, incomeSource, remark, expenses, expensesType })
+        axios.post("https://expenso-zvdm.onrender.com/update-entry", { id, amount, date, incomeSource, remark, expenses, expensesType })
             .then(res => {
                 setPopup("Toast");
                 setToastMsg(res.data.message);
@@ -137,6 +137,7 @@ export default function EditEntry({ setPopup, setToastMsg, id, setId, entry }) {
                                 <option value="Home Essentials">Home Essentials</option>
                                 <option value="Home Rent">Home Rent</option>
                                 <option value="Vegetables">Vegetables</option>
+                                <option value="Takeaway">Takeaway</option>
                             </select>
                         </div>
                         <div className='flex flex-col gap-1'>

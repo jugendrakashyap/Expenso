@@ -14,7 +14,7 @@ export default function AddEntry({ setPopup, setToastMsg }) {
         if(!amount, !date, !incomeSource) {
             return alert("Fill all required fields!");
         }
-        axios.post("http://localhost:4000/entry", { amount, date, incomeSource, remark })
+        axios.post("https://expenso-zvdm.onrender.com/entry", { amount, date, incomeSource, remark })
             .then(res => {
                 setPopup("Toast");
                 setToastMsg(res.data.message);

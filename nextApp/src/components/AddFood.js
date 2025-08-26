@@ -10,7 +10,7 @@ export default function AddFood({ setPopup, setToastMsg, category }) {
     const handlePostRequest = async (e) => {
         e.preventDefault();
         if (!foodName) return alert("Please enter food name!")
-        await axios.post("http://localhost:4000/add-food", {category, foodName, ingredients, imgUrl })
+        await axios.post("https://expenso-zvdm.onrender.com/add-food", {category, foodName, ingredients, imgUrl })
             .then(res => {
                 setPopup("Toast");
                 setToastMsg(res.data.message);

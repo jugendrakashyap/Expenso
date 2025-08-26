@@ -10,7 +10,7 @@ export default function EditFood({ setPopup, setToastMsg, category, breakfasts, 
         object = foods;
     }
     const [id, setId] = useState(object[ingredientsIndex]._id)
-    const [foodName, setBreakfastName] = useState(object[ingredientsIndex].foodName);
+    const [foodName, setFoodName] = useState(object[ingredientsIndex].foodName);
     const [ingredients, setIngredients] = useState(object[ingredientsIndex].ingredients);
     const [ingredient, setIngredient] = useState("");
     const [imgUrl, setImgUrl] = useState(`/images/${foodName}.jpg`);
@@ -18,7 +18,7 @@ export default function EditFood({ setPopup, setToastMsg, category, breakfasts, 
     const handlePostRequest = async (e) => {
         e.preventDefault();
         if (!foodName) return alert("Please enter breakfast name!")
-        await axios.post("http://localhost:4000/update-food", { id, category, foodName, ingredients, imgUrl })
+        await axios.post("https://expenso-zvdm.onrender.com/update-food", { id, category, foodName, ingredients, imgUrl })
             .then(res => {
                 setPopup("Toast");
                 setToastMsg(res.data.message);
@@ -65,7 +65,7 @@ export default function EditFood({ setPopup, setToastMsg, category, breakfasts, 
                                 className="border border-gray-400 rounded-lg px-4 py-2 w-60"
                                 type="text"
                                 placeholder='Enter breakfast name'
-                                onChange={(e) => setBreakfastName(e.target.value)}
+                                onChange={(e) => setFoodName(e.target.value)}
                                 value={foodName}
                             />
                         </div>

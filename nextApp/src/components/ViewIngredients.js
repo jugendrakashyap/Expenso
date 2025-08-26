@@ -26,7 +26,7 @@ export default function ViewIngredients({ setPopup, breakfasts, foods, category,
                     <div className="flex justify-between">
                         <div className="flex items-center gap-10">
                             <Image className="rounded-xl" src={object[ingredientsIndex].imgUrl} width={200} height={200} alt="img" />
-                            <h2 className="text-orange-600 font-medium text-xl">{object[ingredientsIndex].breakfastName}</h2>
+                            <h2 className="text-orange-600 font-medium text-xl">{object[ingredientsIndex].foodName}</h2>
                         </div>
                         <button className="bg-green-600 h-fit cursor-pointer text-white px-3 py-1 rounded" onClick={() => setPopup("EditFood")}>Edit</button>
                     </div>

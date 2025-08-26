@@ -2,10 +2,13 @@ const route = require("express").Router();
 const { signup, login } = require("../controller/authController");
 const { home, addEntry, updateEntry, deleteEntry, getEntries, getInstallments, addInstallment } = require("../controller/addEntry");
 const { addFood, updateFood, getFoods } = require("../controller/kitchen");
+const { learnings } = require("../controller/progress");
 
 route.get("/", home);
 route.post("/signup", signup);
 route.post("/login", login);
+
+route.get('/learnings', learnings)
 
 route.post("/entry", addEntry);
 route.post("/update-entry", updateEntry);

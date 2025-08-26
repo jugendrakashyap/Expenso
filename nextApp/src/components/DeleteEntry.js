@@ -3,7 +3,7 @@ import axios from 'axios'
 export default function DeleteEntry({ setPopup, id, setId, setToastMsg }) {
     const deleteEntry = async () => {
         console.log(id)
-        await axios.post("http://localhost:4000/delete", { id })
+        await axios.post("https://expenso-zvdm.onrender.com/delete", { id })
             .then(res => {
                 setPopup("Toast");
                 setToastMsg(res.data.message);
