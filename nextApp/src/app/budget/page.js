@@ -26,7 +26,7 @@ const Budget = () => {
 
   useEffect(() => {
     const fetchDrivers = async () => {
-      await axios.get('http://localhost:4000/entries')
+      await axios.get('https://expenso-zvdm.onrender.com/entries')
         .then(res => {
           setAllEntries(res.data);
           setEntries(res.data);

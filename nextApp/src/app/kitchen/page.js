@@ -19,7 +19,7 @@ const Kitchen = () => {
 
   useEffect(() => {
     const fetchData = async () => {
-      await fetch("http://localhost:4000/foods")
+      await fetch("https://expenso-zvdm.onrender.com/foods")
         .then(async (res) => {
           const data = await res.json();
           const breakfasts = data.filter(item => item.category === "Breakfast");

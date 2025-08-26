@@ -2,7 +2,7 @@ const addEntryModel = require("../models/addEntrySchema");
 const installment = require("../models/Installment");
 
 const home = (req, res) => {
-  res.json({ message: "This is homepage!" });
+  res.json({ message: "This is '/' route!" });
 }
 
 const addEntry = async (req, res) => {
