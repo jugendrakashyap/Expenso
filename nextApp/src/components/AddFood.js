@@ -6,11 +6,12 @@ export default function AddFood({ setPopup, setToastMsg, category }) {
     const [ingredients, setIngredients] = useState([]);
     const [ingredient, setIngredient] = useState("");
     const [imgUrl, setImgUrl] = useState(`/images/${foodName}.jpg`);
+    const [recipe, setRecipe] = useState([])
 
     const handlePostRequest = async (e) => {
         e.preventDefault();
         if (!foodName) return alert("Please enter food name!")
-        await axios.post("https://expenso-zvdm.onrender.com/add-food", {category, foodName, ingredients, imgUrl })
+        await axios.post("https://expenso-zvdm.onrender.com/add-food", {category, foodName, ingredients, imgUrl, recipe })
             .then(res => {
                 setPopup("Toast");
                 setToastMsg(res.data.message);

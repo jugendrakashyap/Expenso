@@ -5,6 +5,7 @@ import AddFood from '@/components/AddFood';
 import Toast from '@/components/Toast';
 import ViewIngredients from '@/components/ViewIngredients';
 import Recipe from '@/components/Recipe';
+import allItems from '@/components/Items';
 
 const Kitchen = () => {
   const [loading, setLoading] = useState(true);
@@ -13,10 +14,17 @@ const Kitchen = () => {
 
   const [breakfasts, setBreakfasts] = useState([]);
   const [category, setCategory] = useState("");
-  const [ingredientsIndex, setIngredientsIndex] = useState(null);
+  const [foodIndex, setFoodIndex] = useState(null);
   const [ingredientsOf, setIngredientsOf] = useState("");
 
   const [foods, setFoods] = useState([]);
+  const [items, setItems] = useState([]);
+  const [availibility, setAvailability] = useState({
+    all: true,
+    available: false,
+    unavailable: false
+  });
+  const [AllItems, setAllItems] = useState([]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -27,12 +35,33 @@ const Kitchen = () => {
           const foods = data.filter(item => item.category === "Food");
           setBreakfasts(breakfasts)
           setFoods(foods);
+          setAllItems(allItems);
+          setItems(allItems)
         })
         .catch(err => console.log(err))
         .finally(() => setTimeout(() => setLoading(false), 200))
     }
     fetchData();
   }, [])
+
+  // const handleChange = (e) => {
+  //   console.log("before", items)
+  //   const { value, checked } = e.target;
+  //   setAvailability({ all: false, available: false, unavailable: false })
+  //   setAvailability((prev) => ({
+  //     ...prev,
+  //     [value.toLowerCase()]: checked,
+  //   }))
+
+  //   if (availibility.all) {
+  //     setItems(AllItems);
+  //   } else if (availibility.available) {
+  //     setItems(AllItems.filter(item => item.availibility === "Available"));
+  //   } else if (availibility.unavailable) {
+  //     setItems(AllItems.filter(item => item.availibility === "Unavailable"));
+  //   }
+  //   console.log("after", items)
+  // };
 
   if (loading) {
     return (
@@ -46,27 +75,15 @@ const Kitchen = () => {
   }
 
   let component;
-  // if (popup == "Breakfast") {
-  //   component = <AddBreakfast setPopup={setPopup} setToastMsg={setToastMsg} />
-  // } else if (popup == "EditFood") {
-  //   component = <EditFood setPopup={setPopup} setToastMsg={setToastMsg} breakfasts={breakfasts} ingredientsIndex={ingredientsIndex} />
-  // } else if (popup == "Food") {
-  //   component = <AddFood setPopup={setPopup} setToastMsg={setToastMsg} />
-  // } else if (popup == "Toast") {
-  //   component = <Toast setPopup={setPopup} toastMsg={toastMsg} />
-  // } else if (popup == "ViewIngredients") {
-  //   component = <ViewIngredients setPopup={setPopup} breakfasts={breakfasts} ingredientsIndex={ingredientsIndex} />
-  // }
-
   switch (popup) {
     case "ViewIngredients":
-      component = <ViewIngredients setPopup={setPopup} breakfasts={breakfasts} foods={foods} category={category} ingredientsIndex={ingredientsIndex} ingredientsOf={ingredientsOf} />
+      component = <ViewIngredients setPopup={setPopup} breakfasts={breakfasts} foods={foods} category={category} foodIndex={foodIndex} ingredientsOf={ingredientsOf} />
       break;
     case "Recipe":
-      component = <Recipe setPopup={setPopup} />
+      component = <Recipe setPopup={setPopup} recipe={breakfasts[foodIndex].recipe} />
       break
     case "EditFood":
-      component = <EditFood setPopup={setPopup} setToastMsg={setToastMsg} category={category} breakfasts={breakfasts} foods={foods} ingredientsIndex={ingredientsIndex} />
+      component = <EditFood setPopup={setPopup} setToastMsg={setToastMsg} category={category} breakfasts={breakfasts} foods={foods} foodIndex={foodIndex} />
       break;
     case "addFood":
       component = <AddFood setPopup={setPopup} setToastMsg={setToastMsg} category={category} />
@@ -81,39 +98,9 @@ const Kitchen = () => {
   return (
     <div className="p-6">
       <h1 className="text-3xl font-bold text-gray-900 mb-6">My Kitchen</h1>
-
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-        <div className="bg-white p-6 rounded-lg shadow">
-          <h3 className="text-sm font-medium text-gray-500 mb-2">Total Earnings</h3>
-          <p className="text-2xl font-bold text-gray-900">₹1,24,560</p>
-          <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
-            <div className="bg-green-600 h-1 rounded-full w-3/4"></div>
-          </div>
-        </div>
-        <div className="bg-white p-6 rounded-lg shadow">
-          <h3 className="text-sm font-medium text-gray-500 mb-2">Today&apos;s Earnings</h3>
-          <p className="text-2xl font-bold text-gray-900">₹8,450</p>
-          <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
-            <div className="bg-blue-600 h-1 rounded-full w-1/2"></div>
-          </div>
-        </div>
-        <div className="bg-white p-6 rounded-lg shadow">
-          <h3 className="text-sm font-medium text-gray-500 mb-2">Pending Payouts</h3>
-          <p className="text-2xl font-bold text-orange-600">23</p>
-          <p className="text-sm text-gray-600">₹45,230 total</p>
-        </div>
-        <div className="bg-white p-6 rounded-lg shadow">
-          <h3 className="text-sm font-medium text-gray-500 mb-2">Failed Payments</h3>
-          <p className="text-2xl font-bold text-red-600">5</p>
-          <p className="text-sm text-gray-600">₹2,340 total</p>
-        </div>
-      </div>
-
       <div className="flex gap-6">
-
         {/* Breakfast section */}
-        <div className='w-full h-fit p-6 rounded-lg shadow'>
+        <div className='w-full h-fit p-6 border border-gray-200 rounded-lg shadow-xl'>
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-lg font-semibold">Breakfast 🍳</h3>
             <button
@@ -140,7 +127,7 @@ const Kitchen = () => {
                       className="py-1.5 cursor-pointer hover:underline rounded-lg text-purple-600"
                       onClick={() => {
                         setPopup("ViewIngredients");
-                        setIngredientsIndex(index);
+                        setFoodIndex(index);
                         setIngredientsOf("breakfast");
                         setCategory("Breakfast");
                       }}
@@ -149,7 +136,10 @@ const Kitchen = () => {
                     </button>
                     <button
                       className="py-1.5 cursor-pointer hover:underline rounded-lg text-orange-600"
-                      onClick={() => setPopup("Recipe")}
+                      onClick={() => {
+                        setPopup("Recipe")
+                        setFoodIndex(index);
+                      }}
                     >Recipe</button>
                   </div>
                 </li>
@@ -160,7 +150,7 @@ const Kitchen = () => {
         </div>
 
         {/* Food section */}
-        <div className='w-full h-fit p-6 rounded-lg shadow'>
+        <div className='w-full h-fit p-6 border border-gray-200 rounded-lg shadow-xl'>
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-lg font-semibold">Food 🥞</h3>
             <button
@@ -187,14 +177,20 @@ const Kitchen = () => {
                       className="px-3 py-1.5 cursor-pointer rounded-lg text-purple-600"
                       onClick={() => {
                         setPopup("ViewIngredients");
-                        setIngredientsIndex(index);
+                        setFoodIndex(index);
                         setIngredientsOf("food");
                         setCategory("Food");
                       }}
                     >
                       Ingredients
                     </button>
-                    <button className="px-3 py-1.5 cursor-pointer rounded-lg text-orange-600">Recipe</button>
+                    <button
+                      className="py-1.5 cursor-pointer hover:underline rounded-lg text-orange-600"
+                      onClick={() => {
+                        setPopup("Recipe")
+                        setFoodIndex(index)
+                      }}
+                    >Recipe</button>
                   </div>
                 </li>
               ))}
@@ -203,8 +199,76 @@ const Kitchen = () => {
           }
         </div>
       </div>
+
+      {/* Kitchen items section */}
+      <div className='w-full h-fit p-6 border border-gray-200 rounded-lg shadow-xl mt-5'>
+        <div className="flex justify-between items-center mb-4 border-b-2 border-gray-400/60 pb-4">
+          <h3 className="text-lg font-semibold">Items</h3>
+          <button
+            className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 cursor-pointer"
+            onClick={() => {
+              setPopup("addFood");
+              setCategory("Breakfast");
+            }}
+          >
+            Add Item
+          </button>
+        </div>
+
+        {/* Filters */}
+        <div className="bg-white p-4 border-1 border-gray-200 rounded-lg shadow-md mb-6">
+          <div className="flex gap-5 items-center">
+            <button className="px-6 py-2">
+              Filters
+            </button>
+            <input type="text" placeholder="Search by name" className="border border-gray-400 rounded-lg px-3 py-2" />
+            <label className='flex items-center gap-2'>
+              <input
+                className="w-5 h-5"
+                type="checkbox"
+                value="All"
+              // checked={availibility.all}
+              // onChange={handleChange}
+              />
+              All
+            </label>
+            <label className='flex items-center gap-2'>
+              <input
+                className="w-5 h-5"
+                type="checkbox"
+                value="Available"
+              // checked={availibility.available}
+              // onChange={handleChange}
+              />
+              Available
+            </label>
+            <label className='flex items-center gap-2'>
+              <input
+                className="w-5 h-5"
+                type="checkbox"
+                value="Unavailable"
+              // checked={availibility.unavailable}
+              // onChange={handleChange}
+              />
+              Unavailable
+            </label>
+          </div>
+        </div>
+
+        <ul className='flex flex-col flex-wrap gap-3 h-132'>
+          {items.map((item, index) => (
+            <li className='bg-gray-200 rounded px-5 py-3 font-medium text-gray-900' key={index}>{item.name}</li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 };
 
 export default Kitchen;
+
+
+
+
+
+

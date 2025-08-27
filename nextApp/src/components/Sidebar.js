@@ -8,7 +8,7 @@ const Sidebar = () => {
 
   const menuItems = [
     { name: 'Dashboard', icon: '📊', path: '/dashboard' },
-    { name: 'My Progress', icon: '🖥', path: '/progress' },
+    { name: "Study", icon: '🖥', path: '/study' },
     { name: 'My Budget', icon: '💰', path: '/budget' },
     { name: 'My Kitchen', icon: '👨‍🍳', path: '/kitchen' },
     { name: 'Report', icon: '📈', path: '/reports' },
@@ -20,7 +20,7 @@ const Sidebar = () => {
       {/* App Logo */}
       <div className="p-4 border-b border-gray-100">
         <div className="flex items-center shadow-xl px-2 py-2 rounded-lg border border-gray-100">
-          <Image className='border border-gray-300/50 rounded-xl shadow-lg' src={"/icon/logo.png"} width={50} height={50} alt="logo" />
+          <Image className='border border-gray-300/50 rounded-xl shadow-lg' src={"/icon/logo.png"} width={50} height={50} alt="logo" priority />
           <span className="ml-3 text-xl font-bold text-green-700">Expenso</span>
         </div>
       </div>

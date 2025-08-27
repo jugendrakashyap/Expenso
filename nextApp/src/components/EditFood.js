@@ -2,23 +2,27 @@ import axios from 'axios';
 import Image from 'next/image';
 import { useState, useEffect } from 'react'
 
-export default function EditFood({ setPopup, setToastMsg, category, breakfasts, foods, ingredientsIndex }) {
+export default function EditFood({ setPopup, setToastMsg, category, breakfasts, foods, foodIndex }) {
     let object;
     if(category === "Breakfast") {
         object = breakfasts;
     } else if (category === "Food") {
         object = foods;
     }
-    const [id, setId] = useState(object[ingredientsIndex]._id)
-    const [foodName, setFoodName] = useState(object[ingredientsIndex].foodName);
-    const [ingredients, setIngredients] = useState(object[ingredientsIndex].ingredients);
+    const [id, setId] = useState(object[foodIndex]._id)
+    const [foodName, setFoodName] = useState(object[foodIndex].foodName);
+    const [ingredients, setIngredients] = useState(object[foodIndex].ingredients);
     const [ingredient, setIngredient] = useState("");
     const [imgUrl, setImgUrl] = useState(`/images/${foodName}.jpg`);
+    const [recipe, setRecipe] = useState({
+        video: "",
+        steps: []
+    })
 
     const handlePostRequest = async (e) => {
         e.preventDefault();
         if (!foodName) return alert("Please enter breakfast name!")
-        await axios.post("https://expenso-zvdm.onrender.com/update-food", { id, category, foodName, ingredients, imgUrl })
+        await axios.post("https://expenso-zvdm.onrender.com/update-food", { id, category, foodName, ingredients, imgUrl, recipe })
             .then(res => {
                 setPopup("Toast");
                 setToastMsg(res.data.message);
@@ -27,7 +31,7 @@ export default function EditFood({ setPopup, setToastMsg, category, breakfasts, 
                 setPopup("Toast");
                 setToastMsg(err.message);
             })
-        // setInterval(() => window.location.reload(), 2000)
+        setInterval(() => window.location.reload(), 2000)
     }
 
     const addIngredient = (e) => {
@@ -69,7 +73,7 @@ export default function EditFood({ setPopup, setToastMsg, category, breakfasts, 
                                 value={foodName}
                             />
                         </div>
-                        <Image className='rounded-lg' src={object[ingredientsIndex].imgUrl} width={100} height={100} alt="img" />
+                        <Image className='rounded-lg' src={object[foodIndex].imgUrl} width={100} height={100} alt="img" />
                     </div>
                     <label className='border-t-2 border-gray-400/50 pt-4 font-medium'>Ingredients</label>
                     <div className='flex flex-wrap flex-col max-h-96 gap-4'>

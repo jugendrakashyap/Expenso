@@ -2,10 +2,10 @@ import axios from 'axios';
 import Image from 'next/image';
 import { useState, useEffect } from 'react'
 
-export default function Recipe({ setPopup }) {
+export default function Recipe({ setPopup, recipe }) {
     return (
-        <div className='w-full h-full absolute z-50 top-0 left-0 flex justify-center items-center bg-gray-300/50'>
-            <div className='w-3/4 h-3/4 m-5 max-h-screen  bg-white border-2 border-gray-400/50 rounded-lg shadow-xl'>
+        <div className='w-full h-full fixed z-50 top-0 left-0 flex justify-center items-center bg-gray-300/50'>
+            <div className='w-3/4 h-3/4 m-5  bg-white border-2 border-gray-400/50 rounded-lg shadow-xl'>
                 <div className='flex justify-between items-center'>
                     <h1 className='text-lg m-3 text-blue-800 font-semibold'>Recipe</h1>
                     <button
@@ -17,12 +17,12 @@ export default function Recipe({ setPopup }) {
                         ×
                     </button>
                 </div>
-                <div className='flex border-t-2 border-gray-400/50 rounded-lg p-6 gap-5'>
+                <div className='flex h-full pb-24 border-t-2 border-gray-400/50 rounded-lg p-6 gap-5'>
                     <iframe
                         className='rounded-lg'
                         width="50%"
                         height="315"
-                        src="https://www.youtube.com/embed/UXaOuBoatUA?si=7OaLJ-_BH45vmehJ"
+                        src={recipe.video}
                         title="YouTube video player"
                         frameBorder="0"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -30,7 +30,14 @@ export default function Recipe({ setPopup }) {
                         allowFullScreen
                     >
                     </iframe>
-                    <div className='w-1/2 h-60 bg-gray-100'>recipe</div>
+                    <div className='w-1/2 overflow-y-scroll border border-gray-200 shadow-xl p-5 rounded-lg'>
+                        <h3 className="text-lg font-medium mb-3">Steps</h3>
+                        <ul className='flex flex-col gap-2'>
+                            {(recipe.steps).map((step, index) => (
+                                <li className='bg-gray-200 rounded px-5 py-3 font-medium text-gray-900' key={index}>{index + 1}. {step}</li>
+                            ))}
+                        </ul>
+                    </div>
                 </div>
             </div>
         </div>

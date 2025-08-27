@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "HerRides - Super Admin",
+  title: "Expenso",
   description: "HerRides Super Admin Dashboard",
 };
 
