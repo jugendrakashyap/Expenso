@@ -4,7 +4,8 @@ const foodSchema = new mongoose.Schema({
     category: {type: String},
     foodName: { type: String },
     ingredients: { type: Array },
-    imgUrl: { type: String }
+    imgUrl: { type: String },
+    recipe: { type: Array }
 })
 
 const foodModel = new mongoose.model("food", foodSchema);
