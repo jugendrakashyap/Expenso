@@ -5,7 +5,10 @@ const foodSchema = new mongoose.Schema({
     foodName: { type: String },
     ingredients: { type: Array },
     imgUrl: { type: String },
-    recipe: { type: Array }
+    recipe: { 
+        video: { type: String},
+        steps: { type: Array}
+     }
 })
 
 const foodModel = new mongoose.model("food", foodSchema);
