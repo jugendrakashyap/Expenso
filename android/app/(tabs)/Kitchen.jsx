@@ -1,13 +1,16 @@
 import { View, Text, FlatList, TouchableOpacity, ScrollView, TextInput } from 'react-native'
 import Checkbox from "expo-checkbox";
 import { useState, useEffect } from 'react'
+
 import allItems from '../../components/Items';
 import AddFood from '../../components/AddFood';
+import ViewIngredients from '../../components/ViewIngredients';
 
 const Kitchen = () => {
     const [loading, setLoading] = useState(true);
     const [popup, setPopup] = useState("");
-    const [toastMsg, setToastMsg] = useState("Toast message!")
+    const [toastMsg, setToastMsg] = useState("Toast message!");
+    const [visible, setVisible] = useState(false);
 
     const [breakfasts, setBreakfasts] = useState([]);
     const [category, setCategory] = useState("");
@@ -22,7 +25,6 @@ const Kitchen = () => {
         unavailable: false
     });
     const [AllItems, setAllItems] = useState([]);
-    const [visible, setVisible] = useState(false);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -42,21 +44,21 @@ const Kitchen = () => {
         fetchData();
     }, [visible])
 
-    if (loading) {
-        return (
-            <View className="p-6 flex items-center justify-center min-h-screen">
-                <View className="text-center">
-                    <View className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></View>
-                    <Text className="text-gray-600">Loading...</Text>
-                </View>
-            </View>
-        );
-    }
+    // if (loading) {
+    //     return (
+    //         <View className="p-6 flex items-center justify-center min-h-screen">
+    //             <View className="text-center">
+    //                 <View className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></View>
+    //                 <Text className="text-gray-600">Loading...</Text>
+    //             </View>
+    //         </View>
+    //     );
+    // }
 
     let component;
     switch (popup) {
         case "ViewIngredients":
-            component = <ViewIngredients setPopup={setPopup} breakfasts={breakfasts} foods={foods} category={category} foodIndex={foodIndex} ingredientsOf={ingredientsOf} />
+            component = <ViewIngredients setPopup={setPopup} visible={visible} setVisible={setVisible} breakfasts={breakfasts} foods={foods} category={category} foodIndex={foodIndex} ingredientsOf={ingredientsOf} />
             break;
         case "Recipe":
             component = <Recipe setPopup={setPopup} recipe={breakfasts[foodIndex].recipe} />
@@ -87,7 +89,6 @@ const Kitchen = () => {
                                 setPopup("addFood");
                                 setVisible(true)
                                 setCategory("Breakfast");
-                                console.log("working")
                             }}
                         >
                             <Text className="text-white font-medium">Add Breakfast</Text>
@@ -107,12 +108,13 @@ const Kitchen = () => {
                                 <View className='flex flex-row gap-5'>
                                     <TouchableOpacity
                                         className=""
-                                    // onPress={() => {
-                                    //     setPopup("ViewIngredients");
-                                    //     setFoodIndex(index);
-                                    //     setIngredientsOf("breakfast");
-                                    //     setCategory("Breakfast");
-                                    // }}
+                                        onPress={() => {
+                                            setPopup("ViewIngredients");
+                                            setVisible(true)
+                                            setFoodIndex(index);
+                                            setIngredientsOf("breakfast");
+                                            setCategory("Breakfast");
+                                        }}
                                     >
                                         <Text className="underline text-purple-600">Ingredients</Text>
                                     </TouchableOpacity>

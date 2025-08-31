@@ -1,7 +1,7 @@
-import Image from "next/image"
-import { useEffect, useState } from "react"
+import { View, Text, TouchableOpacity, Image, Modal, ScrollView, FlatList } from "react-native";
 
-export default function ViewIngredients({ setPopup, breakfasts, foods, category, item, foodIndex, ingredientsOf }) {
+export default function ViewIngredients({ setPopup, visible, setVisible, breakfasts, foods, category, item, foodIndex, ingredientsOf }) {
+    let assets = './assets';
     let object;
     if (category === "Breakfast") {
         object = breakfasts;
@@ -10,34 +10,54 @@ export default function ViewIngredients({ setPopup, breakfasts, foods, category,
     }
 
     return (
-        <div className='w-full h-full fixed z-50 top-0 left-0 flex justify-center items-center bg-gray-300/50'>
-            <div className='min-w-1/2 m-5 max-h-3/4  bg-white border-2 border-gray-400/50 rounded-lg shadow-xl'>
-                <div className='flex justify-between items-center'>
-                    <h1 className='text-lg m-3 text-blue-800 font-semibold'>Ingredients</h1>
-                    <button
-                        className='w-10 h-10 border border-gray-400/40 rounded-lg m-3 text-3xl cursor-pointer pb-1'
-                        onClick={() => {
-                            setPopup("")
-                        }}
-                    >
-                        ×
-                    </button>
-                </div>
-                <div className='flex flex-col border-t-2 border-gray-400/50 rounded-lg px-15 py-5 gap-5'>
-                    <div className="flex justify-between">
-                        <div className="flex items-center gap-10">
-                            <Image className="rounded-xl" src={object[foodIndex].imgUrl} width={200} height={200} alt="img" priority />
-                            <h2 className="text-orange-600 font-medium text-xl">{object[foodIndex].foodName}</h2>
-                        </div>
-                        <button className="bg-green-600 h-fit cursor-pointer text-white px-3 py-1 rounded" onClick={() => setPopup("EditFood")}>Edit</button>
-                    </div>
-                    <div className='flex flex-wrap flex-col border-t-2 border-gray-400/50 pt-6 max-h-65 gap-2'>
-                        {(object[foodIndex].ingredients).map((item, index) =>
-                            <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg' key={index}>{index + 1}. {item}</h1>
-                        )}
-                    </div>
-                </div>
-            </div>
-        </div>
+        <Modal
+            className='w-full h-screen bg-red-200 z-40 absolute top-24 flex justify-center items-center'
+            transparent
+            animationType='fade'
+            visible={visible}
+            onRequestClose={() => setVisible(false)}
+        >
+            <View className="flex-1 px-3 bg-black/50 justify-center items-center" >
+                <View className='bg-white w-96 rounded-lg px-6 py-2'>
+                    <View className='flex flex-row border-b-2 border-gray-400/50 p-2 justify-between items-center'>
+                        <Text className='text-lg text-blue-800 font-semibold'>Ingredients</Text>
+                        <TouchableOpacity
+                            className='w-10 h-10 flex items-center justify-center border border-gray-400 rounded-lg pb-1'
+                            onPress={() => {
+                                setPopup("")
+                            }}
+                        >
+                            <Text className="text-4xl">×</Text>
+                        </TouchableOpacity>
+                    </View>
+                    <View className='flex flex-col rounded-lg py-3 gap-3'>
+                        <View className="flex flex-row justify-between items-start">
+                            <View className="flex flex-col items-center gap-2">
+                                <Image className="rounded-xl w-32 h-32" source={require('../assets/images/Poha.jpg')} />
+                                <Text className="text-orange-600 font-medium text-xl">{object[foodIndex].foodName}</Text>
+                            </View>
+                            <TouchableOpacity
+                                className="bg-green-600 h-fit cursor-pointer text-white px-3 py-1 rounded"
+                                onPress={() => setPopup("EditFood")}
+                            >
+                                <Text className="text-white font-semibold text-center">Edit</Text>
+                            </TouchableOpacity>
+                        </View>
+                        <FlatList
+                            className="border-t-2 border-gray-400/50 pt-2 max-h-96"
+                            data={object[foodIndex].ingredients}
+                            renderItem={({ item, index }) => (
+                                <View
+                                    key={index}
+                                    className="px-3 py-3 mt-3 shadow border border-gray-200 rounded-lg bg-gray-100"
+                                >
+                                    <Text className='' key={index}>{index + 1}. {item}</Text>
+                                </View>
+                            )}
+                        />
+                    </View>
+                </View>
+            </View>
+        </Modal>
     )
 }
