@@ -74,7 +74,7 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
                                         type="number"
                                         name="amount"
                                         onChange={(e) => setAmount(Number(e.target.value))}
-                                        placeholder='Enter Ammount'
+                                        placeholder='Enter Amount'
                                         value={amount}
                                     />
                                 </View>
@@ -115,28 +115,29 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
                                 </View>
                             </View>
 
-                            <View className='flex flex-wrap items-end gap-5 border-t-2 border-gray-400/50 pt-6 mt-4'>
-                                <View className='flex flex-col gap-2'>
+                            <View className='flex flex-row justify-between gap-5 border-t-2 border-gray-400/50 pt-6 mt-4'>
+                                <View className='flex flex-col w-32 gap-2'>
                                     <Text>Expense amount</Text>
                                     {expenses.map((item, index) =>
                                         <Text className='bg-gray-200/60 px-3 py-2 rounded-lg' key={index}>{item}</Text>
                                     )}
                                     <TextInput
-                                        className="border border-gray-400 rounded-lg px-4 py-2 w-60"
+                                        className="border border-gray-400 rounded-lg px-2 py-2 w-32"
                                         type='number'
-                                        placeholder='Enter expense amount'
+                                        placeholder='Expense amount'
                                         onChange={(e) => setExpense(e.target.value)}
                                         value={expense}
                                     />
                                 </View>
-                                <View className='flex flex-col gap-2'>
+                                <View className='flex flex-col w-1/2 gap-2'>
                                     <Text>Expense type</Text>
                                     {expensesType.map((item, index) =>
                                         <Text className='bg-gray-200/60 px-3 py-2 rounded-lg' key={index}>{item}</Text>
                                     )}
                                     <TextInput
-                                        className="border border-gray-400 rounded-lg px-4 py-2 w-60"
+                                        className="border border-gray-400 rounded-lg px-4 py-2 w-full"
                                         name=""
+                                        placeholder='Expense type'
                                         onChange={(e) => setExpenseType(e.target.value)}
                                         value={expenseType}
                                     >
@@ -148,23 +149,21 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
                                         <option value="Vegetables">Vegetables</option>
                                         <option value="Takeaway">Takeaway</option> */}
                                     </TextInput>
-                                </View>
-                                <View className='flex flex-col gap-1'>
                                     <Text>Custom expense type (Optional)</Text>
                                     <TextInput
-                                        className="border border-gray-400 rounded-lg px-4 py-2 w-60"
+                                        className="border border-gray-400 rounded-lg px-4 py-2 w-full"
                                         type='text'
                                         placeholder='Enter expense type'
                                         onChange={(e) => setExpenseType(e.target.value)}
                                         value={expenseType}
                                     />
+                                    <TouchableOpacity
+                                        className="rounded-lg h-fit flex items-center px-4 py-2 bg-blue-500 text-white cursor-pointer"
+                                        onClick={addExpense}
+                                    >
+                                        <Text className="text-white">Add</Text>
+                                    </TouchableOpacity>
                                 </View>
-                                <TouchableOpacity
-                                    className="rounded-lg h-fit px-4 py-2 bg-blue-500 text-white cursor-pointer"
-                                    onClick={addExpense}
-                                >
-                                    <Text className="text-white">Add</Text>
-                                </TouchableOpacity>
                             </View>
 
                             <View className='flex flex-row justify-between gap-2 border-t-2 border-gray-400/50 pt-6 mt-4'>
