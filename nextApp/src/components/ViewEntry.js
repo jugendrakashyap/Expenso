@@ -1,9 +1,21 @@
+import { useEffect, useState } from "react";
+
 export default function ViewEntry({ setPopup, entry }) {
+    const [totalExpense, setTotalExpense] = useState(0);
     const formattedDate = new Date(entry.date).toLocaleDateString('en-IN', {
         day: "2-digit",
         month: "short",
         year: "numeric"
     });
+
+    useEffect(() => {
+        let sum = 0;
+        entry.expenses.map(item => {
+            sum += parseInt(item);
+            setTotalExpense(sum);
+        })
+    }, [])
+
     return (
         <div className='w-full h-full fixed z-50 top-0 left-0 flex justify-center items-center bg-gray-300/50'>
             <div className='min-w-1/2 m-5  bg-white border-2 border-gray-400/50 rounded-lg shadow-xl'>
@@ -38,12 +50,18 @@ export default function ViewEntry({ setPopup, entry }) {
                         </div>
                     </div>
 
-                    <div className='flex items-end gap-5 border-t-2 border-gray-400/50 pt-6 mt-4'>
+                    <div className='flex gap-5 border-t-2 border-gray-400/50 pt-6 mt-4'>
                         <div className='flex flex-col gap-2'>
                             <label>Expense amount</label>
                             {(entry.expenses).map((item, index) =>
                                 <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg' key={index}>₹{item}</h1>
                             )}
+                            <div className="border-t border-black pt-2">
+                                <h1 className={totalExpense == entry.amount ? "bg-gray-200/60 text-green-600 px-3 py-2 rounded-lg" : "bg-gray-200/60 text-red-600 px-3 py-2 rounded-lg"}
+                                >
+                                    <span className='text-black'>Total = </span>₹{totalExpense}
+                                </h1>
+                            </div>
                         </div>
                         <div className='flex flex-col gap-2'>
                             <label>Expense type</label>

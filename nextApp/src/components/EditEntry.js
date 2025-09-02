@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import axios from 'axios';
 
 export default function EditEntry({ setPopup, setToastMsg, id, setId, entry }) {
@@ -14,6 +14,7 @@ export default function EditEntry({ setPopup, setToastMsg, id, setId, entry }) {
     const [remark, setRemark] = useState("N/A");
     const [expenses, setExpenses] = useState(entry.expenses);
     const [expense, setExpense] = useState("");
+    const [totalExpense, setTotalExpense] = useState(0);
     const [expensesType, setExpensesType] = useState(entry.expensesType);
     const [expenseType, setExpenseType] = useState("");
 
@@ -42,6 +43,22 @@ export default function EditEntry({ setPopup, setToastMsg, id, setId, entry }) {
         setExpense("");
         setExpenseType("");
     }
+
+    useEffect(() => {
+        let sum = 0;
+        expenses.map(item => {
+            sum += parseInt(item);
+            setTotalExpense(sum);
+        })
+    }, [])
+
+    const removeExpense = (expenseIndex) => {
+        console.log(expenseIndex)
+        setExpenses(() => expenses.filter((_, i) => i !== expenseIndex));
+        setExpensesType(() => expensesType.filter((_, i) => i !== expenseIndex));
+        console.log(expenses)
+    };
+
     return (
         <div className='w-full h-full fixed z-50 top-0 left-0 flex justify-center items-center bg-gray-300/50'>
             <div className='min-w-1/2 m-5  bg-white border-2 border-gray-400/50 rounded-lg shadow-xl'>
@@ -110,7 +127,10 @@ export default function EditEntry({ setPopup, setToastMsg, id, setId, entry }) {
                         <div className='flex flex-col gap-2'>
                             <label>Expense amount</label>
                             {expenses.map((item, index) =>
-                                <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg' key={index}>{item}</h1>
+                                <div className='flex gap-1 items-center justify-between min-w-16' key={index}>
+                                    <h1 className='bg-gray-200/60 px-3 py-2 w-full rounded-lg' key={index}>₹{item}</h1>
+                                    <div className='text-xl px-3 py-1.5 rounded-lg text-red-600 hover:bg-gray-200 cursor-pointer' onClick={() => removeExpense(index)}>×</div>
+                                </div>
                             )}
                             <input
                                 className="border border-gray-400 rounded-lg px-4 py-2 w-60"
@@ -141,6 +161,10 @@ export default function EditEntry({ setPopup, setToastMsg, id, setId, entry }) {
                             </select>
                         </div>
                         <div className='flex flex-col gap-1'>
+                            <h1 className={totalExpense == amount ? "bg-gray-200/60 text-green-600 px-3 py-2 rounded-lg" : "bg-gray-200/60 text-red-600 px-3 py-2 rounded-lg"}
+                            >
+                                <span className='text-black'>Total = </span>₹{totalExpense}
+                            </h1>
                             <label>Custom expense type (Optional)</label>
                             <input
                                 className="border border-gray-400 rounded-lg px-4 py-2 w-60"

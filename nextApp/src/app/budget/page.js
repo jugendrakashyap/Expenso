@@ -24,6 +24,12 @@ const Budget = () => {
   const [popup, setPopup] = useState("");
   const [toastMsg, setToastMsg] = useState("Toast message!")
 
+  const [percentTotalExp, setPercentTotalExp] = useState("");
+  const [percentPetrolAmt, setPercentPetrolAmt] = useState("");
+  const [percentRationAmt, setPercentRationAmt] = useState("");
+  const [percentRentAmt, setPercentRentAmt] = useState("");
+  const [percentEssentialsAmt, setPercentEssentialsAmt] = useState("");
+
   useEffect(() => {
     const fetchDrivers = async () => {
       await axios.get('https://expenso-zvdm.onrender.com/entries')
@@ -43,6 +49,7 @@ const Budget = () => {
               totalExp = totalExp + parseInt(exp, 10);
             })
           })
+          setPercentTotalExp(`${parseInt(totalExp*100/totalAmt)}%`);
           setTotalExpenses(totalExp);
 
           let petrolAmt = 0;
@@ -53,6 +60,7 @@ const Budget = () => {
               }
             })
           })
+          setPercentPetrolAmt(`${parseInt(petrolAmt*100/totalAmt)}%`);
           setPetrol(petrolAmt);
 
           let rationAmt = 0;
@@ -63,6 +71,7 @@ const Budget = () => {
               }
             })
           })
+          setPercentRationAmt(`${parseInt(rationAmt*100/totalAmt)}%`);
           setRation(rationAmt);
 
           let rentAmt = 0;
@@ -73,6 +82,7 @@ const Budget = () => {
               }
             })
           })
+          setPercentRentAmt(`${parseInt(rentAmt*100/totalAmt)}%`);
           setRent(rentAmt);
 
           let essentialsAmt = 0;
@@ -83,6 +93,7 @@ const Budget = () => {
               }
             })
           })
+          setPercentEssentialsAmt(`${parseInt(essentialsAmt*100/totalAmt)}%`);
           setEssentials(essentialsAmt);
 
         })
@@ -166,42 +177,42 @@ const Budget = () => {
           <h3 className="text-sm font-medium text-gray-500 mb-2">Total Income</h3>
           <p className="text-2xl font-bold text-gray-900">₹{totalIncome}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
-            <div className="bg-green-600 h-1 rounded-full w-3/4"></div>
+            <div className="bg-green-600 h-1 rounded-full w-full"></div>
           </div>
         </div>
         <div className="w-full bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Total Expenses</h3>
           <p className="text-2xl font-bold text-gray-900">₹{totalExpenses}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
-            <div className="bg-blue-600 h-1 rounded-full w-1/2"></div>
+            <div className="bg-blue-600 h-1 rounded-full" style={{ width: percentTotalExp }}></div>
           </div>
         </div>
         <div className="w-full bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Petrol</h3>
           <p className="text-2xl font-bold text-gray-900">₹{petrol}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
-            <div className="bg-yellow-600 h-1 rounded-full w-1/2"></div>
+            <div className="bg-yellow-600 h-1 rounded-full" style={{ width: percentPetrolAmt }}></div>
           </div>
         </div>
         <div className="w-full bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Ration</h3>
           <p className="text-2xl font-bold text-gray-900">₹{ration}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
-            <div className="bg-orange-600 h-1 rounded-full w-1/2"></div>
+            <div className="bg-orange-600 h-1 rounded-full" style={{ width: percentRationAmt }}></div>
           </div>
         </div>
         <div className="w-full bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Home Rent</h3>
           <p className="text-2xl font-bold text-gray-900">₹{rent}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
-            <div className="bg-purple-600 h-1 rounded-full w-1/2"></div>
+            <div className="bg-purple-600 h-1 rounded-full" style={{ width: percentRentAmt }}></div>
           </div>
         </div>
         <div className="w-full bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Home Essentials</h3>
           <p className="text-2xl font-bold text-gray-900">₹{essentials}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
-            <div className="bg-pink-600 h-1 rounded-full w-1/2"></div>
+            <div className="bg-pink-600 h-1 rounded-full" style={{ width: percentEssentialsAmt }}></div>
           </div>
         </div>
 
