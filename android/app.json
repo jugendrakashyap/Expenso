@@ -16,7 +16,8 @@
         "foregroundImage": "./assets/icon/logo.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "package": "com.jugendrakashyap.Expenso"
     },
     "web": {
       "bundler": "metro",
@@ -37,6 +38,12 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "afdb6955-33db-4769-bf85-bb21c2dbe238"
+      }
     }
   }
 }

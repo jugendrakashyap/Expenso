@@ -12,7 +12,8 @@ const Budget = () => {
   const [entries, setEntries] = useState([]);
   const [entry, setEntry] = useState();
   const [totalIncome, setTotalIncome] = useState(0);
-  const [totalExpenses, setTotalExpenses] = useState(0);
+  const [totalAmount, setTotalAmount] = useState(0);
+  const [Vegetables, setVegetables] = useState(0);
   const [petrol, setPetrol] = useState(0);
   const [ration, setRation] = useState(0);
   const [rent, setRent] = useState(0);
@@ -24,7 +25,7 @@ const Budget = () => {
   const [popup, setPopup] = useState("");
   const [toastMsg, setToastMsg] = useState("Toast message!")
 
-  const [percentTotalExp, setPercentTotalExp] = useState("");
+  const [percentVeg, setPercentVeg] = useState("");
   const [percentPetrolAmt, setPercentPetrolAmt] = useState("");
   const [percentRationAmt, setPercentRationAmt] = useState("");
   const [percentRentAmt, setPercentRentAmt] = useState("");
@@ -43,14 +44,15 @@ const Budget = () => {
           })
           setTotalIncome(totalAmt);
 
-          let totalExp = 0;
+          let vegAmt = 0;
           (res.data).map((item) => {
-            (item.expenses).map((exp) => {
-              totalExp = totalExp + parseInt(exp, 10);
+            (item.expensesType).map((veg, index) => {
+              if (veg == "Vegetables" || veg == "Grocery")
+              vegAmt = vegAmt + parseInt(item.expenses[index], 10);
             })
           })
-          setPercentTotalExp(`${parseInt(totalExp*100/totalAmt)}%`);
-          setTotalExpenses(totalExp);
+          setPercentVeg(`${parseInt(vegAmt * 100 / totalAmt)}%`);
+          setVegetables(vegAmt);
 
           let petrolAmt = 0;
           (res.data).map((item) => {
@@ -60,7 +62,7 @@ const Budget = () => {
               }
             })
           })
-          setPercentPetrolAmt(`${parseInt(petrolAmt*100/totalAmt)}%`);
+          setPercentPetrolAmt(`${parseInt(petrolAmt * 100 / totalAmt)}%`);
           setPetrol(petrolAmt);
 
           let rationAmt = 0;
@@ -71,7 +73,7 @@ const Budget = () => {
               }
             })
           })
-          setPercentRationAmt(`${parseInt(rationAmt*100/totalAmt)}%`);
+          setPercentRationAmt(`${parseInt(rationAmt * 100 / totalAmt)}%`);
           setRation(rationAmt);
 
           let rentAmt = 0;
@@ -82,19 +84,28 @@ const Budget = () => {
               }
             })
           })
-          setPercentRentAmt(`${parseInt(rentAmt*100/totalAmt)}%`);
+          setPercentRentAmt(`${parseInt(rentAmt * 100 / totalAmt)}%`);
           setRent(rentAmt);
 
           let essentialsAmt = 0;
           (res.data).map((item) => {
             (item.expensesType).map((exp, index) => {
-              if (exp == "Home Essentials" || exp == "Gas Cylinder" || exp == "RO filter") {
+              if (exp == "Home Essentials" || exp == "Gas Cylinder" || exp == "RO filter" || exp == "Bike Transportation") {
                 essentialsAmt = essentialsAmt + parseInt(item.expenses[index], 10);
               }
             })
           })
-          setPercentEssentialsAmt(`${parseInt(essentialsAmt*100/totalAmt)}%`);
+          setPercentEssentialsAmt(`${parseInt(essentialsAmt * 100 / totalAmt)}%`);
           setEssentials(essentialsAmt);
+
+          let temp = 0;
+          (res.data).map(item => {
+            (item.expenses).map(amt => {
+              temp = temp + parseInt(amt);
+            })
+          })
+          let other = temp - vegAmt - petrolAmt - rationAmt - rentAmt - essentialsAmt;
+          console.log(other)
 
         })
         .catch(error => console.error('Error fetching entries:', error))
@@ -118,15 +129,19 @@ const Budget = () => {
     allEntries.map((item) => {
       const date = new Date(item.date);
       const month = date.getMonth();
-      console.log("month" + month)
-      // if (monthFilter == date) {
-      //   tempArr.push(item);
-      // }
+      if (monthFilter == month) {
+        tempArr.push(item);
+      }
     })
     setEntries(tempArr)
-    if (monthFilter == "") setEntries(allEntries);
+    if (monthFilter == "All") setEntries(allEntries);
   }, [monthFilter])
 
+  useEffect(() => {
+    let totalAmt = 0;
+    entries.map(item => totalAmt = totalAmt + item.amount);
+    setTotalAmount(totalAmt)
+  }, [entries])
 
   if (loading) {
     return (
@@ -181,35 +196,35 @@ const Budget = () => {
           </div>
         </div>
         <div className="w-full bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
-          <h3 className="text-sm font-medium text-gray-500 mb-2">Total Expenses</h3>
-          <p className="text-2xl font-bold text-gray-900">₹{totalExpenses}</p>
+          <h3 className="text-sm font-medium text-gray-500 mb-2">Grocery - {percentVeg}</h3>
+          <p className="text-2xl font-bold text-gray-900">₹{Vegetables}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
-            <div className="bg-blue-600 h-1 rounded-full" style={{ width: percentTotalExp }}></div>
+            <div className="bg-blue-600 h-1 rounded-full" style={{ width: percentVeg }}></div>
           </div>
         </div>
         <div className="w-full bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
-          <h3 className="text-sm font-medium text-gray-500 mb-2">Petrol</h3>
+          <h3 className="text-sm font-medium text-gray-500 mb-2">Petrol - {percentPetrolAmt}</h3>
           <p className="text-2xl font-bold text-gray-900">₹{petrol}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
             <div className="bg-yellow-600 h-1 rounded-full" style={{ width: percentPetrolAmt }}></div>
           </div>
         </div>
         <div className="w-full bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
-          <h3 className="text-sm font-medium text-gray-500 mb-2">Ration</h3>
+          <h3 className="text-sm font-medium text-gray-500 mb-2">Ration - {percentRationAmt}</h3>
           <p className="text-2xl font-bold text-gray-900">₹{ration}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
             <div className="bg-orange-600 h-1 rounded-full" style={{ width: percentRationAmt }}></div>
           </div>
         </div>
         <div className="w-full bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
-          <h3 className="text-sm font-medium text-gray-500 mb-2">Home Rent</h3>
+          <h3 className="text-sm font-medium text-gray-500 mb-2">Home Rent - {percentRentAmt}</h3>
           <p className="text-2xl font-bold text-gray-900">₹{rent}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
             <div className="bg-purple-600 h-1 rounded-full" style={{ width: percentRentAmt }}></div>
           </div>
         </div>
         <div className="w-full bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
-          <h3 className="text-sm font-medium text-gray-500 mb-2">Home Essentials</h3>
+          <h3 className="text-sm font-medium text-gray-500 mb-2">Home Essentials - {percentEssentialsAmt}</h3>
           <p className="text-2xl font-bold text-gray-900">₹{essentials}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
             <div className="bg-pink-600 h-1 rounded-full" style={{ width: percentEssentialsAmt }}></div>
@@ -227,17 +242,18 @@ const Budget = () => {
           <input type="text" placeholder="Search" className="border border-gray-400 rounded-lg px-3 py-2" />
           <select className="border border-gray-400 rounded-lg px-3 py-2" onChange={(e) => setMonthFilter(e.target.value)}>
             <option value={"All"}>Month</option>
-            <option value={"Jan"}>Jan</option>
-            <option value={"Feb"}>Feb</option>
-            <option value={"March"}>March</option>
-            <option value={"April"}>April</option>
-            <option value={"May"}>May</option>
-            <option value={"June"}>June</option>
-            <option value={"July"}>July</option>
-            <option value={"Aug"}>Aug</option>
-            <option value={"Sept"}>Sept</option>
-            <option value={"Nov"}>Nov</option>
-            <option value={"Dec"}>Dec</option>
+            {/* <option value={0}>Jan</option>
+            <option value={1}>Feb</option>
+            <option value={2}>March</option>
+            <option value={3}>April</option> */}
+            <option value={4}>May</option>
+            <option value={5}>June</option>
+            <option value={6}>July</option>
+            <option value={7}>Aug</option>
+            <option value={8}>Sept</option>
+            {/* <option value={9}>Oct</option>
+            <option value={10}>Nov</option>
+            <option value={11}>Dec</option> */}
           </select>
           <select className="border border-gray-400 rounded-lg px-3 py-2" onChange={(e) => setFilter(e.target.value)}>
             <option value={"All"}>All</option>
@@ -263,16 +279,16 @@ const Budget = () => {
           <tbody className="divide-y divide-gray-200">
             {entries.length != 0 ? entries.map((value, index) => (
               <tr key={index} className="hover:bg-gray-50">
-                <td className="px-6 py-4 whitespace-nowrap font-medium text-gray-900">{index + 1}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-gray-600">{new Date(value.date).toLocaleDateString("en-IN", {
+                <td className="px-6 py-4 font-medium text-gray-900">{index + 1}</td>
+                <td className="px-6 py-4 text-gray-600">{new Date(value.date).toLocaleDateString("en-IN", {
                   day: "2-digit",
                   month: "short",
                   year: "numeric"
                 })}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-gray-600">₹{value.amount}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-gray-600">{value.incomeSource}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-gray-600">{value.remark}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm">
+                <td className="px-6 py-4 text-gray-600">₹{value.amount}</td>
+                <td className="px-6 py-4 text-gray-600">{value.incomeSource}</td>
+                <td className="px-6 py-4 text-gray-600">{value.remark}</td>
+                <td className="px-6 py-4 text-sm">
                   <button
                     className="text-blue-600 hover:text-blue-800 mr-3 cursor-pointer"
                     onClick={() => {
@@ -306,8 +322,17 @@ const Budget = () => {
                 </td>
               </tr>
             )) : <tr className="hover:bg-gray-50">
-              <td colSpan={6} className="px-6 py-4 whitespace-nowrap text-gray-600 text-center">No data found</td>
+              <td colSpan={6} className="px-6 py-4 text-gray-600 text-center">No data found</td>
             </tr>}
+
+            <tr className="hover:bg-gray-50">
+              <td className="px-6 py-4 font-medium text-gray-900"></td>
+              <td className="py-4 float-right font-medium text-gray-600">Total : </td>
+              <td className="px-6 py-4 font-medium text-green-600">₹{totalAmount}</td>
+              <td className="px-6 py-4 text-gray-600"></td>
+              <td className="px-6 py-4 text-gray-600"></td>
+              <td className="px-6 py-4 text-sm"></td>
+            </tr>
           </tbody>
         </table>
       </div>
