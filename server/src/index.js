@@ -11,7 +11,7 @@ connectDb();
 app.use(express.json());
 // app.use(bodyParser.json());
 // app.use(bodyParser.urlencoded({ extended: true }));
-app.use(cors({ origin: "*"}));
+app.use(cors({ origin: "https://expenso-zvdm.onrender.com"}));
 
 
 app.use("/", route);
