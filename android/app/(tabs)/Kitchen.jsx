@@ -19,7 +19,7 @@ const Kitchen = () => {
 
     const [foods, setFoods] = useState([]);
     const [items, setItems] = useState([]);
-    const [availibility, setAvailability] = useState({
+    const [availability, setAvailability] = useState({
         all: true,
         available: false,
         unavailable: false
@@ -219,7 +219,7 @@ const Kitchen = () => {
                                 <Checkbox
                                     className="w-5 h-5 border border-gray-400"
                                     value={true}
-                                // checked={availibility.all}
+                                // checked={availability.all}
                                 // onChange={handleChange}
                                 />
                                 <Text>All</Text>
@@ -228,7 +228,7 @@ const Kitchen = () => {
                                 <Checkbox
                                     className="w-5 h-5 border border-gray-400"
                                     value={false}
-                                // checked={availibility.available}
+                                // checked={availability.available}
                                 // onChange={handleChange}
                                 />
                                 <Text>Available</Text>
@@ -237,7 +237,7 @@ const Kitchen = () => {
                                 <Checkbox
                                     className="w-5 h-5 border border-gray-400"
                                     value={false}
-                                // checked={availibility.unavailable}
+                                // checked={availability.unavailable}
                                 // onChange={handleChange}
                                 />
                                 <Text>Unavailable</Text>

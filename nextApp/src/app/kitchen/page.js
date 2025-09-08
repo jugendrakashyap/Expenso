@@ -5,7 +5,7 @@ import AddFood from '@/components/AddFood';
 import Toast from '@/components/Toast';
 import ViewIngredients from '@/components/ViewIngredients';
 import Recipe from '@/components/Recipe';
-import allItems from '@/components/Items';
+// import allItems from '@/components/Items';
 
 const Kitchen = () => {
   const [loading, setLoading] = useState(true);
@@ -19,7 +19,7 @@ const Kitchen = () => {
 
   const [foods, setFoods] = useState([]);
   const [items, setItems] = useState([]);
-  const [availibility, setAvailability] = useState({
+  const [availability, setAvailability] = useState({
     all: true,
     available: false,
     unavailable: false
@@ -35,33 +35,21 @@ const Kitchen = () => {
           const foods = data.filter(item => item.category === "Food");
           setBreakfasts(breakfasts)
           setFoods(foods);
-          setAllItems(allItems);
-          setItems(allItems)
+        })
+        .catch(err => console.log(err))
+        // .finally(() => setTimeout(() => setLoading(false), 200))
+
+      await fetch("http://localhost:4000/kitchen-items")
+        .then(async (res) => {
+          const data = await res.json();
+          setAllItems(data);
+          setItems(data)
         })
         .catch(err => console.log(err))
         .finally(() => setTimeout(() => setLoading(false), 200))
     }
     fetchData();
   }, [])
-
-  // const handleChange = (e) => {
-  //   console.log("before", items)
-  //   const { value, checked } = e.target;
-  //   setAvailability({ all: false, available: false, unavailable: false })
-  //   setAvailability((prev) => ({
-  //     ...prev,
-  //     [value.toLowerCase()]: checked,
-  //   }))
-
-  //   if (availibility.all) {
-  //     setItems(AllItems);
-  //   } else if (availibility.available) {
-  //     setItems(AllItems.filter(item => item.availibility === "Available"));
-  //   } else if (availibility.unavailable) {
-  //     setItems(AllItems.filter(item => item.availibility === "Unavailable"));
-  //   }
-  //   console.log("after", items)
-  // };
 
   if (loading) {
     return (
@@ -77,7 +65,7 @@ const Kitchen = () => {
   let component;
   switch (popup) {
     case "ViewIngredients":
-      component = <ViewIngredients setPopup={setPopup} breakfasts={breakfasts} foods={foods} category={category} foodIndex={foodIndex} ingredientsOf={ingredientsOf} />
+      component = <ViewIngredients setPopup={setPopup} items={items} breakfast={breakfasts[foodIndex]} food={foods[foodIndex]} category={category} />
       break;
     case "Recipe":
       component = <Recipe setPopup={setPopup} recipe={breakfasts[foodIndex].recipe} />
@@ -119,9 +107,9 @@ const Kitchen = () => {
               {breakfasts.map((breakfast, index) => (
                 <li
                   key={index}
-                  className="flex justify-between items-center px-5 py-1 rounded-lg hover:bg-gray-100"
+                  className="flex justify-between gap-3 items-center px-5 py-1 rounded-lg hover:bg-gray-100"
                 >
-                  <p className="font-medium text-gray-900">{index + 1}. {breakfast.foodName}</p>
+                  <p className="whitespace-nowrap font-medium text-gray-900">{index + 1}. {breakfast.foodName}</p>
                   <div className='flex gap-5'>
                     <button
                       className="py-1.5 cursor-pointer hover:underline rounded-lg text-purple-600"
@@ -226,9 +214,11 @@ const Kitchen = () => {
               <input
                 className="w-5 h-5"
                 type="checkbox"
-                value="All"
-              // checked={availibility.all}
-              // onChange={handleChange}
+                checked={availability.all}
+                onChange={() => {
+                  setAvailability({ all: true, available: false, unavailable: false })
+                  setItems(AllItems);
+                }}
               />
               All
             </label>
@@ -236,9 +226,11 @@ const Kitchen = () => {
               <input
                 className="w-5 h-5"
                 type="checkbox"
-                value="Available"
-              // checked={availibility.available}
-              // onChange={handleChange}
+                checked={availability.available}
+                onChange={() => {
+                  setAvailability({ all: false, available: true, unavailable: false })
+                  setItems(AllItems.filter(item => item.availability === true))
+                }}
               />
               Available
             </label>
@@ -246,9 +238,11 @@ const Kitchen = () => {
               <input
                 className="w-5 h-5"
                 type="checkbox"
-                value="Unavailable"
-              // checked={availibility.unavailable}
-              // onChange={handleChange}
+                checked={availability.unavailable}
+                onChange={() => {
+                  setAvailability({ all: false, available: false, unavailable: true })
+                  setItems(AllItems.filter(item => item.availability === false))
+                }}
               />
               Unavailable
             </label>
@@ -257,7 +251,7 @@ const Kitchen = () => {
 
         <ul className='flex flex-col flex-wrap gap-3 h-132'>
           {items.map((item, index) => (
-            <li className='bg-gray-200 rounded px-5 py-3 font-medium text-gray-900' key={index}>{item.name}</li>
+            <li className={`bg-gray-200 rounded px-5 py-3 font-medium ${item.availability == true ? "text-green-600" : "text-red-600"}`} key={index}>{item.name}</li>
           ))}
         </ul>
       </div>

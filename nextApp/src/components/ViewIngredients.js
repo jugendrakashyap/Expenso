@@ -1,12 +1,15 @@
+import { Concert_One } from "next/font/google";
 import Image from "next/image"
 import { useEffect, useState } from "react"
 
-export default function ViewIngredients({ setPopup, breakfasts, foods, category, item, foodIndex, ingredientsOf }) {
+export default function ViewIngredients({ setPopup, breakfast, food, category, items }) {
+    const availableItems = items.map(item => item.availability == true ? item.name : null).filter(item => item != null);
+
     let object;
-    if (category === "Breakfast") {
-        object = breakfasts;
+    if (category === "Breakfast") { 
+        object = breakfast;
     } else if (category === "Food") {
-        object = foods;
+        object = food;
     }
 
     return (
@@ -26,14 +29,14 @@ export default function ViewIngredients({ setPopup, breakfasts, foods, category,
                 <div className='flex flex-col border-t-2 border-gray-400/50 rounded-lg px-15 py-5 gap-5'>
                     <div className="flex justify-between">
                         <div className="flex items-center gap-10">
-                            <Image className="rounded-xl" src={object[foodIndex].imgUrl} width={200} height={200} alt="img" priority />
-                            <h2 className="text-orange-600 font-medium text-xl">{object[foodIndex].foodName}</h2>
+                            <Image className="rounded-xl" src={object.imgUrl} width={200} height={200} alt="img" priority />
+                            <h2 className="text-orange-600 font-medium text-xl">{object.foodName}</h2>
                         </div>
                         <button className="bg-green-600 h-fit cursor-pointer text-white px-3 py-1 rounded" onClick={() => setPopup("EditFood")}>Edit</button>
                     </div>
                     <div className='flex flex-wrap flex-col border-t-2 border-gray-400/50 pt-6 max-h-65 gap-2'>
-                        {(object[foodIndex].ingredients).map((item, index) =>
-                            <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg' key={index}>{index + 1}. {item}</h1>
+                        {(object.ingredients).map((item, index) =>
+                            <h1 className={`bg-gray-200/60 px-3 py-2 rounded-lg ${availableItems.includes(item) ? "text-green-600" : "text-red-600"}`} key={index}>{index + 1}. {item}</h1>
                         )}
                     </div>
                 </div>

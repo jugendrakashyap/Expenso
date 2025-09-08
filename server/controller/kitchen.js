@@ -1,10 +1,11 @@
 const foodModel = require("../models/foodSchema");
+const kitchenItemModel = require("../models/kitchenItemSchema");
 
 const addFood = async (req, res) => {
     try {
-        const {category, foodName, ingredients, imgUrl, recipe } = req.body;
+        const { category, foodName, ingredients, imgUrl, recipe } = req.body;
         if (!foodName) return res.status(400).json({ message: "Not getting food name from body!" })
-        const data = await foodModel({category, foodName, ingredients, imgUrl, recipe });
+        const data = await foodModel({ category, foodName, ingredients, imgUrl, recipe });
         data.save();
         res.status(201).json({ message: "Food saved successfully!" });
     }
@@ -34,4 +35,14 @@ const getFoods = async (req, res) => {
     }
 }
 
-module.exports = { addFood, updateFood, getFoods };
+const getKitchenItems = async (req, res) => {
+    try {
+        const data = await kitchenItemModel.find();
+        res.status(200).json(data);
+    }
+    catch (err) {
+        res.status(400).json({ message: err.message });
+    }
+}
+
+module.exports = { addFood, updateFood, getFoods, getKitchenItems };

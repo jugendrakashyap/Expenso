@@ -187,43 +187,43 @@ const Budget = () => {
       {content}
 
       {/* Summary Cards */}
-      <div className="flex flex-wrap-1 gap-6 mb-4">
-        <div className="w-full bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
+      <div className="flex flex-wrap gap-5 mb-4">
+        <div className="min-w-fit w-40 bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Total Income</h3>
           <p className="text-2xl font-bold text-gray-900">₹{totalIncome}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
             <div className="bg-green-600 h-1 rounded-full w-full"></div>
           </div>
         </div>
-        <div className="w-full bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
+        <div className="min-w-fit w-40 bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Grocery - {percentVeg}</h3>
           <p className="text-2xl font-bold text-gray-900">₹{Vegetables}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
             <div className="bg-blue-600 h-1 rounded-full" style={{ width: percentVeg }}></div>
           </div>
         </div>
-        <div className="w-full bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
+        <div className="min-w-fit w-40 bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Petrol - {percentPetrolAmt}</h3>
           <p className="text-2xl font-bold text-gray-900">₹{petrol}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
             <div className="bg-yellow-600 h-1 rounded-full" style={{ width: percentPetrolAmt }}></div>
           </div>
         </div>
-        <div className="w-full bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
+        <div className="min-w-fit w-40 bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Ration - {percentRationAmt}</h3>
           <p className="text-2xl font-bold text-gray-900">₹{ration}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
             <div className="bg-orange-600 h-1 rounded-full" style={{ width: percentRationAmt }}></div>
           </div>
         </div>
-        <div className="w-full bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
+        <div className="min-w-fit w-40 bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Home Rent - {percentRentAmt}</h3>
           <p className="text-2xl font-bold text-gray-900">₹{rent}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
             <div className="bg-purple-600 h-1 rounded-full" style={{ width: percentRentAmt }}></div>
           </div>
         </div>
-        <div className="w-full bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
+        <div className="min-w-fit w-40 bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Home Essentials - {percentEssentialsAmt}</h3>
           <p className="text-2xl font-bold text-gray-900">₹{essentials}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
@@ -272,7 +272,7 @@ const Budget = () => {
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Income Source</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Remark</th>
+              {/* <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Remark</th> */}
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
             </tr>
           </thead>
@@ -287,7 +287,7 @@ const Budget = () => {
                 })}</td>
                 <td className="px-6 py-4 text-gray-600">₹{value.amount}</td>
                 <td className="px-6 py-4 text-gray-600">{value.incomeSource}</td>
-                <td className="px-6 py-4 text-gray-600">{value.remark}</td>
+                {/* <td className="px-6 py-4 text-gray-600">{value.remark}</td> */}
                 <td className="px-6 py-4 text-sm">
                   <button
                     className="text-blue-600 hover:text-blue-800 mr-3 cursor-pointer"
