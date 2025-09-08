@@ -105,7 +105,7 @@ const Budget = () => {
             })
           })
           let other = temp - vegAmt - petrolAmt - rationAmt - rentAmt - essentialsAmt;
-          console.log(other)
+          console.log("Other amount: ", other)
 
         })
         .catch(error => console.error('Error fetching entries:', error))
@@ -339,7 +339,7 @@ const Budget = () => {
 
       {/* Pagination */}
       <div className="flex justify-between items-center mt-6">
-        <p className="text-gray-600">Showing 1-4 of 4 rides</p>
+        <p className="text-gray-600">Showing 1-10 entries</p>
         <div className="flex space-x-2">
           <button className="px-3 py-1 border rounded hover:bg-gray-50">Previous</button>
           <button className="px-3 py-1 bg-blue-600 text-white rounded">1</button>

@@ -11,7 +11,6 @@ export default function EditEntry({ setPopup, setToastMsg, id, setId, entry }) {
     ].join("-");
     const [date, setDate] = useState(formattedDate);
     const [incomeSource, setIncomeSource] = useState(entry.incomeSource);
-    const [remark, setRemark] = useState("N/A");
     const [expenses, setExpenses] = useState(entry.expenses);
     const [expense, setExpense] = useState("");
     const [totalExpense, setTotalExpense] = useState(0);
@@ -20,7 +19,7 @@ export default function EditEntry({ setPopup, setToastMsg, id, setId, entry }) {
 
     const handlePostRequest = (e) => {
         e.preventDefault();
-        axios.post("https://expenso-zvdm.onrender.com/update-entry", { id, amount, date, incomeSource, remark, expenses, expensesType })
+        axios.post("https://expenso-zvdm.onrender.com/update-entry", { id, amount, date, incomeSource, expenses, expensesType })
             .then(res => {
                 setPopup("Toast");
                 setToastMsg(res.data.message);
@@ -50,7 +49,7 @@ export default function EditEntry({ setPopup, setToastMsg, id, setId, entry }) {
             sum += parseInt(item);
             setTotalExpense(sum);
         })
-    }, [])
+    }, [expenses])
 
     const removeExpense = (expenseIndex) => {
         console.log(expenseIndex)
@@ -110,16 +109,6 @@ export default function EditEntry({ setPopup, setToastMsg, id, setId, entry }) {
                                 <option value="Renu">Renu</option>
                                 <option value="Sister">Sister</option>
                             </select>
-                        </div>
-                        <div className='flex flex-col gap-1'>
-                            <label>Remark</label>
-                            <input
-                                className="border border-gray-400 rounded-lg px-4 py-2 w-60"
-                                type="text"
-                                placeholder='Enter remark'
-                                onChange={(e) => setRemark(e.target.value)}
-                                value={remark}
-                            />
                         </div>
                     </div>
 

@@ -5,7 +5,6 @@ import AddFood from '@/components/AddFood';
 import Toast from '@/components/Toast';
 import ViewIngredients from '@/components/ViewIngredients';
 import Recipe from '@/components/Recipe';
-// import allItems from '@/components/Items';
 
 const Kitchen = () => {
   const [loading, setLoading] = useState(true);

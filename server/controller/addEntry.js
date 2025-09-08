@@ -7,10 +7,10 @@ const home = (req, res) => {
 
 const addEntry = async (req, res) => {
   try {
-    const { amount, date, incomeSource, remark, expenses, expensesType } = req.body;
+    const { amount, date, incomeSource, expenses, expensesType } = req.body;
 
     console.log(amount, date, expenses, expensesType, incomeSource);
-    const entry = await addEntryModel({ amount, date, incomeSource, remark, expenses, expensesType });
+    const entry = await addEntryModel({ amount, date, incomeSource, expenses, expensesType });
     await entry.save();
     res.status(201).json({ message: "Entry added successfuly!" });
   }
@@ -23,7 +23,7 @@ const addEntry = async (req, res) => {
 const updateEntry = async (req, res) => {
   try {
     const { id, amount, date, incomeSource, remark, expenses, expensesType } = req.body;
-    await addEntryModel.findOneAndUpdate({ _id: id }, { $set: { amount, incomeSource, remark, date, expenses, expensesType } });
+    await addEntryModel.findOneAndUpdate({ _id: id }, { $set: { amount, date, incomeSource, expenses, expensesType } });
     res.status(200).json({ message: "Entry updated successfully!" });
   }
   catch (err) {

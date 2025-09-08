@@ -4,7 +4,6 @@ const addEntrySchema = new mongoose.Schema({
     amount: { type: Number },
     date: { type: Date },
     incomeSource: { type: String },
-    remark: { type: String },
     expenses: { type: Array },
     expensesType: { type: Array }
 })
