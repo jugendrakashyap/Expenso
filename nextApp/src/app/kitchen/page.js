@@ -38,7 +38,7 @@ const Kitchen = () => {
         .catch(err => console.log(err))
         // .finally(() => setTimeout(() => setLoading(false), 200))
 
-      await fetch("http://localhost:4000/kitchen-items")
+      await fetch("https://expenso-zvdm.onrender.com/kitchen-items")
         .then(async (res) => {
           const data = await res.json();
           setAllItems(data);
