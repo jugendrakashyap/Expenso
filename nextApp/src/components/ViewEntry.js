@@ -44,10 +44,6 @@ export default function ViewEntry({ setPopup, entry }) {
                             <label>Income Source</label>
                             <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg'>{entry.incomeSource}</h1>
                         </div>
-                        <div className='flex flex-col gap-1'>
-                            <label>Remark</label>
-                            <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg'>{entry.remark}</h1>
-                        </div>
                     </div>
 
                     <div className='flex gap-5 border-t-2 border-gray-400/50 pt-6 mt-4'>
