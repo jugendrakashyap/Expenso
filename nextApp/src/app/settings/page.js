@@ -6,6 +6,7 @@ const Settings = () => {
 
   const tabs = [
     { id: 'general', name: 'General', icon: '⚙️' },
+    { id: 'profile', name: 'Profile', icon: '👤' },
     { id: 'security', name: 'Security', icon: '🔒' },
     { id: 'roles', name: 'Roles & Permissions', icon: '👥' },
     { id: 'api', name: 'API Keys', icon: '🔑' },
@@ -24,11 +25,10 @@ const Settings = () => {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`w-full flex items-center px-4 py-3 text-left rounded-lg mb-2 transition-colors ${
-                  activeTab === tab.id
+                className={`w-full flex items-center px-4 py-3 text-left rounded-lg mb-2 transition-colors ${activeTab === tab.id
                     ? 'bg-blue-600 text-white'
                     : 'text-gray-700 hover:bg-gray-100'
-                }`}
+                  }`}
               >
                 <span className="mr-3">{tab.icon}</span>
                 {tab.name}
@@ -56,6 +56,32 @@ const Settings = () => {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Support Contact</label>
                   <input type="email" defaultValue="support@herrides.com" className="w-full border rounded-lg px-3 py-2" />
+                </div>
+                <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                  Save Changes
+                </button>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'profile' && (
+            <div>
+              <h2 className="text-xl font-semibold mb-4">Profile</h2>
+              <div className="space-y-6">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Name</label>
+                  <input type="text" defaultValue="Jugendra Kashyap" className="w-full border rounded-lg px-3 py-2" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Phone</label>
+                  <div className="flex">
+                    <p className='border-y border-l rounded-tl-lg rounded-bl-lg px-3 py-2 bg-gray-100'>+91</p>
+                    <input type="number" defaultValue="7217205976" disabled={true} className="w-full border rounded-tr-lg rounded-br-lg px-3 py-2 bg-gray-100" />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                  <input type="email" defaultValue="kjugendra63@gmail.com" disabled={true} className="w-full border rounded-lg px-3 py-2 bg-gray-100" />
                 </div>
                 <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
                   Save Changes

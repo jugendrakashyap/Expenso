@@ -1,4 +1,4 @@
-import { View, Text, StatusBar, Button, FlatList, PermissionsAndroid, Platform, Alert } from 'react-native'
+import { View, Text, StatusBar, Button, FlatList, PermissionsAndroid, Platform, Alert, TouchableOpacity } from 'react-native'
 import { useState, useEffect } from 'react'
 import * as Contacts from "expo-constants";
 import CallLogs from 'react-native-call-log';

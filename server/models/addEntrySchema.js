@@ -5,7 +5,9 @@ const addEntrySchema = new mongoose.Schema({
     date: { type: Date },
     incomeSource: { type: String },
     expenses: { type: Array },
-    expensesType: { type: Array }
+    expenseDates: { type: Array },
+    expenseTypes: { type: Array },
+    expenseCategories: { type: Array }
 })
 
 const addEntryModel = new mongoose.model("entry", addEntrySchema);

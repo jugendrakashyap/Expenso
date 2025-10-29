@@ -18,6 +18,7 @@ const Budget = () => {
   const [ration, setRation] = useState(0);
   const [rent, setRent] = useState(0);
   const [essentials, setEssentials] = useState(0);
+  const [other, setOther] = useState(0);
   const [id, setId] = useState("");
   const [filter, setFilter] = useState("All");
   const [monthFilter, setMonthFilter] = useState("");
@@ -25,15 +26,16 @@ const Budget = () => {
   const [popup, setPopup] = useState("");
   const [toastMsg, setToastMsg] = useState("Toast message!")
 
-  const [percentVeg, setPercentVeg] = useState("");
   const [percentPetrolAmt, setPercentPetrolAmt] = useState("");
   const [percentRationAmt, setPercentRationAmt] = useState("");
   const [percentRentAmt, setPercentRentAmt] = useState("");
   const [percentEssentialsAmt, setPercentEssentialsAmt] = useState("");
+  const [percentOtherAmt, setPercentOtherAmt] = useState("");
 
   useEffect(() => {
     const fetchDrivers = async () => {
-      await axios.get('https://expenso-zvdm.onrender.com/entries')
+      // await axios.get('https://expenso-zvdm.onrender.com/entries')
+      await axios.get('http://localhost:4000/entries')
         .then(res => {
           setAllEntries(res.data);
           setEntries(res.data);
@@ -44,19 +46,9 @@ const Budget = () => {
           })
           setTotalIncome(totalAmt);
 
-          let vegAmt = 0;
-          (res.data).map((item) => {
-            (item.expensesType).map((veg, index) => {
-              if (veg == "Vegetables" || veg == "Grocery")
-              vegAmt = vegAmt + parseInt(item.expenses[index], 10);
-            })
-          })
-          setPercentVeg(`${parseInt(vegAmt * 100 / totalAmt)}%`);
-          setVegetables(vegAmt);
-
           let petrolAmt = 0;
           (res.data).map((item) => {
-            (item.expensesType).map((exp, index) => {
+            (item.expenseCategories).map((exp, index) => {
               if (exp == "Petrol") {
                 petrolAmt = petrolAmt + parseInt(item.expenses[index], 10);
               }
@@ -67,8 +59,8 @@ const Budget = () => {
 
           let rationAmt = 0;
           (res.data).map((item) => {
-            (item.expensesType).map((exp, index) => {
-              if (exp == "Ration" || exp == "Vegetables") {
+            (item.expenseCategories).map((exp, index) => {
+              if (exp == "Ration") {
                 rationAmt = rationAmt + parseInt(item.expenses[index], 10);
               }
             })
@@ -78,7 +70,7 @@ const Budget = () => {
 
           let rentAmt = 0;
           (res.data).map((item) => {
-            (item.expensesType).map((exp, index) => {
+            (item.expenseCategories).map((exp, index) => {
               if (exp == "Home Rent") {
                 rentAmt = rentAmt + parseInt(item.expenses[index], 10);
               }
@@ -89,8 +81,8 @@ const Budget = () => {
 
           let essentialsAmt = 0;
           (res.data).map((item) => {
-            (item.expensesType).map((exp, index) => {
-              if (exp == "Home Essentials" || exp == "Gas Cylinder" || exp == "RO filter" || exp == "Bike Transportation") {
+            (item.expenseCategories).map((category, index) => {
+              if (category == "Home Essentials") {
                 essentialsAmt = essentialsAmt + parseInt(item.expenses[index], 10);
               }
             })
@@ -98,15 +90,16 @@ const Budget = () => {
           setPercentEssentialsAmt(`${parseInt(essentialsAmt * 100 / totalAmt)}%`);
           setEssentials(essentialsAmt);
 
-          let temp = 0;
+          let otherAmt = 0;
           (res.data).map(item => {
-            (item.expenses).map(amt => {
-              temp = temp + parseInt(amt);
+            (item.expenseCategories).map((category, index) => {
+              if (category == "Other") {
+                otherAmt = otherAmt + parseInt(item.expenses[index], 10) || 0;
+              }
             })
           })
-          let other = temp - vegAmt - petrolAmt - rationAmt - rentAmt - essentialsAmt;
-          console.log("Other amount: ", other)
-
+          setPercentOtherAmt(`${parseInt(otherAmt * 100 / totalAmt)}%`);
+          setOther(otherAmt);
         })
         .catch(error => console.error('Error fetching entries:', error))
         .finally(() => setTimeout(() => setLoading(false), 200))
@@ -195,13 +188,13 @@ const Budget = () => {
             <div className="bg-green-600 h-1 rounded-full w-full"></div>
           </div>
         </div>
-        <div className="min-w-fit w-40 bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
+        {/* <div className="min-w-fit w-40 bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Grocery - {percentVeg}</h3>
           <p className="text-2xl font-bold text-gray-900">₹{Vegetables}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
             <div className="bg-blue-600 h-1 rounded-full" style={{ width: percentVeg }}></div>
           </div>
-        </div>
+        </div> */}
         <div className="min-w-fit w-40 bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Petrol - {percentPetrolAmt}</h3>
           <p className="text-2xl font-bold text-gray-900">₹{petrol}</p>
@@ -224,10 +217,17 @@ const Budget = () => {
           </div>
         </div>
         <div className="min-w-fit w-40 bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
-          <h3 className="text-sm font-medium text-gray-500 mb-2">Home Essentials - {percentEssentialsAmt}</h3>
+          <h3 className="text-sm font-medium text-gray-500 mb-2">Essentials - {percentEssentialsAmt}</h3>
           <p className="text-2xl font-bold text-gray-900">₹{essentials}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
             <div className="bg-pink-600 h-1 rounded-full" style={{ width: percentEssentialsAmt }}></div>
+          </div>
+        </div>
+        <div className="min-w-fit w-40 bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
+          <h3 className="text-sm font-medium text-gray-500 mb-2">Other - {percentOtherAmt}</h3>
+          <p className="text-2xl font-bold text-gray-900">₹{other}</p>
+          <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
+            <div className="bg-pink-600 h-1 rounded-full" style={{ width: percentOtherAmt }}></div>
           </div>
         </div>
 
@@ -235,8 +235,8 @@ const Budget = () => {
 
       {/* Filters */}
       <div className="bg-white p-4 border-1 border-gray-200 rounded-lg shadow-md mb-6">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-          <button className="border border-gray-300 px-4 py-2 rounded-lg bg-gray-200">
+        <div className="flex gap-4">
+          <button className="py-2 rounded-lg">
             Filters
           </button>
           <input type="text" placeholder="Search" className="border border-gray-400 rounded-lg px-3 py-2" />
@@ -251,12 +251,12 @@ const Budget = () => {
             <option value={6}>July</option>
             <option value={7}>Aug</option>
             <option value={8}>Sept</option>
-            {/* <option value={9}>Oct</option>
-            <option value={10}>Nov</option>
+            <option value={9}>Oct</option>
+            {/*<option value={10}>Nov</option>
             <option value={11}>Dec</option> */}
           </select>
           <select className="border border-gray-400 rounded-lg px-3 py-2" onChange={(e) => setFilter(e.target.value)}>
-            <option value={"All"}>All</option>
+            <option value={"All"}>Source</option>
             <option value={"Bhai"}>Bhai</option>
             <option value={"Papa"}>Papa</option>
             <option value={"Renu"}>Renu</option>

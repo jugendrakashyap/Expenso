@@ -36,7 +36,7 @@ const Kitchen = () => {
           setFoods(foods);
         })
         .catch(err => console.log(err))
-        // .finally(() => setTimeout(() => setLoading(false), 200))
+      // .finally(() => setTimeout(() => setLoading(false), 200))
 
       await fetch("https://expenso-zvdm.onrender.com/kitchen-items")
         .then(async (res) => {
@@ -132,7 +132,7 @@ const Kitchen = () => {
                 </li>
               ))}
             </ul> :
-            <p className="flex justify-center h-64 items-center px-5 py-3 rounded-lg hover:bg-gray-100">No data Found</p>
+            <div className="flex justify-center h-64 items-center px-5 py-3 rounded-lg bg-gray-100">No data Found</div>
           }
         </div>
 
@@ -182,7 +182,7 @@ const Kitchen = () => {
                 </li>
               ))}
             </ul> :
-            <p className="flex justify-center h-64 items-center px-5 py-3 rounded-lg hover:bg-gray-100">No data Found</p>
+            <div className="flex justify-center h-64 items-center px-5 py-3 rounded-lg bg-gray-100">No data Found</div>
           }
         </div>
       </div>
@@ -248,11 +248,14 @@ const Kitchen = () => {
           </div>
         </div>
 
-        <ul className='flex flex-col flex-wrap gap-3 h-132'>
-          {items.map((item, index) => (
-            <li className={`bg-gray-200 rounded px-5 py-3 font-medium ${item.availability == true ? "text-green-600" : "text-red-600"}`} key={index}>{item.name}</li>
-          ))}
-        </ul>
+        {items.length != 0 ?
+          <ul className='flex flex-col flex-wrap gap-3 h-132'>
+            {items.map((item, index) => (
+              <li className={`bg-gray-200 rounded px-5 py-3 font-medium ${item.availability == true ? "text-green-600" : "text-red-600"}`} key={index}>{item.name}</li>
+            ))}
+          </ul> :
+          <div className="flex justify-center h-64 items-center px-5 py-3 rounded-lg bg-gray-100">No data Found</div>
+        }
       </div>
     </div>
   );

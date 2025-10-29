@@ -60,8 +60,20 @@ export default function ViewEntry({ setPopup, entry }) {
                             </div>
                         </div>
                         <div className='flex flex-col gap-2'>
+                            <label>Expense Date</label>
+                            {(entry.expenseDates).map((item, index) =>
+                                <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg' key={index}>{item}</h1>
+                            )}
+                        </div>
+                        <div className='flex flex-col gap-2'>
                             <label>Expense type</label>
-                            {(entry.expensesType).map((item, index) =>
+                            {(entry.expenseTypes).map((item, index) =>
+                                <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg' key={index}>{item}</h1>
+                            )}
+                        </div>
+                        <div className='flex flex-col gap-2'>
+                            <label>Expense Category</label>
+                            {(entry.expenseCategories).map((item, index) =>
                                 <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg' key={index}>{item}</h1>
                             )}
                         </div>

@@ -12,14 +12,19 @@ export default function EditEntry({ setPopup, setToastMsg, id, setId, entry }) {
     const [date, setDate] = useState(formattedDate);
     const [incomeSource, setIncomeSource] = useState(entry.incomeSource);
     const [expenses, setExpenses] = useState(entry.expenses);
+    const [expenseDates, setExpenseDates] = useState(entry.expenseDates);
+    const [expenseTypes, setExpenseTypes] = useState(entry.expenseTypes);
+    const [expenseCategories, setExpenseCategories] = useState(entry.expenseCategories);
     const [expense, setExpense] = useState("");
-    const [totalExpense, setTotalExpense] = useState(0);
-    const [expensesType, setExpensesType] = useState(entry.expensesType);
+    const [expenseDate, setExpenseDate] = useState("N/A");
     const [expenseType, setExpenseType] = useState("");
+    const [expenseCategory, setExpenseCategory] = useState("");
+    const [totalExpense, setTotalExpense] = useState(0);
 
     const handlePostRequest = (e) => {
         e.preventDefault();
-        axios.post("https://expenso-zvdm.onrender.com/update-entry", { id, amount, date, incomeSource, expenses, expensesType })
+        axios.post("http://localhost:4000/update-entry", { id, amount, date, incomeSource, expenses, expenseDates, expenseTypes, expenseCategories })
+            // axios.post("https://expenso-zvdm.onrender.com/update-entry", { id, amount, date, incomeSource, expenses, expenseDates, expenseTypes, expenseCategories })
             .then(res => {
                 setPopup("Toast");
                 setToastMsg(res.data.message);
@@ -38,9 +43,13 @@ export default function EditEntry({ setPopup, setToastMsg, id, setId, entry }) {
             return alert("Field should not be empty!");
         }
         setExpenses([...expenses, expense]);
-        setExpensesType([...expensesType, expenseType])
+        setExpenseDates([...expenseDates, expenseDate]);
+        setExpenseTypes([...expenseTypes, expenseType]);
+        setExpenseCategories([...expenseCategories, expenseCategory]);
         setExpense("");
         setExpenseType("");
+        setExpenseDate("N/A");
+        setExpenseCategory("");
     }
 
     useEffect(() => {
@@ -52,10 +61,10 @@ export default function EditEntry({ setPopup, setToastMsg, id, setId, entry }) {
     }, [expenses])
 
     const removeExpense = (expenseIndex) => {
-        console.log(expenseIndex)
         setExpenses(() => expenses.filter((_, i) => i !== expenseIndex));
-        setExpensesType(() => expensesType.filter((_, i) => i !== expenseIndex));
-        console.log(expenses)
+        setExpenseDates(() => expenseDates.filter((_, i) => i !== expenseIndex));
+        setExpenseTypes(() => expenseTypes.filter((_, i) => i !== expenseIndex));
+        setExpenseCategories(() => expenseCategories.filter((_, i) => i !== expenseIndex));
     };
 
     return (
@@ -86,7 +95,7 @@ export default function EditEntry({ setPopup, setToastMsg, id, setId, entry }) {
                             />
                         </div>
                         <div className='flex flex-col gap-1'>
-                            <label>Data</label>
+                            <label>Date</label>
                             <input
                                 className="border border-gray-400 rounded-lg px-4 py-2 w-60"
                                 type="date"
@@ -130,31 +139,23 @@ export default function EditEntry({ setPopup, setToastMsg, id, setId, entry }) {
                             />
                         </div>
                         <div className='flex flex-col gap-2'>
-                            <label>Expense type</label>
-                            {expensesType.map((item, index) =>
+                            <label>Expense Date</label>
+                            {expenseDates.map((item, index) =>
                                 <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg' key={index}>{item}</h1>
                             )}
-                            <select
+                            <input
                                 className="border border-gray-400 rounded-lg px-4 py-2 w-60"
-                                name=""
-                                onChange={(e) => setExpenseType(e.target.value)}
-                                value={expenseType}
-                            >
-                                <option value="">Select expense type</option>
-                                <option value="Petrol">Petrol</option>
-                                <option value="Ration">Ration</option>
-                                <option value="Home Essentials">Home Essentials</option>
-                                <option value="Home Rent">Home Rent</option>
-                                <option value="Vegetables">Vegetables</option>
-                                <option value="Takeaway">Takeaway</option>
-                            </select>
+                                type="date"
+                                name="expenseDate"
+                                onChange={(e) => setExpenseDate(e.target.value)}
+                                value={expenseDate}
+                            />
                         </div>
                         <div className='flex flex-col gap-1'>
-                            <h1 className={totalExpense == amount ? "bg-gray-200/60 text-green-600 px-3 py-2 rounded-lg" : "bg-gray-200/60 text-red-600 px-3 py-2 rounded-lg"}
-                            >
-                                <span className='text-black'>Total = </span>₹{totalExpense}
-                            </h1>
-                            <label>Custom expense type (Optional)</label>
+                            <label>Expense type</label>
+                            {expenseTypes.map((item, index) =>
+                                <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg' key={index}>{item}</h1>
+                            )}
                             <input
                                 className="border border-gray-400 rounded-lg px-4 py-2 w-60"
                                 type='text'
@@ -162,6 +163,29 @@ export default function EditEntry({ setPopup, setToastMsg, id, setId, entry }) {
                                 onChange={(e) => setExpenseType(e.target.value)}
                                 value={expenseType}
                             />
+                        </div>
+                        <div className='flex flex-col gap-2'>
+                            <h1 className={totalExpense == amount ? "bg-gray-200/60 text-green-600 px-3 py-2 rounded-lg" : "bg-gray-200/60 text-red-600 px-3 py-2 rounded-lg"}
+                            >
+                                <span className='text-black'>Total = </span>₹{totalExpense}
+                            </h1>
+                            <label>Expense Category</label>
+                            {expenseCategories.map((item, index) =>
+                                <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg' key={index}>{item}</h1>
+                            )}
+                            <select
+                                className="border border-gray-400 rounded-lg px-4 py-2 w-60"
+                                name=""
+                                onChange={(e) => setExpenseCategory(e.target.value)}
+                                value={expenseCategory}
+                            >
+                                <option value="">Select expense type</option>
+                                <option value="Petrol">Petrol</option>
+                                <option value="Ration">Ration</option>
+                                <option value="Home Essentials">Home Essentials</option>
+                                <option value="Home Rent">Home Rent</option>
+                                <option value="Other">Other</option>
+                            </select>
                         </div>
                         <button
                             className="rounded-lg h-fit px-4 py-2 bg-blue-500 text-white cursor-pointer"

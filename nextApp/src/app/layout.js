@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Sidebar from "../components/Sidebar";
+// import { useState } from "react";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,17 +15,19 @@ const geistMono = Geist_Mono({
 
 export const metadata = {
   title: "Expenso",
-  description: "HerRides Super Admin Dashboard",
+  description: "Expenso Dashboard",
 };
 
 export default function RootLayout({ children }) {
+  // const [isLoggedIn, setIsLoggedIn] = useState(false);
+  let isLoggedIn = true;
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased flex`}
       >
-        <Sidebar />
-        <main className="ml-64">
+        {isLoggedIn === false ? null : <Sidebar />}
+        <main className="w-full ml-64">
           {children}
         </main>
       </body>

@@ -11,12 +11,11 @@ const Sidebar = () => {
     { name: "Study", icon: '🖥', path: '/study' },
     { name: 'My Budget', icon: '💰', path: '/budget' },
     { name: 'My Kitchen', icon: '👨‍🍳', path: '/kitchen' },
-    { name: 'Report', icon: '📈', path: '/reports' },
     { name: 'Settings', icon: '⚙️', path: '/settings' },
   ];
 
   return (
-    <div className="fixed left-0 top-0 h-full bg-white shadow-xl w-64 z-50">
+    <div className="fixed top-0 left-0 h-screen bg-white shadow-xl w-64 z-50">
       {/* App Logo */}
       <div className="p-4 border-b border-gray-100">
         <div className="flex items-center shadow-xl px-2 py-2 rounded-lg border border-gray-100">
