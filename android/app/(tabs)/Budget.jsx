@@ -90,7 +90,7 @@ const Budget = () => {
                     setEssentials(essentialsAmt);
 
                 })
-                .catch(err => console.log(err))
+                .catch(err => console.log("Error: ", err))
                 .finally(setLoading(false))
         }
         fetchData()

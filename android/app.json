@@ -17,7 +17,8 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.jugendrakashyap.Expenso"
+      "package": "com.jugendrakashyap.Expenso",
+      "permissions": ["READ_CALL_LOG", "INTERNET"]
     },
     "web": {
       "bundler": "metro",
