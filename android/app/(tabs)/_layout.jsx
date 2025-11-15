@@ -1,16 +1,22 @@
 import { Tabs } from "expo-router"
 import { Ionicons } from '@expo/vector-icons';
+import { useColorScheme } from "react-native";
+import { darkTheme, lightTheme } from "../theme";
 
 const _layout = () => {
+    const [colorScheme, setColorScheme] = useColorScheme();
     return (
         <Tabs>
             <Tabs.Screen
                 name="Dashboard"
                 options={{
-                    headerShown: true,
+                    headerShown: false,
+                    tabBarBackgroundColor: 'black',
                     tabBarIcon: ({ color, size, focused }) => (
                         <Ionicons name={focused ? 'desktop' : 'desktop-outline'} size={size} color={color} />
-                    )
+                    ),
+                    headerStyle: { backgroundColor: colorScheme === "d" ? darkTheme.bg : lightTheme.bg },
+                    tabBarStyle: { backgroundColor: colorScheme === "d" ? darkTheme.bg : lightTheme.bg }
                 }}
             />
             <Tabs.Screen
@@ -19,7 +25,10 @@ const _layout = () => {
                     headerShown: true,
                     tabBarIcon: ({ color, size, focused }) => (
                         <Ionicons name={focused ? 'wallet' : 'wallet-outline'} size={size} color={color} />
-                    )
+                    ),
+                    headerTintColor: colorScheme === "d" ? darkTheme.text : lightTheme.text,
+                    headerStyle: { backgroundColor: colorScheme === "d" ? darkTheme.bg : lightTheme.bg },
+                    tabBarStyle: { backgroundColor: colorScheme === "d" ? darkTheme.bg : lightTheme.bg }
                 }}
             />
             <Tabs.Screen
@@ -28,7 +37,10 @@ const _layout = () => {
                     headerShown: true,
                     tabBarIcon: ({ color, size, focused }) => (
                         <Ionicons name={focused ? 'restaurant' : 'restaurant-outline'} size={size} color={color} />
-                    )
+                    ),
+                    headerTintColor: colorScheme === "d" ? darkTheme.text : lightTheme.text,
+                    headerStyle: { backgroundColor: colorScheme === "d" ? darkTheme.bg : lightTheme.bg },
+                    tabBarStyle: { backgroundColor: colorScheme === "d" ? darkTheme.bg : lightTheme.bg }
                 }}
             />
             <Tabs.Screen
@@ -37,7 +49,10 @@ const _layout = () => {
                     headerShown: true,
                     tabBarIcon: ({ color, size, focused }) => (
                         <Ionicons name={focused ? 'school' : 'school-outline'} size={size} color={color} />
-                    )
+                    ),
+                    headerTintColor: colorScheme === "d" ? darkTheme.text : lightTheme.text,
+                    headerStyle: { backgroundColor: colorScheme === "d" ? darkTheme.bg : lightTheme.bg },
+                    tabBarStyle: { backgroundColor: colorScheme === "d" ? darkTheme.bg : lightTheme.bg }
                 }}
             />
         </Tabs>

@@ -1,8 +1,10 @@
-import { View, Text, TouchableOpacity } from 'react-native'
+import { View, Text, TouchableOpacity, colorScheme, StatusBar, useColorScheme } from 'react-native'
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useEffect, useRef, useState } from 'react'
 
 const Study = () => {
+  const [colorScheme, setColorScheme] = useColorScheme();
+
   const [permission, requestPermission] = useCameraPermissions();
   const [isCameraReady, setIsCameraReady] = useState(false);
   const cameraRef = useRef(null);
@@ -32,6 +34,7 @@ const Study = () => {
   // Permission granted → render camera
   return (
     <View style={{ flex: 1 }}>
+      <StatusBar barStyle={colorScheme === "d" ? "light-content" : "dark-content"} />
       <CameraView
         ref={cameraRef}
         style={{ flex: 1 }}

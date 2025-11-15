@@ -12,7 +12,7 @@ const Progress = () => {
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const res = await fetch("https://expenso-zvdm.onrender.com/learnings");
+        const res = await fetch("http://localhost:4000/learnings");
         const data = await res.json();
         setSkills(data);
         setSelectedSkill(data[0])

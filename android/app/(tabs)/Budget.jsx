@@ -1,7 +1,8 @@
-import { View, Text, FlatList, TouchableOpacity } from 'react-native'
+import { View, Text, FlatList, TouchableOpacity, useColorScheme, StatusBar } from 'react-native'
 import { useEffect, useState } from 'react'
 import { Ionicons } from '@expo/vector-icons';
 import axios from "axios"
+import { darkTheme, lightTheme } from '../theme';
 import '../global.css'
 
 import AddEntry from '../../components/AddEntry';
@@ -10,12 +11,15 @@ import EditEntry from '../../components/EditEntry';
 import DeleteEntry from '../../components/DeleteEntry';
 
 const Budget = () => {
+    const [colorScheme, setColorScheme] = useColorScheme();
+    const [visibleEntries, setVisibleEntries] = useState([]);
+    const [page, setPage] = useState(1);
+
     const [loading, setLoading] = useState(true);
     const [popup, setPopup] = useState("");
     const [toastMsg, setToastMsg] = useState("Toast message!");
     const [visible, setVisible] = useState(false);
 
-    const [allEntries, setAllEntries] = useState([]);
     const [entries, setEntries] = useState([]);
     const [entry, setEntry] = useState();
     const [totalIncome, setTotalIncome] = useState(0);
@@ -32,8 +36,8 @@ const Budget = () => {
         const fetchData = async () => {
             await axios.get('https://expenso-zvdm.onrender.com/entries')
                 .then(res => {
-                    setAllEntries(res.data);
                     setEntries(res.data);
+                    setVisibleEntries(res.data.slice(0, 20));
 
                     let totalAmt = 0;
                     (res.data).map((item) => {
@@ -91,10 +95,10 @@ const Budget = () => {
 
                 })
                 .catch(err => console.log("Error: ", err))
-                .finally(setLoading(false))
+                .finally(() => setLoading(false))
         }
-        fetchData()
-    }, [visible])
+        fetchData();
+    }, [visible]);
 
     let component;
     switch (popup) {
@@ -128,47 +132,71 @@ const Budget = () => {
     //     );
     // }
 
+    const loadMoreEntries = () => {
+        const nextPage = page + 1;
+        const nextData = entries.slice(0, nextPage * 20);
+        if (nextData.length <= entries.length) {
+            setVisibleEntries(nextData);
+            setPage(nextPage);
+        }
+    }
+
     return (
-        <View className="px-3">
+        <View className="px-3 p-4 bg-red-200" style={colorScheme === "d" ? { backgroundColor: darkTheme.bg } : { backgroundColor: lightTheme.bg }}>
+            <StatusBar barStyle={colorScheme === "d" ? "light-content" : "dark-content"} />
             <View className="flex flex-row items-center">
-                <View className="flex flex-row items-center gap-2 py-3 px-4 mt-2 rounded-tl-lg rounded-bl-lg shadow bg-gray-50 border border-gray-300">
-                    <Text className="w-8 font-medium">No.</Text>
-                    <Text className="w-28 font-medium">Date</Text>
-                    <Text className="w-16 font-medium">Amount</Text>
-                    <Text className="w-16 font-medium">Source</Text>
+                <View
+                    className="flex flex-row items-center gap-2 py-3 px-4 mt-2 rounded-tl-lg rounded-bl-lg shadow border"
+                    style={colorScheme === "d" ? { borderColor: darkTheme.border } : { borderColor: lightTheme.border }}
+                >
+                    <Text className="w-8 font-medium" style={colorScheme === "d" ? { color: darkTheme.text } : { color: lightTheme.text }}>No.</Text>
+                    <Text className="w-28 font-medium" style={colorScheme === "d" ? { color: darkTheme.text } : { color: lightTheme.text }}>Date</Text>
+                    <Text className="w-16 font-medium" style={colorScheme === "d" ? { color: darkTheme.text } : { color: lightTheme.text }}>Amount</Text>
+                    <Text className="w-16 font-medium" style={colorScheme === "d" ? { color: darkTheme.text } : { color: lightTheme.text }}>Source</Text>
                 </View>
                 <TouchableOpacity
-                    className="w-20 flex items-center mt-2 px-2 py-3 border-t border-r border-b border-gray-300 rounded-tr-lg rounded-br-lg bg-green-600"
+                    className="w-20 flex items-center mt-2 px-2 py-3 border-t border-r border-b rounded-tr-lg rounded-br-lg bg-green-600"
+                    style={colorScheme === "d" ? { borderColor: darkTheme.border } : { borderColor: lightTheme.border }}
                     onPress={() => {
                         setPopup("AddEntry");
                         setVisible(true);
                     }}
                 >
-                    <Text className="font-medium text-white">Add</Text>
+                    <Text className="font-medium" style={colorScheme === "d" ? { color: darkTheme.text } : { color: lightTheme.text }}>Add</Text>
                 </TouchableOpacity>
                 {component}
             </View>
+            {entries.length === 0 ? (
+                <Text className="mt-16 text-center" style={colorScheme === "d" ? { color: darkTheme.text } : { color: lightTheme.text }}>No entries to show.</Text>
+            ) : null}
             <FlatList
+                style={{ marginBottom: 40 }}
                 className=""
-                data={entries} // array
+                data={visibleEntries}
+                onEndReached={loadMoreEntries}
+                onEndReachedThreshold={0.5}
                 renderItem={({ item, index }) => (
                     <View className="flex flex-row w-full" key={index}>
-                        <TouchableOpacity className="">
-                            <View className="flex flex-row items-center gap-2 py-3 px-4 bg-white mt-2 rounded-tl-lg rounded-bl-lg shadow border border-gray-300">
-                                <Text className="w-8">{index + 1}</Text>
-                                <Text className="w-28">{new Date(item.date).toLocaleDateString("en-IN", {
-                                    day: "2-digit",
-                                    month: "short",
-                                    year: "numeric"
-                                })}
-                                </Text>
-                                <Text className="w-16 text-green-600">₹{item.amount}</Text>
-                                <Text className="w-16">{item.incomeSource}</Text>
-                            </View>
+                        <TouchableOpacity
+                            className="flex flex-row bg-transparent items-center gap-2 py-3 px-4 bg-black mt-2 rounded-tl-lg rounded-bl-lg shadow border"
+                            style={colorScheme === "d" ? { borderColor: darkTheme.border } : { borderColor: lightTheme.border }}
+                        >
+                            <Text className="w-8" style={colorScheme === "d" ? { color: darkTheme.text } : { color: lightTheme.text }}>{index + 1}</Text>
+                            <Text className="w-28" style={colorScheme === "d" ? { color: darkTheme.text } : { color: lightTheme.text }}>{new Date(item.date).toLocaleDateString("en-IN", {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric"
+                            })}
+                            </Text>
+                            <Text className="w-16 text-green-600">₹{item.amount}</Text>
+                            <Text className="w-16" style={colorScheme === "d" ? { color: darkTheme.text } : { color: lightTheme.text }}>{item.incomeSource}</Text>
                         </TouchableOpacity>
-                        <View className="flex flex-row mt-2 pl-0.5 w-22 bg-white rounded-tr-lg rounded-br-lg shadow border-t border-r border-b border-gray-300">
+                        <View
+                            className="flex flex-row mt-2 pl-0.5 w-22 rounded-tr-lg rounded-br-lg shadow border-t border-r border-b"
+                            style={colorScheme === "d" ? { borderColor: darkTheme.border } : { borderColor: lightTheme.border }}
+                        >
                             <TouchableOpacity
-                                className="flex justify-center rounded px-1"
+                                className="flex justify-center bg-transparent rounded px-1"
                                 onPress={() => {
                                     setPopup("EditEntry");
                                     setVisible(true);

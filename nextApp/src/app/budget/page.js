@@ -13,7 +13,6 @@ const Budget = () => {
   const [entry, setEntry] = useState();
   const [totalIncome, setTotalIncome] = useState(0);
   const [totalAmount, setTotalAmount] = useState(0);
-  const [Vegetables, setVegetables] = useState(0);
   const [petrol, setPetrol] = useState(0);
   const [ration, setRation] = useState(0);
   const [rent, setRent] = useState(0);
@@ -94,6 +93,7 @@ const Budget = () => {
           (res.data).map(item => {
             (item.expenseCategories).map((category, index) => {
               if (category == "Other") {
+                console.log(item.expenses[index] + " " + item.expenseTypes[index]);
                 otherAmt = otherAmt + parseInt(item.expenses[index], 10) || 0;
               }
             })
@@ -252,8 +252,8 @@ const Budget = () => {
             <option value={7}>Aug</option>
             <option value={8}>Sept</option>
             <option value={9}>Oct</option>
-            {/*<option value={10}>Nov</option>
-            <option value={11}>Dec</option> */}
+            <option value={10}>Nov</option>
+            {/*<option value={11}>Dec</option> */}
           </select>
           <select className="border border-gray-400 rounded-lg px-3 py-2" onChange={(e) => setFilter(e.target.value)}>
             <option value={"All"}>Source</option>

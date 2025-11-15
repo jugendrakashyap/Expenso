@@ -1,44 +1,147 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import WeeklyRevenueChart from '../../components/WeeklyRevenueChart';
-import HourlyRidesChart from '../../components/HourlyRidesChart';
-import ViewAllRidesModal from '../../components/ViewAllRidesModal';
+import axios from 'axios';
 
 const Dashboard = () => {
-  const [showAllRides, setShowAllRides] = useState(false);
-  const stats = [
-    { title: 'Total Riders', value: '2,845', change: '↑12%', changeColor: 'text-green-600', subtitle: 'Compared to last week', icon: '👤', bgColor: 'bg-blue-50' },
-    { title: 'Total Drivers', value: '1,234', change: '↑8%', changeColor: 'text-green-600', subtitle: 'Compared to last week', icon: '🚗', bgColor: 'bg-purple-50' },
-    { title: "Today's Ride", value: '847', change: '↑15%', changeColor: 'text-green-600', subtitle: 'Compared to yesterday', icon: '⚡', bgColor: 'bg-yellow-50' },
-    { title: 'Revenue Today', value: '₹45,230', change: '↓5%', changeColor: 'text-red-600', subtitle: 'Compared to yesterday', icon: '💰', bgColor: 'bg-green-50' },
-  ];
+  const [allEntries, setAllEntries] = useState([]);
+  const [entries, setEntries] = useState([]);
+  const [totalIncome, setTotalIncome] = useState(0);
+  const [totalAmount, setTotalAmount] = useState(0);
+  const [petrol, setPetrol] = useState(0);
+  const [ration, setRation] = useState(0);
+  const [rent, setRent] = useState(0);
+  const [essentials, setEssentials] = useState(0);
+  const [other, setOther] = useState(0);
+  const [filter, setFilter] = useState("All");
+  const [monthFilter, setMonthFilter] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  const ongoingRides = [
-    { rider: 'Sarah Johnson', avatar: 'SJ', route: 'Airport → Downtown', status: 'Active', statusColor: 'bg-green-500' },
-    { rider: 'John Doe', avatar: 'JD', route: 'Mall → Home', status: 'En Route', statusColor: 'bg-blue-500' },
-    { rider: 'Emma Davis', avatar: 'ED', route: 'Office → Station', status: 'Waiting', statusColor: 'bg-orange-500' },
-    { rider: 'Brian Anderson', avatar: 'BA', route: 'University → Mall', status: 'Active', statusColor: 'bg-green-500' },
-    { rider: 'Nicole Thompson', avatar: 'NT', route: 'Gym → Office', status: 'Completed', statusColor: 'bg-gray-500' },
-    { rider: 'Kevin Rodriguez', avatar: 'KR', route: 'Airport → Hotel', status: 'En Route', statusColor: 'bg-blue-500' },
-    { rider: 'Stephanie Walker', avatar: 'SW', route: 'Home → School', status: 'Waiting', statusColor: 'bg-orange-500' },
-    { rider: 'Timothy Young', avatar: 'TY', route: 'Mall → Hospital', status: 'Active', statusColor: 'bg-green-500' },
-    { rider: 'Rachel King', avatar: 'RK', route: 'Office → Station', status: 'Cancelled', statusColor: 'bg-red-500' },
-    { rider: 'Gregory Scott', avatar: 'GS', route: 'Hotel → Downtown', status: 'Completed', statusColor: 'bg-gray-500' },
-    { rider: 'Melissa Hill', avatar: 'MH', route: 'Park → Airport', status: 'En Route', statusColor: 'bg-blue-500' },
-    { rider: 'Jonathan Baker', avatar: 'JB', route: 'School → Home', status: 'Active', statusColor: 'bg-green-500' },
-    { rider: 'Kimberly Carter', avatar: 'KC', route: 'Mall → Office', status: 'Waiting', statusColor: 'bg-orange-500' },
-    { rider: 'Anthony Perez', avatar: 'AP', route: 'Hospital → Home', status: 'Completed', statusColor: 'bg-gray-500' },
-    { rider: 'Elizabeth Turner', avatar: 'ET', route: 'Airport → Mall', status: 'Active', statusColor: 'bg-green-500' },
-    { rider: 'Ryan Campbell', avatar: 'RC', route: 'Office → Hotel', status: 'En Route', statusColor: 'bg-blue-500' },
-    { rider: 'Michelle Evans', avatar: 'ME', route: 'Home → Station', status: 'Waiting', statusColor: 'bg-orange-500' },
-    { rider: 'David Collins', avatar: 'DC', route: 'Mall → Park', status: 'Cancelled', statusColor: 'bg-red-500' },
-    { rider: 'Lisa Sanchez', avatar: 'LS', route: 'Hotel → Airport', status: 'Active', statusColor: 'bg-green-500' },
-    { rider: 'Mark Rogers', avatar: 'MR', route: 'School → Mall', status: 'Completed', statusColor: 'bg-gray-500' }
-  ];
+  const [percentPetrolAmt, setPercentPetrolAmt] = useState("");
+  const [percentRationAmt, setPercentRationAmt] = useState("");
+  const [percentRentAmt, setPercentRentAmt] = useState("");
+  const [percentEssentialsAmt, setPercentEssentialsAmt] = useState("");
+  const [percentOtherAmt, setPercentOtherAmt] = useState("");
+
+  useEffect(() => {
+    const fetchDrivers = async () => {
+      // await axios.get('https://expenso-zvdm.onrender.com/entries')
+      await axios.get('http://localhost:4000/entries')
+        .then(res => {
+          setAllEntries(res.data);
+          setEntries(res.data);
+
+          let totalAmt = 0;
+          (res.data).map((item) => {
+            totalAmt = totalAmt + item.amount;
+          })
+          setTotalIncome(totalAmt);
+
+          let petrolAmt = 0;
+          (res.data).map((item) => {
+            (item.expenseCategories).map((exp, index) => {
+              if (exp == "Petrol") {
+                petrolAmt = petrolAmt + parseInt(item.expenses[index], 10);
+              }
+            })
+          })
+          setPercentPetrolAmt(`${parseInt(petrolAmt * 100 / totalAmt)}%`);
+          setPetrol(petrolAmt);
+
+          let rationAmt = 0;
+          (res.data).map((item) => {
+            (item.expenseCategories).map((exp, index) => {
+              if (exp == "Ration") {
+                rationAmt = rationAmt + parseInt(item.expenses[index], 10);
+              }
+            })
+          })
+          setPercentRationAmt(`${parseInt(rationAmt * 100 / totalAmt)}%`);
+          setRation(rationAmt);
+
+          let rentAmt = 0;
+          (res.data).map((item) => {
+            (item.expenseCategories).map((exp, index) => {
+              if (exp == "Home Rent") {
+                rentAmt = rentAmt + parseInt(item.expenses[index], 10);
+              }
+            })
+          })
+          setPercentRentAmt(`${parseInt(rentAmt * 100 / totalAmt)}%`);
+          setRent(rentAmt);
+
+          let essentialsAmt = 0;
+          (res.data).map((item) => {
+            (item.expenseCategories).map((category, index) => {
+              if (category == "Home Essentials") {
+                essentialsAmt = essentialsAmt + parseInt(item.expenses[index], 10);
+              }
+            })
+          })
+          setPercentEssentialsAmt(`${parseInt(essentialsAmt * 100 / totalAmt)}%`);
+          setEssentials(essentialsAmt);
+
+          let otherAmt = 0;
+          (res.data).map(item => {
+            (item.expenseCategories).map((category, index) => {
+              if (category == "Other") {
+                console.log(item.expenses[index] + " " + item.expenseTypes[index]);
+                otherAmt = otherAmt + parseInt(item.expenses[index], 10) || 0;
+              }
+            })
+          })
+          setPercentOtherAmt(`${parseInt(otherAmt * 100 / totalAmt)}%`);
+          setOther(otherAmt);
+        })
+        .catch(error => console.error('Error fetching entries:', error))
+        .finally(() => setTimeout(() => setLoading(false), 200))
+
+    };
+    fetchDrivers();
+  }, []);
+
+  useEffect(() => {
+    const tempArr = [];
+    allEntries.map((item) => {
+      if (item.incomeSource == filter) tempArr.push(item);
+    })
+    setEntries(tempArr);
+    if (filter == "All") setEntries(allEntries);
+  }, [filter])
+
+  useEffect(() => {
+    const tempArr = [];
+    allEntries.map((item) => {
+      const date = new Date(item.date);
+      const month = date.getMonth();
+      if (monthFilter == month) {
+        tempArr.push(item);
+      }
+    })
+    setEntries(tempArr)
+    if (monthFilter == "All") setEntries(allEntries);
+  }, [monthFilter])
+
+  useEffect(() => {
+    let totalAmt = 0;
+    entries.map(item => totalAmt = totalAmt + item.amount);
+    setTotalAmount(totalAmt)
+  }, [entries])
+
+  if (loading) {
+    return (
+      <div className="p-6 flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
+
       {/* Top Header */}
       <div className="bg-white border-b border-gray-100 px-8 py-5">
         <div className="flex justify-between items-center">
@@ -51,124 +154,58 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
-      <div className='w-full h-96 flex justify-center items-center bg-gray-100'><p>Stay tuned, content is on the way!</p></div>
+
+      <div className="p-8">
+
+        {/* Budget Summary Card */}
+        <div className="w-fit flex flex-col p-8 rounded-xl shadow-md bg-white-100 border border-gray-200 gap-4 flex-wrap">
+          <h2 className="text-xl font-bold text-gray-900 border-b-2 border-gray-200 pb-4">Budget Summary</h2>
+          <div className="flex flex-row items-center gap-4">
+            <h3 className="text-sm font-medium text-gray-500 w-60">Total Income</h3>
+            <div className="w-full bg-gray-100 rounded">
+              <p className="p-2">₹{totalIncome}</p>
+              <div className="bg-green-600 h-1 rounded-full w-full"></div>
+            </div>
+          </div>
+          <div className="flex flex-row items-center gap-4">
+            <h3 className="text-sm font-medium text-gray-500 w-60">Petrol - {percentPetrolAmt}</h3>
+            <div className="w-full bg-gray-100 rounded">
+              <p className="p-2">₹{petrol}</p>
+              <div className="bg-yellow-600 h-1 rounded-full" style={{ width: percentPetrolAmt }}></div>
+            </div>
+          </div>
+          <div className="flex flex-row items-center gap-4">
+            <h3 className="text-sm font-medium text-gray-500 w-60">Ration - {percentRationAmt}</h3>
+            <div className="w-full bg-gray-100 rounded">
+              <p className="p-2">₹{ration}</p>
+              <div className="bg-orange-600 h-1 rounded-full" style={{ width: percentRationAmt }}></div>
+            </div>
+          </div>
+          <div className="flex flex-row items-center gap-4">
+            <h3 className="text-sm font-medium text-gray-500 w-60">Home Rent - {percentRentAmt}</h3>
+            <div className="w-full bg-gray-100 rounded">
+              <p className="p-2">₹{rent}</p>
+              <div className="bg-purple-600 h-1 rounded-full" style={{ width: percentRentAmt }}></div>
+            </div>
+          </div>
+          <div className="flex flex-row items-center gap-4">
+            <h3 className="text-sm font-medium text-gray-500 w-60">Essentials - {percentEssentialsAmt}</h3>
+            <div className="w-full bg-gray-100 rounded">
+              <p className="p-2">₹{essentials}</p>
+              <div className="bg-pink-600 h-1 rounded-full" style={{ width: percentEssentialsAmt }}></div>
+            </div>
+          </div>
+          <div className="flex flex-row items-center gap-4">
+            <h3 className="text-sm font-medium text-gray-500 w-60">Other - {percentOtherAmt}</h3>
+            <div className="w-full bg-gray-100 rounded">
+              <p className="p-2">₹{other}</p>
+              <div className="bg-pink-600 h-1 rounded-full" style={{ width: percentOtherAmt }}></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
     </div>
-
-    //   <div className="p-8">
-    //     {/* Summary Cards */}
-    //     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-    //       {stats.map((stat, index) => (
-    //         <div key={index} className={`${stat.bgColor} p-6 rounded-xl shadow-sm relative`}>
-    //           <div className="flex justify-between items-start mb-4">
-    //             <div>
-    //               <h3 className="text-sm font-semibold text-gray-600 mb-2">{stat.title}</h3>
-    //               <p className="text-3xl font-black text-gray-900">{stat.value}</p>
-    //             </div>
-    //             <span className="text-2xl opacity-60">{stat.icon}</span>
-    //           </div>
-    //           <div className="flex items-center space-x-2">
-    //             <span className={`text-sm font-bold ${stat.changeColor}`}>{stat.change}</span>
-    //             <span className="text-xs text-gray-500 font-medium">{stat.subtitle}</span>
-    //           </div>
-    //         </div>
-    //       ))}
-    //     </div>
-
-    //     {/* Analytics Cards */}
-    //     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-    //       {/* Weekly Revenue Chart */}
-    //       <div className="bg-white p-6 rounded-xl shadow-sm">
-    //         <h3 className="text-xl font-bold text-gray-900 mb-6">Weekly Revenue</h3>
-    //         <WeeklyRevenueChart />
-    //       </div>
-
-    //       {/* Hourly Rides Chart */}
-    //       <div className="bg-white p-6 rounded-xl shadow-sm">
-    //         <h3 className="text-xl font-bold text-gray-900 mb-2">Hourly Rides</h3>
-    //         <p className="text-sm text-gray-500 mb-6">Hourly rides comparison analytics</p>
-    //         <HourlyRidesChart />
-    //       </div>
-    //     </div>
-
-    //     {/* Information Grid */}
-    //     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-    //       {/* Ongoing Rides */}
-    //       <div className="bg-white p-6 rounded-xl shadow-sm">
-    //         <h3 className="text-xl font-bold text-gray-900 mb-6">Ongoing Rides</h3>
-    //         <div className="space-y-3 mb-6 max-h-96 overflow-y-auto pr-2">
-    //           {ongoingRides.map((ride, index) => (
-    //             <div key={index} className="flex items-center space-x-3 p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
-    //               <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center text-white text-xs font-bold shadow-sm">
-    //                 {ride.avatar}
-    //               </div>
-    //               <div className="flex-1 min-w-0">
-    //                 <p className="font-bold text-gray-900 text-sm truncate">{ride.rider}</p>
-    //                 <p className="text-xs text-gray-500 font-medium truncate">{ride.route}</p>
-    //               </div>
-    //               <span className={`px-2 py-1 rounded-full text-xs text-white font-bold ${ride.statusColor} shadow-sm flex-shrink-0`}>
-    //                 {ride.status}
-    //               </span>
-    //             </div>
-    //           ))}
-    //         </div>
-    //         <button
-    //           onClick={() => setShowAllRides(true)}
-    //           className="w-full text-blue-600 text-sm font-bold hover:text-blue-700 py-2"
-    //         >
-    //           View All Rides
-    //         </button>
-    //       </div>
-
-    //       {/* Emergency Alerts */}
-    //       <div className="bg-white p-6 rounded-xl shadow-sm">
-    //         <div className="flex items-center space-x-3 mb-6">
-    //           <div className="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
-    //             <span className="text-red-600 text-lg">🆘</span>
-    //           </div>
-    //           <h3 className="text-xl font-bold text-red-600">SOS Alert</h3>
-    //         </div>
-    //         <div className="bg-gray-50 p-4 rounded-xl mb-6">
-    //           <p className="font-bold text-gray-900 mb-1">No active alerts</p>
-    //           <p className="text-sm text-gray-500">All riders are safe</p>
-    //         </div>
-    //         <button className="w-full bg-red-600 text-white py-3 px-4 rounded-xl font-bold hover:bg-red-700 shadow-sm mb-3">
-    //           Take Action
-    //         </button>
-    //         <p className="text-xs text-gray-400 text-center font-medium">No other alerts</p>
-    //       </div>
-
-    //       {/* Quick Actions */}
-    //       <div className="space-y-4">
-    //         <div className="bg-yellow-50 p-5 rounded-xl border border-yellow-100">
-    //           <h4 className="text-2xl font-black text-gray-900 mb-1">23</h4>
-    //           <p className="text-sm text-gray-600 font-medium mb-1">drivers awaiting approval</p>
-    //           <p className="text-xs text-yellow-700 font-bold">Pending Verifications</p>
-    //         </div>
-    //         <div className="bg-orange-50 p-5 rounded-xl border border-orange-100">
-    //           <h4 className="text-2xl font-black text-gray-900 mb-1">7</h4>
-    //           <p className="text-sm text-gray-600 font-medium mb-1">tickets need attention</p>
-    //           <p className="text-xs text-orange-700 font-bold">Open Complaints</p>
-    //         </div>
-    //         <div className="bg-blue-50 p-5 rounded-xl border border-blue-100">
-    //           <div className="flex items-center space-x-2 mb-1">
-    //             <span className="text-lg">💳</span>
-    //             <h4 className="text-2xl font-black text-gray-900">45</h4>
-    //           </div>
-    //           <p className="text-sm text-gray-600 font-medium mb-1">to be processed</p>
-    //           <p className="text-xs text-blue-700 font-bold">Pending Payouts</p>
-    //         </div>
-    //         <button className="w-full bg-gray-900 text-white py-4 px-4 rounded-xl font-bold hover:bg-gray-800 shadow-sm">
-    //           Send Notifications
-    //         </button>
-    //       </div>
-    //     </div>
-    //   </div>
-
-    //   <ViewAllRidesModal 
-    //     isOpen={showAllRides} 
-    //     onClose={() => setShowAllRides(false)} 
-    //   />
-    // </div >
   );
 };
 

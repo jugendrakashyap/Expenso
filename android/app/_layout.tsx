@@ -8,6 +8,12 @@ export default function RootLayout() {
         headerShown: false
       }}
     />
+    <Stack.Screen
+      name="Apps"
+      options={{
+        headerShown: false
+      }}
+    />
     <Redirect href={"/(tabs)/Dashboard"} />
   </Stack>;
 }

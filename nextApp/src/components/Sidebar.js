@@ -11,6 +11,9 @@ const Sidebar = () => {
     { name: "Study", icon: '🖥', path: '/study' },
     { name: 'My Budget', icon: '💰', path: '/budget' },
     { name: 'My Kitchen', icon: '👨‍🍳', path: '/kitchen' },
+    { name: 'Contacts', icon: '👤', path: '/contacts' },
+    { name: 'Calender', icon: '📆', path: '/calender' },
+    { name: 'Note', icon: '📝', path: '/note' },
     { name: 'Settings', icon: '⚙️', path: '/settings' },
   ];
 
