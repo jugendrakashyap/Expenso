@@ -17,7 +17,7 @@ const SkillList = ({ skills, selectedSkill, setSelectedSkill }) => {
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-lg border border-gray-100">
+    <div className="rounded-xl shadow-lg border border-gray-100">
       <div className="p-4 border-b border-gray-100">
         <h3 className="font-bold text-gray-900 text-lg">Skills</h3>
         <p className="text-sm text-gray-500">Select a skill to view chapters</p>

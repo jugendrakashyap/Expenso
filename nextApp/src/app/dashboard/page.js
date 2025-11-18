@@ -140,12 +140,12 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
 
       {/* Top Header */}
-      <div className="bg-white border-b border-gray-100 px-8 py-5">
+      <div className=" border-b border-gray-300/50 shadow-lg px-8 py-5 h-24">
         <div className="flex justify-between items-center">
-          <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
+          <h1 className="text-3xl font-bold">Dashboard</h1>
           <div className="flex items-center space-x-4">
             <button className="p-2 text-gray-400 hover:text-gray-600 text-xl">
               🔔
@@ -158,54 +158,66 @@ const Dashboard = () => {
       <div className="p-8">
 
         {/* Budget Summary Card */}
-        <div className="w-fit flex flex-col p-8 rounded-xl shadow-md bg-white-100 border border-gray-200 gap-4 flex-wrap">
-          <h2 className="text-xl font-bold text-gray-900 border-b-2 border-gray-200 pb-4">Budget Summary</h2>
+        <div className="w-fit flex flex-col p-8 rounded-xl shadow-md -100 border border-gray-200 gap-4 flex-wrap">
+          <h2 className="text-xl font-bold border-b-2 border-gray-200 pb-4">Budget Summary</h2>
           <div className="flex flex-row items-center gap-4">
-            <h3 className="text-sm font-medium text-gray-500 w-60">Total Income</h3>
-            <div className="w-full bg-gray-100 rounded">
+            <h3 className="text-sm font-medium w-60">Total Income</h3>
+            <div className="w-full rounded">
               <p className="p-2">₹{totalIncome}</p>
-              <div className="bg-green-600 h-1 rounded-full w-full"></div>
+              <div className='bg-gray-200 rounded-full'>
+                <div className="bg-green-600 h-1 rounded-full w-full"></div>
+              </div>
             </div>
           </div>
           <div className="flex flex-row items-center gap-4">
-            <h3 className="text-sm font-medium text-gray-500 w-60">Petrol - {percentPetrolAmt}</h3>
-            <div className="w-full bg-gray-100 rounded">
+            <h3 className="text-sm font-medium w-60">Petrol - {percentPetrolAmt}</h3>
+            <div className="w-full rounded">
               <p className="p-2">₹{petrol}</p>
-              <div className="bg-yellow-600 h-1 rounded-full" style={{ width: percentPetrolAmt }}></div>
+              <div className='bg-gray-200 rounded-full'>
+                <div className="bg-yellow-600 h-1 rounded-full" style={{ width: percentPetrolAmt }}></div>
+              </div>
             </div>
           </div>
           <div className="flex flex-row items-center gap-4">
-            <h3 className="text-sm font-medium text-gray-500 w-60">Ration - {percentRationAmt}</h3>
-            <div className="w-full bg-gray-100 rounded">
+            <h3 className="text-sm font-medium w-60">Ration - {percentRationAmt}</h3>
+            <div className="w-full rounded">
               <p className="p-2">₹{ration}</p>
-              <div className="bg-orange-600 h-1 rounded-full" style={{ width: percentRationAmt }}></div>
+              <div className='bg-gray-200 rounded-full'>
+                <div className="bg-orange-600 h-1 rounded-full" style={{ width: percentRationAmt }}></div>
+              </div>
             </div>
           </div>
           <div className="flex flex-row items-center gap-4">
-            <h3 className="text-sm font-medium text-gray-500 w-60">Home Rent - {percentRentAmt}</h3>
-            <div className="w-full bg-gray-100 rounded">
+            <h3 className="text-sm font-medium w-60">Home Rent - {percentRentAmt}</h3>
+            <div className="w-full rounded">
               <p className="p-2">₹{rent}</p>
-              <div className="bg-purple-600 h-1 rounded-full" style={{ width: percentRentAmt }}></div>
+              <div className='bg-gray-200 rounded-full'>
+                <div className="bg-purple-600 h-1 rounded-full" style={{ width: percentRentAmt }}></div>
+              </div>
             </div>
           </div>
           <div className="flex flex-row items-center gap-4">
-            <h3 className="text-sm font-medium text-gray-500 w-60">Essentials - {percentEssentialsAmt}</h3>
-            <div className="w-full bg-gray-100 rounded">
+            <h3 className="text-sm font-medium w-60">Essentials - {percentEssentialsAmt}</h3>
+            <div className="w-full rounded">
               <p className="p-2">₹{essentials}</p>
-              <div className="bg-pink-600 h-1 rounded-full" style={{ width: percentEssentialsAmt }}></div>
+              <div className='bg-gray-200 rounded-full'>
+                <div className="bg-pink-600 h-1 rounded-full" style={{ width: percentEssentialsAmt }}></div>
+              </div>
             </div>
           </div>
           <div className="flex flex-row items-center gap-4">
-            <h3 className="text-sm font-medium text-gray-500 w-60">Other - {percentOtherAmt}</h3>
-            <div className="w-full bg-gray-100 rounded">
+            <h3 className="text-sm font-medium w-60">Other - {percentOtherAmt}</h3>
+            <div className="w-full rounded">
               <p className="p-2">₹{other}</p>
-              <div className="bg-pink-600 h-1 rounded-full" style={{ width: percentOtherAmt }}></div>
+              <div className='bg-gray-200 rounded-full'>
+                <div className="bg-pink-600 h-1 rounded-full" style={{ width: percentOtherAmt }}></div>
+              </div>
             </div>
           </div>
         </div>
 
-      </div>
-    </div>
+      </div >
+    </div >
   );
 };
 

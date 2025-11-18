@@ -3,6 +3,7 @@ const { signup, login } = require("../controller/authController");
 const { home, addEntry, updateEntry, deleteEntry, getEntries, getInstallments, addInstallment } = require("../controller/addEntry");
 const { addFood, updateFood, getFoods, getKitchenItems } = require("../controller/kitchen");
 const { learnings } = require("../controller/progress");
+const { addContact, getContacts } = require("../controller/contact");
 
 route.get("/", home);
 route.post("/signup", signup);
@@ -22,5 +23,8 @@ route.get("/kitchen-items", getKitchenItems);
 
 route.post("/add-installment", addInstallment);
 route.get("/installments", getInstallments);
+
+route.post("/contact", addContact);
+route.get("/contacts", getContacts);
 
 module.exports = route;

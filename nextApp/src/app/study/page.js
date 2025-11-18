@@ -30,18 +30,17 @@ const Progress = () => {
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600 font-medium">Loading...</p>
+          <p className="font-medium">Loading...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div className="min-h-screen bg-gradient-to-br">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-8 py-6 shadow-sm">
-        <h1 className="text-4xl font-bold text-gray-900">Pad le</h1>
-        <p className="text-gray-600 mt-2 font-medium">Track your learnings and view your projects</p>
+      <div className="border-b h-24 border-gray-300/50 px-8 py-6 shadow-sm">
+        <h1 className="text-4xl font-bold">Pad le</h1>
       </div>
 
       <div className="p-8">
@@ -51,7 +50,7 @@ const Progress = () => {
             onClick={() => setActiveTab('skills')}
             className={`px-8 py-4 font-bold text-base border-b-3 transition-all duration-200 ${activeTab === 'skills'
               ? 'border-blue-600 text-blue-600 bg-blue-50'
-              : 'border-transparent text-gray-600 hover:text-gray-800 hover:bg-gray-50'
+              : 'border-transparent hover:text-gray-800 hover:bg-gray-50'
               }`}
           >
             Skills
@@ -60,7 +59,7 @@ const Progress = () => {
             onClick={() => setActiveTab('projects')}
             className={`px-8 py-4 font-bold text-base border-b-3 transition-all duration-200 ${activeTab === 'projects'
               ? 'border-blue-600 text-blue-600 bg-blue-50'
-              : 'border-transparent text-gray-600 hover:text-gray-800 hover:bg-gray-50'
+              : 'border-transparent hover:text-gray-800 hover:bg-gray-50'
               }`}
           >
             Projects

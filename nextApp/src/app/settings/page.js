@@ -1,7 +1,11 @@
 'use client';
 import { useState } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { toggleTheme } from '../../redux/themeSlice';
 
 const Settings = () => {
+  const mode = useSelector((state) => state.theme.mode);
+  const dispatch = useDispatch();
   const [activeTab, setActiveTab] = useState('general');
 
   const tabs = [
@@ -15,19 +19,19 @@ const Settings = () => {
 
   return (
     <div className="p-6">
-      <h1 className="text-3xl font-bold text-gray-900 mb-6">Settings</h1>
+      <h1 className="text-3xl font-bold mb-6">Settings</h1>
 
       <div className="flex">
         {/* Sidebar Tabs */}
-        <div className="w-64 bg-white rounded-lg shadow mr-6">
+        <div className="w-64 rounded-lg border border-gray-200 shadow mr-6">
           <nav className="p-4">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`w-full flex items-center px-4 py-3 text-left rounded-lg mb-2 transition-colors ${activeTab === tab.id
-                    ? 'bg-blue-600 text-white'
-                    : 'text-gray-700 hover:bg-gray-100'
+                  ? 'bg-blue-600 text-white'
+                  : 'hover:bg-gray-200/50'
                   }`}
               >
                 <span className="mr-3">{tab.icon}</span>
@@ -38,28 +42,38 @@ const Settings = () => {
         </div>
 
         {/* Content Area */}
-        <div className="flex-1 bg-white rounded-lg shadow p-6">
+        <div className="flex-1 rounded-lg border border-gray-200 shadow p-6">
           {activeTab === 'general' && (
             <div>
               <h2 className="text-xl font-semibold mb-4">General Settings</h2>
               <div className="space-y-6">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Platform Name</label>
-                  <input type="text" defaultValue="HerRides" className="w-full border rounded-lg px-3 py-2" />
+                <div className="flex items-center justify-between p-4 border border-gray-300 rounded-lg">
+                  <h3 className="font-medium">Dark Mode</h3>
+                  <div className='flex'>
+                    <p className="mr-3">{mode === 'dark' ? 'On' : 'Off'}</p>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input type="checkbox" className="sr-only peer" checked={mode === 'dark'} onChange={(e) => dispatch(toggleTheme())} />
+                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                    </label>
+                  </div>
+                </div>
+                {/* <div>
+                  <label className="block text-sm font-medium mb-2">Platform Name</label>
+                  <input type="text" defaultValue="Name here" className="w-full border rounded-lg px-3 py-2" />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Logo Upload</label>
+                  <label className="block text-sm font-medium mb-2">Logo Upload</label>
                   <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
                     <p className="text-gray-500">Click to upload or drag and drop</p>
                   </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Support Contact</label>
+                </div> */}
+                {/* <div>
+                  <label className="block text-sm font-medium mb-2">Support Contact</label>
                   <input type="email" defaultValue="support@herrides.com" className="w-full border rounded-lg px-3 py-2" />
-                </div>
-                <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                </div> */}
+                {/* <button className="bg-blue-600 px-4 py-2 rounded-lg hover:bg-blue-700">
                   Save Changes
-                </button>
+                </button> */}
               </div>
             </div>
           )}
@@ -69,21 +83,21 @@ const Settings = () => {
               <h2 className="text-xl font-semibold mb-4">Profile</h2>
               <div className="space-y-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Name</label>
+                  <label className="block text-sm font-medium mb-2">Name</label>
                   <input type="text" defaultValue="Jugendra Kashyap" className="w-full border rounded-lg px-3 py-2" />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Phone</label>
+                  <label className="block text-sm font-medium mb-2">Phone</label>
                   <div className="flex">
-                    <p className='border-y border-l rounded-tl-lg rounded-bl-lg px-3 py-2 bg-gray-100'>+91</p>
-                    <input type="number" defaultValue="7217205976" disabled={true} className="w-full border rounded-tr-lg rounded-br-lg px-3 py-2 bg-gray-100" />
+                    <p className='border-y border-l rounded-tl-lg rounded-bl-lg px-3 py-2 bg-gray-200/50'>+91</p>
+                    <input type="number" defaultValue="7217205976" disabled={true} className="w-full border rounded-tr-lg rounded-br-lg px-3 py-2 bg-gray-200/50" />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
-                  <input type="email" defaultValue="kjugendra63@gmail.com" disabled={true} className="w-full border rounded-lg px-3 py-2 bg-gray-100" />
+                  <label className="block text-sm font-medium mb-2">Email</label>
+                  <input type="email" defaultValue="kjugendra63@gmail.com" disabled={true} className="w-full border rounded-lg px-3 py-2 bg-gray-200/50" />
                 </div>
-                <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                <button className="bg-blue-600 px-4 py-2 rounded-lg hover:bg-blue-700">
                   Save Changes
                 </button>
               </div>
@@ -96,8 +110,8 @@ const Settings = () => {
               <div className="space-y-6">
                 <div className="flex items-center justify-between p-4 border rounded-lg">
                   <div>
-                    <h3 className="font-medium">Multi-Factor Authentication</h3>
-                    <p className="text-sm text-gray-600">Require MFA for admin access</p>
+                    <h3 className="font-medium">Two-Factor Authentication</h3>
+                    <p className="text-sm text-gray-600">Require TFA for admin access</p>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input type="checkbox" className="sr-only peer" defaultChecked />
@@ -105,11 +119,30 @@ const Settings = () => {
                   </label>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Session Timeout (minutes)</label>
+                  <label className="block text-sm font-medium mb-2">Session Timeout (minutes)</label>
                   <input type="number" defaultValue="30" className="w-full border rounded-lg px-3 py-2" />
                 </div>
+                <div className="">
+                  <label className="block text-sm font-medium mb-2">Change Password</label>
+                  <div className='flex flex-col gap-3 items-center justify-between p-4 border rounded-lg'>
+                    <div className='flex flex-row justify-between w-full gap-3'>
+                      <input type="password" placeholder='Enter Current Password' className="w-full border rounded-lg px-3 py-2" />
+                      <button className="bg-blue-600 px-4 py-2 text-white rounded-lg hover:bg-blue-700">Verify</button>
+                    </div>
+                    <div className='flex justify-between w-full gap-3 border-t pt-4'>
+                      <input type="password" disabled={true} placeholder='Enter New Password' className="w-full border rounded-lg bg-gray-200/50 px-3 py-2" />
+                      <input type="password" disabled={true} placeholder='Confirm New Password' className="w-full border rounded-lg bg-gray-200/50 px-3 py-2" />
+                      <button className="bg-blue-600 px-4 py-2 text-white rounded-lg hover:bg-blue-700" disabled={true}>Save</button>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between p-4 border rounded-lg">
+                  <div className='flex flex-col gap-3'>
+                    <h3 className="font-medium">Password Manager</h3>
+                  </div>
+                </div>
                 <div>
-                  <h3 className="font-medium mb-2">Admin Action Logs</h3>
+                  <h3 className="font-medium mb-2">Action Logs</h3>
                   <div className="border rounded-lg p-4 max-h-40 overflow-y-auto">
                     <div className="text-sm space-y-1">
                       <p>2024-01-15 10:30 - Admin logged in</p>
@@ -156,7 +189,7 @@ const Settings = () => {
             <div>
               <h2 className="text-xl font-semibold mb-4">API Keys</h2>
               <div className="space-y-4">
-                <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                <button className="bg-blue-600 px-4 py-2 rounded-lg hover:bg-blue-700">
                   Generate New API Key
                 </button>
                 <div className="border rounded-lg">

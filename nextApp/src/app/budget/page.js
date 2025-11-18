@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import { useSelector } from 'react-redux';
 import Toast from '@/components/Toast';
 import AddEntry from '@/components/AddEntry';
 import ViewEntry from '@/components/ViewEntry';
@@ -8,6 +9,8 @@ import EditEntry from '@/components/EditEntry';
 import DeleteEntry from '@/components/DeleteEntry';
 
 const Budget = () => {
+  const mode = useSelector((state) => state.theme.mode);
+
   const [allEntries, setAllEntries] = useState([]);
   const [entries, setEntries] = useState([]);
   const [entry, setEntry] = useState();
@@ -93,7 +96,6 @@ const Budget = () => {
           (res.data).map(item => {
             (item.expenseCategories).map((category, index) => {
               if (category == "Other") {
-                console.log(item.expenses[index] + " " + item.expenseTypes[index]);
                 otherAmt = otherAmt + parseInt(item.expenses[index], 10) || 0;
               }
             })
@@ -163,7 +165,7 @@ const Budget = () => {
   return (
     <div className="p-6">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">Budget Management</h1>
+        <h1 className="text-3xl font-bold">Budget Management</h1>
         <div className="flex space-x-2">
           <button
             className="px-4 py-2 rounded-lg bg-blue-600 text-white cursor-pointer"
@@ -181,51 +183,44 @@ const Budget = () => {
 
       {/* Summary Cards */}
       <div className="flex flex-wrap gap-5 mb-4">
-        <div className="min-w-fit w-40 bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
+        <div className="min-w-fit w-40 border-1 border-gray-200 p-6 rounded-lg shadow-md">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Total Income</h3>
-          <p className="text-2xl font-bold text-gray-900">₹{totalIncome}</p>
+          <p className="text-2xl font-bold">₹{totalIncome}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
             <div className="bg-green-600 h-1 rounded-full w-full"></div>
           </div>
         </div>
-        {/* <div className="min-w-fit w-40 bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
-          <h3 className="text-sm font-medium text-gray-500 mb-2">Grocery - {percentVeg}</h3>
-          <p className="text-2xl font-bold text-gray-900">₹{Vegetables}</p>
-          <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
-            <div className="bg-blue-600 h-1 rounded-full" style={{ width: percentVeg }}></div>
-          </div>
-        </div> */}
-        <div className="min-w-fit w-40 bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
+        <div className="min-w-fit w-40 border-1 border-gray-200 p-6 rounded-lg shadow-md">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Petrol - {percentPetrolAmt}</h3>
-          <p className="text-2xl font-bold text-gray-900">₹{petrol}</p>
+          <p className="text-2xl font-bold">₹{petrol}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
             <div className="bg-yellow-600 h-1 rounded-full" style={{ width: percentPetrolAmt }}></div>
           </div>
         </div>
-        <div className="min-w-fit w-40 bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
+        <div className="min-w-fit w-40 border-1 border-gray-200 p-6 rounded-lg shadow-md">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Ration - {percentRationAmt}</h3>
-          <p className="text-2xl font-bold text-gray-900">₹{ration}</p>
+          <p className="text-2xl font-bold">₹{ration}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
             <div className="bg-orange-600 h-1 rounded-full" style={{ width: percentRationAmt }}></div>
           </div>
         </div>
-        <div className="min-w-fit w-40 bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
+        <div className="min-w-fit w-40 border-1 border-gray-200 p-6 rounded-lg shadow-md">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Home Rent - {percentRentAmt}</h3>
-          <p className="text-2xl font-bold text-gray-900">₹{rent}</p>
+          <p className="text-2xl font-bold">₹{rent}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
             <div className="bg-purple-600 h-1 rounded-full" style={{ width: percentRentAmt }}></div>
           </div>
         </div>
-        <div className="min-w-fit w-40 bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
+        <div className="min-w-fit w-40 border-1 border-gray-200 p-6 rounded-lg shadow-md">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Essentials - {percentEssentialsAmt}</h3>
-          <p className="text-2xl font-bold text-gray-900">₹{essentials}</p>
+          <p className="text-2xl font-bold">₹{essentials}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
             <div className="bg-pink-600 h-1 rounded-full" style={{ width: percentEssentialsAmt }}></div>
           </div>
         </div>
-        <div className="min-w-fit w-40 bg-white border-1 border-gray-200 p-6 rounded-lg shadow-md">
+        <div className="min-w-fit w-40 border-1 border-gray-200 p-6 rounded-lg shadow-md">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Other - {percentOtherAmt}</h3>
-          <p className="text-2xl font-bold text-gray-900">₹{other}</p>
+          <p className="text-2xl font-bold">₹{other}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
             <div className="bg-pink-600 h-1 rounded-full" style={{ width: percentOtherAmt }}></div>
           </div>
@@ -234,7 +229,7 @@ const Budget = () => {
       </div>
 
       {/* Filters */}
-      <div className="bg-white p-4 border-1 border-gray-200 rounded-lg shadow-md mb-6">
+      <div className="p-4 border-1 rounded-lg border-gray-200 shadow-md mb-6">
         <div className="flex gap-4">
           <button className="py-2 rounded-lg">
             Filters
@@ -242,10 +237,10 @@ const Budget = () => {
           <input type="text" placeholder="Search" className="border border-gray-400 rounded-lg px-3 py-2" />
           <select className="border border-gray-400 rounded-lg px-3 py-2" onChange={(e) => setMonthFilter(e.target.value)}>
             <option value={"All"}>Month</option>
-            {/* <option value={0}>Jan</option>
+            <option value={0}>Jan</option>
             <option value={1}>Feb</option>
             <option value={2}>March</option>
-            <option value={3}>April</option> */}
+            <option value={3}>April</option>
             <option value={4}>May</option>
             <option value={5}>June</option>
             <option value={6}>July</option>
@@ -253,7 +248,7 @@ const Budget = () => {
             <option value={8}>Sept</option>
             <option value={9}>Oct</option>
             <option value={10}>Nov</option>
-            {/*<option value={11}>Dec</option> */}
+            <option value={11}>Dec</option>
           </select>
           <select className="border border-gray-400 rounded-lg px-3 py-2" onChange={(e) => setFilter(e.target.value)}>
             <option value={"All"}>Source</option>
@@ -264,30 +259,28 @@ const Budget = () => {
           </select>
         </div>
       </div>
-      <div className="bg-white border-1 border-gray-200 rounded-lg shadow-md overflow-hidden">
+      <div className="border-1 border-gray-200 rounded-lg shadow-md overflow-hidden">
         <table className="w-full">
-          <thead className="bg-gray-50">
+          <thead className="border-b border-gray-200">
             <tr>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Sr. No.</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Income Source</th>
-              {/* <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Remark</th> */}
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
             {entries.length != 0 ? entries.map((value, index) => (
-              <tr key={index} className="hover:bg-gray-50">
-                <td className="px-6 py-4 font-medium text-gray-900">{index + 1}</td>
-                <td className="px-6 py-4 text-gray-600">{new Date(value.date).toLocaleDateString("en-IN", {
+              <tr key={index} className="hover:bg-gray-300/50">
+                <td className="px-6 py-4 font-medium">{index + 1}</td>
+                <td className="px-6 py-4">{new Date(value.date).toLocaleDateString("en-IN", {
                   day: "2-digit",
                   month: "short",
                   year: "numeric"
                 })}</td>
-                <td className="px-6 py-4 text-gray-600">₹{value.amount}</td>
-                <td className="px-6 py-4 text-gray-600">{value.incomeSource}</td>
-                {/* <td className="px-6 py-4 text-gray-600">{value.remark}</td> */}
+                <td className="px-6 py-4">₹{value.amount}</td>
+                <td className="px-6 py-4">{value.incomeSource}</td>
                 <td className="px-6 py-4 text-sm">
                   <button
                     className="text-blue-600 hover:text-blue-800 mr-3 cursor-pointer"
@@ -322,15 +315,15 @@ const Budget = () => {
                 </td>
               </tr>
             )) : <tr className="hover:bg-gray-50">
-              <td colSpan={6} className="px-6 py-4 text-gray-600 text-center">No data found</td>
+              <td colSpan={6} className="px-6 py-4 text-center">No data found</td>
             </tr>}
 
             <tr className="hover:bg-gray-50">
-              <td className="px-6 py-4 font-medium text-gray-900"></td>
-              <td className="py-4 float-right font-medium text-gray-600">Total : </td>
+              <td className="px-6 py-4 font-medium"></td>
+              <td className="py-4 float-right font-medium">Total : </td>
               <td className="px-6 py-4 font-medium text-green-600">₹{totalAmount}</td>
-              <td className="px-6 py-4 text-gray-600"></td>
-              <td className="px-6 py-4 text-gray-600"></td>
+              <td className="px-6 py-4"></td>
+              <td className="px-6 py-4"></td>
               <td className="px-6 py-4 text-sm"></td>
             </tr>
           </tbody>
