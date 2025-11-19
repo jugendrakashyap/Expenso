@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 
 export default function ViewEntry({ setPopup, entry }) {
+    const mode = useSelector((state) => state.theme.mode);
     const [totalExpense, setTotalExpense] = useState(0);
     const formattedDate = new Date(entry.date).toLocaleDateString('en-IN', {
         day: "2-digit",
@@ -18,7 +20,7 @@ export default function ViewEntry({ setPopup, entry }) {
 
     return (
         <div className='w-full h-full fixed z-50 top-0 left-0 flex justify-center items-center bg-gray-300/50'>
-            <div className='min-w-1/2 m-5 border-2 border-gray-400/50 rounded-lg shadow-xl'>
+            <div className='min-w-1/2 m-5 border-2 border-gray-400/50 rounded-lg shadow-xl' style={{ backgroundColor: mode === "dark" ? "black" : "white" }}>
                 <div className='flex justify-between items-center'>
                     <h1 className='text-lg m-3 text-blue-800 font-semibold'>View entry</h1>
                     <button

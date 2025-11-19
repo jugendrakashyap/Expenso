@@ -142,7 +142,7 @@ const Budget = () => {
     }
 
     return (
-        <View className="px-3 p-4 bg-red-200" style={colorScheme === "d" ? { backgroundColor: darkTheme.bg } : { backgroundColor: lightTheme.bg }}>
+        <View className="px-3 pb-4 bg-red-200" style={colorScheme === "d" ? { backgroundColor: darkTheme.bg } : { backgroundColor: lightTheme.bg }}>
             <StatusBar barStyle={colorScheme === "d" ? "light-content" : "dark-content"} />
             <View className="flex flex-row items-center">
                 <View
@@ -167,7 +167,9 @@ const Budget = () => {
                 {component}
             </View>
             {entries.length === 0 ? (
-                <Text className="mt-16 text-center" style={colorScheme === "d" ? { color: darkTheme.text } : { color: lightTheme.text }}>No entries to show.</Text>
+                <View className="h-full" style={colorScheme === "d" ? { backgroundColor: darkTheme.bg } : { backgroundColor: lightTheme.bg }}>
+                    <Text className="mt-16 text-center" style={colorScheme === "d" ? { color: darkTheme.text } : { color: lightTheme.text }}>No entries to show.</Text>
+                </View>
             ) : null}
             <FlatList
                 style={{ marginBottom: 40 }}

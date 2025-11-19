@@ -29,7 +29,6 @@ const Contact = () => {
                     console.log("Error posting contacts: " + err);
                 });
         }
-        handlepostContacts();
     })
 
     useEffect(() => {
@@ -112,7 +111,7 @@ const Contact = () => {
         });
     }
 
-    console.log(contact)
+    // console.log(contact)
 
     return (
         <View className="flex-1 p-3" style={colorScheme == "d" ? { backgroundColor: darkTheme.bg } : { backgroundColor: lightTheme.bg }}>

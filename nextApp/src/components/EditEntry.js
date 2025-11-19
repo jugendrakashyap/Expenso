@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios';
+import { useSelector } from 'react-redux';
 
 export default function EditEntry({ setPopup, setToastMsg, id, setId, entry }) {
+    const mode = useSelector((state) => state.theme.mode);
     const [amount, setAmount] = useState(entry.amount);
     const unFormattedDate = new Date(entry.date);
     const formattedDate = [
@@ -69,7 +71,7 @@ export default function EditEntry({ setPopup, setToastMsg, id, setId, entry }) {
 
     return (
         <div className='w-full h-full fixed z-50 top-0 left-0 flex justify-center items-center bg-gray-300/50'>
-            <div className='min-w-1/2 m-5  bg-white border-2 border-gray-400/50 rounded-lg shadow-xl'>
+            <div className='min-w-1/2 m-5 border-2 border-gray-400/50 rounded-lg shadow-xl' style={{ backgroundColor: mode === "dark" ? "black" : "white" }}>
                 <div className='flex justify-between items-center'>
                     <h1 className='text-lg m-3 text-blue-800 font-semibold'>Edit entry</h1>
                     <button
