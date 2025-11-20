@@ -1,9 +1,11 @@
-import { View, Text, TextInput, TouchableOpacity, Modal, FlatList } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, Modal, FlatList, useColorScheme } from "react-native";
 import { useState } from "react";
 import axios from "axios";
 import { Picker } from '@react-native-picker/picker';
+import { lightTheme, darkTheme } from "../app/theme";
 
 export default function AddEntry({ setPopup, setToastMsg, visible }) {
+    const [mode, setMode] = useColorScheme();
     const [amount, setAmount] = useState(0);
     const [date, setDate] = useState(0);
     const [incomeSource, setIncomeSource] = useState("");
@@ -58,29 +60,29 @@ export default function AddEntry({ setPopup, setToastMsg, visible }) {
             onRequestClose={() => setVisible(false)}
         >
             <View className='h-full fixed z-50 top-0 left-0 flex justify-center items-center bg-gray-400/50'>
-                <View className='bg-white rounded'>
+                <View className='bg-white rounded' style={{ backgroundColor: mode === "d" ? darkTheme.bg : lightTheme.bg }}>
                     <View className='flex flex-col rounded-lg px-3 w-96'>
                         <View className='flex flex-row border-b border-gray-400/50 p-2 justify-between items-center'>
-                            <Text className='text-lg m-3 text-blue-800 font-semibold'>Add New Entry</Text>
+                            <Text className='text-lg m-3 w-32 text-blue-800 font-semibold'>Add New Entry</Text>
                             <TouchableOpacity
                                 className='w-10 h-10 flex items-center justify-center border border-gray-400 rounded pb-1'
                                 onPress={() => {
                                     setPopup("")
                                 }}
                             >
-                                <Text className="text-4xl">×</Text>
+                                <Text className="text-4xl" style={{ color: mode === "d" ? darkTheme.text : lightTheme.text }}>×</Text>
                             </TouchableOpacity>
                         </View>
                         <View className='flex flex-row flex-wrap border-gray-400/50 justify-between rounded py-4 gap-3'>
                             <TextInput
-                                className="border border-gray-400 rounded px-4 py-2 w-32"
+                                className="border border-gray-400 rounded px-4 py-2 w-32 placeholder:text-gray-400"
                                 type="number"
                                 name="amount"
                                 onChange={(e) => setAmount(e.target.value)}
                                 placeholder='Amount'
                             />
                             <TextInput
-                                className="border border-gray-400 rounded px-4 py-2 w-48"
+                                className="border border-gray-400 rounded px-4 py-2 w-48 placeholder:text-gray-400"
                                 type="date"
                                 name="date"
                                 placeholder="Enter date"
@@ -119,7 +121,7 @@ export default function AddEntry({ setPopup, setToastMsg, visible }) {
                                     keyExtractor={(item, index) => index.toString()}
                                 />
                                 <TextInput
-                                    className="border border-gray-400 rounded px-2 py-2 mt-2 w-16"
+                                    className="border border-gray-400 rounded px-2 py-2 mt-2 w-16 placeholder:text-gray-400"
                                     type='number'
                                     placeholder='Exp'
                                     onChange={(e) => setExpense(e.target.value)}
@@ -134,7 +136,7 @@ export default function AddEntry({ setPopup, setToastMsg, visible }) {
                                     keyExtractor={(item, index) => index.toString()}
                                 />
                                 <TextInput
-                                    className="border border-gray-400 rounded px-2 py-2 mt-2 w-26"
+                                    className="border border-gray-400 rounded px-2 py-2 mt-2 w-26 placeholder:text-gray-400"
                                     type='number'
                                     placeholder='Exp Date'
                                     onChange={(e) => setExpense(e.target.value)}
@@ -149,7 +151,7 @@ export default function AddEntry({ setPopup, setToastMsg, visible }) {
                                     keyExtractor={(item, index) => index.toString()}
                                 />
                                 <TextInput
-                                    className="border border-gray-400 rounded px-2 py-2 mt-2 w-26"
+                                    className="border border-gray-400 rounded px-2 py-2 mt-2 w-26 placeholder:text-gray-400"
                                     name="expenseType"
                                     type='text'
                                     placeholder='Exp Type'
@@ -165,7 +167,7 @@ export default function AddEntry({ setPopup, setToastMsg, visible }) {
                                     keyExtractor={(item, index) => index.toString()}
                                 />
                                 <TextInput
-                                    className="border border-gray-400 rounded px-2 py-2 mt-2 w-26"
+                                    className="border border-gray-400 rounded px-2 py-2 mt-2 w-26 placeholder:text-gray-400"
                                     name="expenseType"
                                     type='text'
                                     placeholder='Exp Type'

@@ -1,12 +1,14 @@
 // theme.js
-export const lightTheme = {
+const lightTheme = {
   bg: "#fff",
   text: "#000",
   border: "#ccc",
 };
 
-export const darkTheme = {
+const darkTheme = {
   bg: "#000",
   text: "#fff",
   border: "#333",
 };
+
+module.exports = { lightTheme, darkTheme }

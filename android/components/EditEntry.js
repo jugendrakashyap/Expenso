@@ -1,8 +1,11 @@
 import { View, Text, TextInput, TouchableOpacity, Modal, FlatList } from 'react-native';
 import { useState } from 'react'
 import axios from 'axios';
+import { useColorScheme } from 'react-native';
+import { lightTheme, darkTheme } from '../app/theme';
 
 export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, id, setId, entry }) {
+    const [mode, setMode] = useColorScheme();
     const [amount, setAmount] = useState(entry.amount);
     const unFormattedDate = new Date(entry.date);
     const formattedDate = [
@@ -56,7 +59,7 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
         >
             <View className='h-full fixed z-50 top-0 left-0 flex justify-center items-center bg-gray-400/50'>
                 <View className='w-full h-full fixed z-50 top-0 left-0 flex justify-center items-center bg-gray-300/50'>
-                    <View className='min-w-1/2 m-5 bg-white border-2 border-gray-400/50 rounded-lg shadow-xl'>
+                    <View className='min-w-1/2 m-5 border-2 border-gray-400/50 rounded-lg shadow-xl' style={{ backgroundColor: mode === "d" ? darkTheme.bg : lightTheme.bg }}>
                         <View className='flex flex-row border-b-2 border-gray-400/50 px-4 py-2 justify-between items-center'>
                             <Text className='text-lg text-blue-800 font-semibold'>Edit entry</Text>
                             <TouchableOpacity
@@ -65,15 +68,16 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
                                     setPopup("")
                                 }}
                             >
-                                <Text className="text-4xl">×</Text>
+                                <Text className="text-4xl" style={{ color: mode === "d" ? darkTheme.text : lightTheme.text }}>×</Text>
                             </TouchableOpacity>
                         </View>
                         <View className='flex flex-col rounded-lg px-3 w-96 py-3'>
                             <View className='flex flex-wrap justify-between gap-2'>
                                 <View className='flex flex-row justify-between items-center gap-1'>
-                                    <Text>Amount</Text>
+                                    <Text style={{ color: mode === "d" ? darkTheme.text : lightTheme.text }}>Amount</Text>
                                     <TextInput
-                                        className="border border-gray-400 rounded px-4 py-2 w-60"
+                                        className="border border-gray-400 rounded px-4 py-2 w-60 placeholder:text-gray-400"
+                                        style={{ color: mode === "d" ? darkTheme.text : lightTheme.text }}
                                         name="amount"
                                         type="number"
                                         onChange={(e) => setAmount(Number(e.target.value))}
@@ -82,19 +86,22 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
                                     />
                                 </View>
                                 <View className='flex flex-row justify-between items-center gap-1'>
-                                    <Text>Date</Text>
+                                    <Text style={{ color: mode === "d" ? darkTheme.text : lightTheme.text }}>Date</Text>
                                     <TextInput
-                                        className="border border-gray-400 rounded px-4 py-2 w-60"
+                                        className="border border-gray-400 rounded px-4 py-2 w-60 placeholder:text-gray-400"
+                                        style={{ color : mode === "d" ? darkTheme.text : lightTheme.text }}
                                         type="date"
                                         name="date"
+                                        placeholder='Enter Date'
                                         onChange={(e) => setDate(e.target.value)}
                                         value={date}
                                     />
                                 </View>
                                 <View className='flex flex-row justify-between items-center gap-1'>
-                                    <Text>Source</Text>
+                                    <Text style={{ color: mode === "d" ? darkTheme.text : lightTheme.text }}>Source</Text>
                                     <TextInput
-                                        className="border border-gray-400 rounded px-4 py-2 w-60"
+                                        className="border border-gray-400 rounded px-4 py-2 w-60 placeholder:text-gray-400"
+                                        style={{ color : mode === "d" ? darkTheme.text : lightTheme.text }}
                                         name="IncomeSource"
                                         type="text"
                                         placeholder='Enter Income Source'
@@ -112,14 +119,14 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
 
                             <View className='flex flex-row justify-between gap-1 border-t-2 border-gray-400/50 pt-6 mt-4'>
                                 <View className='flex flex-col w-16 gap-1'>
-                                    <Text>Exp Amt</Text>
+                                    <Text style={{ color: mode === "d" ? darkTheme.text : lightTheme.text }}>Exp Amt</Text>
                                     <FlatList
                                         data={expenses}
                                         renderItem={({ item }) => <Text className='bg-gray-200/60 px-2 py-1 mt-1 rounded'>{item}</Text>}
                                         keyExtractor={(item, index) => index.toString()}
                                     />
                                     <TextInput
-                                        className="border border-gray-400 rounded px-2 py-2 mt-2 w-16"
+                                        className="border border-gray-400 rounded px-2 py-2 mt-2 w-16 placeholder:text-gray-400"
                                         type='number'
                                         placeholder='Exp'
                                         onChange={(e) => setExpense(e.target.value)}
@@ -127,14 +134,14 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
                                     />
                                 </View>
                                 <View className='flex flex-col w-26 gap-1'>
-                                    <Text>Exp Date</Text>
+                                    <Text style={{ color: mode === "d" ? darkTheme.text : lightTheme.text }}>Exp Date</Text>
                                     <FlatList
                                         data={expenseDates}
                                         renderItem={({ item }) => <Text className='bg-gray-200/60 px-2 py-1 mt-1 rounded'>{item}</Text>}
                                         keyExtractor={(item, index) => index.toString()}
                                     />
                                     <TextInput
-                                        className="border border-gray-400 rounded px-2 py-2 mt-2 w-26"
+                                        className="border border-gray-400 rounded px-2 py-2 mt-2 w-26 placeholder:text-gray-400"
                                         type='number'
                                         placeholder='Exp Date'
                                         onChange={(e) => setExpense(e.target.value)}
@@ -142,14 +149,14 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
                                     />
                                 </View>
                                 <View className='flex flex-col w-26 gap-2'>
-                                    <Text>Exp Type</Text>
+                                    <Text style={{ color: mode === "d" ? darkTheme.text : lightTheme.text }}>Exp Type</Text>
                                     <FlatList
                                         data={expensesType}
                                         renderItem={({ item }) => <Text className='bg-gray-200/60 px-3 py-1 rounded-lg'>{item}</Text>}
                                         keyExtractor={(item, index) => index.toString()}
                                     />
                                     <TextInput
-                                        className="border border-gray-400 rounded px-2 py-2 mt-2 w-26"
+                                        className="border border-gray-400 rounded px-2 py-2 mt-2 w-26 placeholder:text-gray-400"
                                         name="expenseType"
                                         type='text'
                                         placeholder='Exp Type'
@@ -158,14 +165,14 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
                                     />
                                 </View>
                                 <View className='flex flex-col w-26 gap-1'>
-                                    <Text>Exp Cate.</Text>
+                                    <Text style={{ color: mode === "d" ? darkTheme.text : lightTheme.text }}>Exp Cate.</Text>
                                     <FlatList
                                         data={expenseCategories}
                                         renderItem={({ item }) => <Text className='bg-gray-200/60 px-2 py-1 mt-1 rounded'>{item}</Text>}
                                         keyExtractor={(item, index) => index.toString()}
                                     />
                                     <TextInput
-                                        className="border border-gray-400 rounded px-2 py-2 mt-2 w-26"
+                                        className="border border-gray-400 rounded px-2 py-2 mt-2 w-26 placeholder:text-gray-400"
                                         name="expenseType"
                                         type='text'
                                         placeholder='Exp Type'
