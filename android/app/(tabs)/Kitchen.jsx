@@ -51,7 +51,7 @@ const Kitchen = () => {
     //         <View className="p-6 flex items-center justify-center min-h-screen">
     //             <View className="text-center">
     //                 <View className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></View>
-    //                 <Text className="text-gray-600">Loading...</Text>
+    //                 <Text className="text-black dark:text-white text-gray-600">Loading...</Text>
     //             </View>
     //         </View>
     //     );
@@ -83,18 +83,16 @@ const Kitchen = () => {
             data={[]}
             style={colorScheme === "d" ? { backgroundColor: darkTheme.bg } : { backgroundColor: lightTheme.bg }}
             ListHeaderComponent={
-                <View className="flex gap-4 p-3">
+                <View className="flex gap-4 p-3 bg-white dark:bg-black">
                       <StatusBar barStyle={colorScheme === "d" ? "light-content" : "dark-content"}/>
                     {/* Breakfast section */}
                     <View
-                        className='w-full h-fit border p-4 rounded-lg shadow-xl'
-                        style={colorScheme === "d" ? { borderColor: darkTheme.border } : { borderColor: lightTheme.border }}
+                        className='w-full h-fit border border-gray-300 p-4 rounded-lg'
                     >
                         <View
-                            className="flex flex-row border-b justify-between items-center pb-3"
-                            style={colorScheme === "d" ? { backgroundColor: darkTheme.bg, borderColor: darkTheme.border } : { backgroundColor: lightTheme.bg, borderColor: lightTheme.border }}
+                            className="flex flex-row border-b border-gray-300 justify-between items-center pb-3"
                         >
-                            <Text className="text-lg font-semibold" style={colorScheme === "d" ? { color: darkTheme.text } : { color: lightTheme.text }}>Breakfast 🍳</Text>
+                            <Text className="text-black dark:text-white text-lg font-semibold">Breakfast 🍳</Text>
                             <TouchableOpacity
                                 className="bg-green-600 px-3 py-2 rounded"
                                 onPress={() => {
@@ -103,12 +101,12 @@ const Kitchen = () => {
                                     setCategory("Breakfast");
                                 }}
                             >
-                                <Text className="text-white font-medium">Add Breakfast</Text>
+                                <Text className="text-black dark:text-white text-white font-medium">Add Breakfast</Text>
                             </TouchableOpacity>
                             {component}
                         </View>
                         {breakfasts.length === 0 ? (
-                            <Text className="" style={colorScheme === "d" ? { color: darkTheme.text } : { color: lightTheme.text }}>No data Found</Text>
+                            <Text className="text-black dark:text-white ">No data Found</Text>
                         ) : null}
                         <FlatList
                             className="pb-2"
@@ -117,10 +115,9 @@ const Kitchen = () => {
                             renderItem={({ item, index }) => (
                                 <View
                                     key={index}
-                                    className="flex flex-row items-center justify-between px-3 py-3 mt-3 shadow-lg border rounded-lg"
-                                    style={colorScheme === "d" ? { backgroundColor: darkTheme.bg, borderColor: darkTheme.border } : { backgroundColor: lightTheme.bg, borderColor: lightTheme.border }}
+                                    className="flex flex-row items-center justify-between px-3 py-3 mt-3 border border-gray-300/50 rounded-lg"
                                 >
-                                    <Text className="font-medium" style={colorScheme === "d" ? { color: darkTheme.text } : { color: lightTheme.text }}>{index + 1}. {item.foodName}</Text>
+                                    <Text className="text-black dark:text-white font-medium">{index + 1}. {item.foodName}</Text>
                                     <View className='flex flex-row gap-5'>
                                         <TouchableOpacity
                                             className=""
@@ -132,7 +129,7 @@ const Kitchen = () => {
                                                 setCategory("Breakfast");
                                             }}
                                         >
-                                            <Text className="underline text-purple-600">Ingredients</Text>
+                                            <Text className="underline text-purple-500">Ingredients</Text>
                                         </TouchableOpacity>
                                         <TouchableOpacity
                                             className=""
@@ -151,11 +148,10 @@ const Kitchen = () => {
 
                     {/* Food section */}
                     <View
-                        className='w-full h-fit border p-4 rounded-lg shadow-xl'
-                        style={colorScheme === "d" ? { backgroundColor: darkTheme.bg, borderColor: darkTheme.border } : { backgroundColor: lightTheme.bg, borderColor: lightTheme.border }}
+                        className='w-full h-fit border border-gray-300 p-4 rounded-lg'
                     >
-                        <View className="flex flex-row border-b border-gray-500/60 justify-between items-center pb-3">
-                            <Text className="text-lg font-semibold" style={colorScheme === "d" ? { color: darkTheme.text } : { color: lightTheme.text }}>Food 🥞</Text>
+                        <View className="flex flex-row border-b border-gray-300 justify-between items-center pb-3">
+                            <Text className="text-black dark:text-white text-lg font-semibold">Food 🥞</Text>
                             <TouchableOpacity
                                 className="bg-green-600 px-3 py-2 rounded"
                             // onPress={() => {
@@ -169,7 +165,7 @@ const Kitchen = () => {
                         </View>
 
                         {foods.length === 0 ? (
-                            <Text className="" style={colorScheme === "d" ? { color: darkTheme.text } : { color: lightTheme.text }}>No data Found</Text>
+                            <Text className="text-black dark:text-white ">No data Found</Text>
                         ) : null}
                         <FlatList
                             className="pb-2"
@@ -178,10 +174,9 @@ const Kitchen = () => {
                             renderItem={({ item, index }) => (
                                 <View
                                     key={index}
-                                    className="flex flex-row items-center justify-between px-3 py-3 mt-3 shadow-lg border rounded-lg"
-                                    style={colorScheme === "d" ? { backgroundColor: darkTheme.bg, borderColor: darkTheme.border } : { backgroundColor: lightTheme.bg, borderColor: lightTheme.border }}
+                                    className="flex flex-row items-center justify-between px-3 py-3 mt-3 border border-gray-300/50 rounded-lg"
                                 >
-                                    <Text className="font-medium" style={colorScheme === "d" ? { color: darkTheme.text } : { color: lightTheme.text }}>{index + 1}. {item.foodName}</Text>
+                                    <Text className="text-black dark:text-white font-medium">{index + 1}. {item.foodName}</Text>
                                     <View className='flex flex-row gap-5'>
                                         <TouchableOpacity
                                             className="px-3 py-1.5 cursor-pointer rounded-lg text-purple-600"
@@ -192,7 +187,7 @@ const Kitchen = () => {
                                         //     setCategory("Food");
                                         // }}
                                         >
-                                            <Text className="underline text-purple-600">Ingredients</Text>
+                                            <Text className="underline text-purple-500">Ingredients</Text>
                                         </TouchableOpacity>
                                         <TouchableOpacity
                                             className="py-1.5 cursor-pointer hover:underline rounded-lg text-orange-600"
@@ -201,7 +196,7 @@ const Kitchen = () => {
                                         //     setFoodIndex(index)
                                         // }}
                                         >
-                                            <Text className="underline text-orange-600">Recipe</Text>
+                                            <Text className="underline text-orange-500">Recipe</Text>
                                         </TouchableOpacity>
                                     </View>
                                 </View>
@@ -210,12 +205,10 @@ const Kitchen = () => {
                     </View>
 
                     {/* Kitchen items section */}
-                    <View
-                        style={colorScheme === "d" ? { backgroundColor: darkTheme.bg, borderColor: darkTheme.border } : { backgroundColor: lightTheme.bg, borderColor: lightTheme.border }}>
-                        <View className='h-fit border bg-white p-4 rounded-lg shadow-xl'
-                            style={colorScheme === "d" ? { backgroundColor: darkTheme.bg, borderColor: darkTheme.border } : { backgroundColor: lightTheme.bg, borderColor: lightTheme.border }}>
-                            <View className="flex flex-row border-b border-gray-500/60 justify-between items-center pb-3">
-                                <Text className="text-lg font-semibold" style={colorScheme === "d" ? { color: darkTheme.text } : { color: lightTheme.text }}>Items</Text>
+                    <View>
+                        <View className='h-fit border border-gray-300 p-4 rounded-lg'>
+                            <View className="flex flex-row border-b border-gray-300 justify-between items-center pb-3">
+                                <Text className="text-black dark:text-white text-lg font-semibold">Items</Text>
                                 <TouchableOpacity
                                     className="bg-green-600 px-3 py-2 rounded"
                                 // onPress={() => {
@@ -223,13 +216,13 @@ const Kitchen = () => {
                                 //     setCategory("Breakfast");
                                 // }}
                                 >
-                                    <Text className="text-white font-medium">Add Item</Text>
+                                    <Text className="text-black dark:text-white text-white font-medium">Add Item</Text>
                                 </TouchableOpacity>
                             </View>
 
                             {/* Filters */}
-                            <View className="flex gap-3 mt-2 border border-gray-200 rounded-lg p-3">
-                                <Text className="" style={colorScheme === "d" ? { color: darkTheme.text } : { color: lightTheme.text }}>Filters</Text>
+                            <View className="flex gap-3 mt-2 border border-gray-300/50 rounded-lg p-3">
+                                <Text className="text-black dark:text-white ">Filters</Text>
                                 <TextInput
                                     type="text"
                                     placeholder="Search by name"
@@ -239,7 +232,7 @@ const Kitchen = () => {
                                 <View className="flex flex-row gap-2 items-center">
                                     <View className='flex flex-row items-center gap-2'>
                                         <Checkbox
-                                            className="w-5 h-5 border border-gray-400"
+                                            className="w-5 h-5 border border-gray-300"
                                             value={true}
                                         // checked={availability.all}
                                         // onChange={handleChange}
@@ -248,7 +241,7 @@ const Kitchen = () => {
                                     </View>
                                     <View className='flex flex-row gap-2'>
                                         <Checkbox
-                                            className="w-5 h-5 border border-gray-400"
+                                            className="w-5 h-5 border border-gray-300"
                                             value={false}
                                         // checked={availability.available}
                                         // onChange={handleChange}
@@ -257,7 +250,7 @@ const Kitchen = () => {
                                     </View>
                                     <View className='flex flex-row gap-2'>
                                         <Checkbox
-                                            className="w-5 h-5 border border-gray-400"
+                                            className="w-5 h-5 border border-gray-300"
                                             value={false}
                                         // checked={availability.unavailable}
                                         // onChange={handleChange}
@@ -269,7 +262,7 @@ const Kitchen = () => {
 
 
                             {items.length === 0 ? (
-                                <Text className="" style={colorScheme === "d" ? { color: darkTheme.text } : { color: lightTheme.text }}>No data Found</Text>
+                                <Text className="text-black dark:text-white ">No data Found</Text>
                             ) : null}
                             <FlatList
                                 className="pb-2"
@@ -277,11 +270,10 @@ const Kitchen = () => {
                                 nestedScrollEnabled
                                 renderItem={({ item, index }) => (
                                     <View
-                                        className="flex px-3 py-3 mt-3 shadow border rounded-lg"
-                                        style={colorScheme === "d" ? { backgroundColor: darkTheme.bg, borderColor: darkTheme.border } : { backgroundColor: lightTheme.bg, borderColor: lightTheme.border }}
+                                        className="flex px-3 py-3 mt-3 border border-gray-300/50 rounded-lg"
                                         key={index}
                                     >
-                                        <Text style={colorScheme === "d" ? { color: darkTheme.text } : { color: lightTheme.text }}>{item.name}</Text>
+                                        <Text className="text-black dark:text-white">{item.name}</Text>
                                     </View>)
                                 }
                             />

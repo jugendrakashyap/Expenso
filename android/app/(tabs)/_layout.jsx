@@ -11,22 +11,23 @@ const _layout = () => {
                 name="Dashboard"
                 options={{
                     headerShown: false,
-                    tabBarBackgroundColor: 'black',
+                    tabBarActiveTintColor: "orange",
                     tabBarIcon: ({ color, size, focused }) => (
-                        <Ionicons name={focused ? 'desktop' : 'desktop-outline'} size={size} color={color} />
+                        <Ionicons name={focused ? 'desktop' : 'desktop-outline'} size={size} color={"orange"} />
                     ),
-                    headerStyle: { backgroundColor: colorScheme === "d" ? darkTheme.bg : lightTheme.bg },
-                    tabBarStyle: { backgroundColor: colorScheme === "d" ? darkTheme.bg : lightTheme.bg }
+                    headerStyle: { backgroundColor: colorScheme === "d" ? "black" : "white" },
+                    tabBarStyle: { backgroundColor: colorScheme === "d" ? "black" : "white" }
                 }}
             />
             <Tabs.Screen
                 name="Budget"
                 options={{
                     headerShown: true,
+                    tabBarActiveTintColor: "salmon",
                     tabBarIcon: ({ color, size, focused }) => (
-                        <Ionicons name={focused ? 'wallet' : 'wallet-outline'} size={size} color={color} />
+                        <Ionicons name={focused ? 'wallet' : 'wallet-outline'} size={size} color={"salmon"} />
                     ),
-                    headerTintColor: colorScheme === "d" ? darkTheme.text : lightTheme.text,
+                    headerTintColor: colorScheme === "d" ? "white" : "black",
                     headerStyle: { backgroundColor: colorScheme === "d" ? darkTheme.bg : lightTheme.bg },
                     tabBarStyle: { backgroundColor: colorScheme === "d" ? darkTheme.bg : lightTheme.bg }
                 }}
@@ -35,10 +36,11 @@ const _layout = () => {
                 name="Kitchen"
                 options={{
                     headerShown: true,
+                    tabBarActiveTintColor: "limegreen",
                     tabBarIcon: ({ color, size, focused }) => (
-                        <Ionicons name={focused ? 'restaurant' : 'restaurant-outline'} size={size} color={color} />
+                        <Ionicons name={focused ? 'restaurant' : 'restaurant-outline'} size={size} color={"limegreen"} />
                     ),
-                    headerTintColor: colorScheme === "d" ? darkTheme.text : lightTheme.text,
+                    headerTintColor: colorScheme === "d" ? "white" : "black",
                     headerStyle: { backgroundColor: colorScheme === "d" ? darkTheme.bg : lightTheme.bg },
                     tabBarStyle: { backgroundColor: colorScheme === "d" ? darkTheme.bg : lightTheme.bg }
                 }}
@@ -47,10 +49,11 @@ const _layout = () => {
                 name="Study"
                 options={{
                     headerShown: true,
+                    tabBarActiveTintColor: "royalblue",
                     tabBarIcon: ({ color, size, focused }) => (
-                        <Ionicons name={focused ? 'school' : 'school-outline'} size={size} color={color} />
+                        <Ionicons name={focused ? 'school' : 'school-outline'} size={size} color={"royalblue"} />
                     ),
-                    headerTintColor: colorScheme === "d" ? darkTheme.text : lightTheme.text,
+                    headerTintColor: colorScheme === "d" ? "white" : "black",
                     headerStyle: { backgroundColor: colorScheme === "d" ? darkTheme.bg : lightTheme.bg },
                     tabBarStyle: { backgroundColor: colorScheme === "d" ? darkTheme.bg : lightTheme.bg }
                 }}

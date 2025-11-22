@@ -1,10 +1,8 @@
-import { View, Text, useColorScheme } from 'react-native';
+import { View, Text } from 'react-native';
 import { useState, useEffect } from 'react';
-import { lightTheme, darkTheme } from '../app/theme';
 import axios from 'axios';
 
 const BudgetSummaryCard = () => {
-    const [colorScheme, setColorScheme] = useColorScheme();
     const [allEntries, setAllEntries] = useState([]);
     const [entries, setEntries] = useState([]);
     const [totalIncome, setTotalIncome] = useState(0);
@@ -24,7 +22,7 @@ const BudgetSummaryCard = () => {
     useEffect(() => {
         const fetchDrivers = async () => {
             await axios.get('https://expenso-zvdm.onrender.com/entries')
-            // await axios.get('http://localhost:4000/entries')
+                // await axios.get('http://localhost:4000/entries')
                 .then(res => {
                     setAllEntries(res.data);
                     setEntries(res.data);
@@ -110,57 +108,57 @@ const BudgetSummaryCard = () => {
     //     );
     // }
     return (
-        <View className="flex flex-col py-5 px-8 rounded-xl shadow-md -100 border border-gray-200 flex-wrap">
-            <Text style={{ color: colorScheme === "d" ? darkTheme.text : lightTheme.text }} className="text-xl font-bold border-b-2 border-gray-200 pb-2">Budget Summary</Text>
+        <View className="flex flex-col p-6 rounded-xl border border-gray-200 flex-wrap">
+            <Text className="text-xl font-bold border-b-2 border-gray-200 pb-2 text-black dark:text-white">Budget Summary</Text>
             <View className="flex flex-row items-center justify-between mt-2">
-                <Text style={{ color: colorScheme === "d" ? darkTheme.text : lightTheme.text }} className="text-sm font-medium">Total Income</Text>
+                <Text className="text-sm font-medium text-black dark:text-white">Total Income</Text>
                 <View className="w-48 rounded">
-                    <Text style={{ color: colorScheme === "d" ? darkTheme.text : lightTheme.text }} className="p-2">₹{totalIncome}</Text>
+                    <Text className="p-2 text-black dark:text-white">₹{totalIncome}</Text>
                     <View className='bg-gray-200 rounded-full'>
                         <View className="bg-green-600 h-1 rounded-full w-full"></View>
                     </View>
                 </View>
             </View>
             <View className="flex flex-row items-center justify-between">
-                <Text style={{ color: colorScheme === "d" ? darkTheme.text : lightTheme.text }} className="text-sm font-medium">Petrol - {percentPetrolAmt}</Text>
+                <Text className="text-sm font-medium text-black dark:text-white">Petrol - {percentPetrolAmt}</Text>
                 <View className="w-48 rounded">
-                    <Text style={{ color: colorScheme === "d" ? darkTheme.text : lightTheme.text }} className="p-2">₹{petrol}</Text>
+                    <Text className="p-2 text-black dark:text-white">₹{petrol}</Text>
                     <View className='bg-gray-200 rounded-full'>
                         <View className="bg-yellow-600 h-1 rounded-full" style={{ width: percentPetrolAmt }}></View>
                     </View>
                 </View>
             </View>
             <View className="flex flex-row items-center justify-between">
-                <Text style={{ color: colorScheme === "d" ? darkTheme.text : lightTheme.text }} className="text-sm font-medium">Ration - {percentRationAmt}</Text>
+                <Text className="text-sm font-medium text-black dark:text-white">Ration - {percentRationAmt}</Text>
                 <View className="w-48 rounded">
-                    <Text style={{ color: colorScheme === "d" ? darkTheme.text : lightTheme.text }} className="p-2">₹{ration}</Text>
+                    <Text className="p-2 text-black dark:text-white">₹{ration}</Text>
                     <View className='bg-gray-200 rounded-full'>
                         <View className="bg-orange-600 h-1 rounded-full" style={{ width: percentRationAmt }}></View>
                     </View>
                 </View>
             </View>
             <View className="flex flex-row items-center justify-between w-full">
-                <Text style={{ color: colorScheme === "d" ? darkTheme.text : lightTheme.text }} className="text-sm font-medium">Home Rent - {percentRentAmt}</Text>
+                <Text className="text-sm font-medium text-black dark:text-white">Home Rent - {percentRentAmt}</Text>
                 <View className="w-48 rounded">
-                    <Text style={{ color: colorScheme === "d" ? darkTheme.text : lightTheme.text }} className="p-2">₹{rent}</Text>
+                    <Text className="p-2 text-black dark:text-white">₹{rent}</Text>
                     <View className='bg-gray-200 rounded-full'>
                         <View className="bg-purple-600 h-1 rounded-full" style={{ width: percentRentAmt }}></View>
                     </View>
                 </View>
             </View>
             <View className="flex flex-row items-center justify-between">
-                <Text style={{ color: colorScheme === "d" ? darkTheme.text : lightTheme.text }} className="text-sm font-medium">Essentials - {percentEssentialsAmt}</Text>
+                <Text className="text-sm font-medium text-black dark:text-white">Essentials - {percentEssentialsAmt}</Text>
                 <View className="w-48 rounded">
-                    <Text style={{ color: colorScheme === "d" ? darkTheme.text : lightTheme.text }} className="p-2">₹{essentials}</Text>
+                    <Text className="p-2 text-black dark:text-white">₹{essentials}</Text>
                     <View className='bg-gray-200 rounded-full'>
                         <View className="bg-pink-600 h-1 rounded-full" style={{ width: percentEssentialsAmt }}></View>
                     </View>
                 </View>
             </View>
             <View className="flex flex-row items-center justify-between">
-                <Text style={{ color: colorScheme === "d" ? darkTheme.text : lightTheme.text }} className="text-sm font-medium">Other - {percentOtherAmt}</Text>
+                <Text className="text-sm font-medium text-black dark:text-white">Other - {percentOtherAmt}</Text>
                 <View className="w-48 rounded">
-                    <Text style={{ color: colorScheme === "d" ? darkTheme.text : lightTheme.text }} className="p-2">₹{other}</Text>
+                    <Text className="p-2 text-black dark:text-white">₹{other}</Text>
                     <View className='bg-gray-200 rounded-full'>
                         <View className="bg-pink-600 h-1 rounded-full" style={{ width: percentOtherAmt }}></View>
                     </View>

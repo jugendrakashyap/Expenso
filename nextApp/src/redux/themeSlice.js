@@ -1,10 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-const initialMode = 
-    typeof window !== "undefined"
-    ? localStorage.getItem('themeMode') || 'dark'
-    : 'dark';
-
 const themeSlice = createSlice({
   name: 'theme',
   initialState: {

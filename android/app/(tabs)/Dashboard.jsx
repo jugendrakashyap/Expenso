@@ -1,5 +1,4 @@
 import { View, Text, StatusBar, ScrollView, Image, TouchableOpacity, useColorScheme } from 'react-native'
-import { lightTheme, darkTheme } from '../theme';
 import { router } from 'expo-router';
 import BudgetSummaryCard from '../../components/BudgetSummaryCard';
 import TimeCard from '../../components/TimeCard';
@@ -7,8 +6,9 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 
 const Dashboard = () => {
-  const [mode, setMode] = useColorScheme();
+  const colorScheme = useColorScheme()
   const [holidays, setHolidays] = useState({});
+  const dates = [19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
 
   useEffect(() => {
     const fetchData = async () => {
@@ -19,13 +19,13 @@ const Dashboard = () => {
         .catch(err => console.log(err))
     }
     fetchData();
-  })
+  }, []);
 
-// console.log(holidays)
+  // console.log(mode)
 
   return (
-    <ScrollView className="px-3 pt-10" style={{ backgroundColor: mode === "d" ? darkTheme.bg : lightTheme.bg }}>
-      <StatusBar barStyle={mode === "d" ? "light-content" : "dark-content"} />
+    <ScrollView className="px-3 pt-10 bg-white dark:bg-black">
+      <StatusBar barStyle={colorScheme === "d" ? "dark-content" : "light-content"} />
       <View className="flex gap-4">
         <TimeCard />
         <BudgetSummaryCard />
@@ -35,12 +35,20 @@ const Dashboard = () => {
             <TouchableOpacity
               onPress={() => router.replace("/")}
             >
-              <Text style={{ color: mode === "d" ? darkTheme.text : lightTheme.text }}>Index</Text>
+              <Text className=" text-black dark:text-white">Index</Text>
             </TouchableOpacity>
+            <View className="flex flex-row flex-wrap justify-between gap-5 mt-5">
+              {dates.map((date, index) => (
+                <Text
+                  key={index}
+                  className={new Date().getDate() == date ? "bg-green-600 rounded-full w-8 h-8 text-center pt-1 text-black dark:text-white" : "text-black dark:text-white"}
+                >{date}</Text>
+              ))}
+            </View>
           </View>
           <View className="h-56 w-52 flex justify-between">
             <View className="h-28 w-48 p-3 border border-gray-200 rounded-xl">
-              
+
             </View>
             <View className="h-24 w-48 border border-gray-200 rounded-xl"></View>
           </View>

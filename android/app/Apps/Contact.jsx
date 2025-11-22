@@ -114,12 +114,11 @@ const Contact = () => {
     // console.log(contact)
 
     return (
-        <View className="flex-1 p-3" style={colorScheme == "d" ? { backgroundColor: darkTheme.bg } : { backgroundColor: lightTheme.bg }}>
+        <View className="flex-1 p-3 bg-white dark:bg-black">
             <TextInput
-                className="w-full py-3 px-4 bg-gray-300/50 rounded border text-white"
+                className="w-full py-3 px-4 bg-gray-200/30 rounded border border-gray-300 text-white"
                 name="search" placeholder='Search'
-                style={colorScheme == "d" ? { borderColor: darkTheme.border, color: darkTheme.text } : { borderColor: lightTheme.border, color: lightTheme.text }}
-                placeholderTextColor="gray"
+                placeholderTextColor="darkgray"
                 value={search}
                 onChangeText={(query) => {
                     setSearch(query);
@@ -136,26 +135,21 @@ const Contact = () => {
                     renderItem={({ item, index }) => (
                         <View
                             key={index}
-                            className="w-full flex-row justify-between items-center gap-3 border-b mt-1 py-1"
-                            style={colorScheme == "d" ? { borderColor: darkTheme.border } : { borderColor: lightTheme.border }}
+                            className="w-full flex-row justify-between items-center gap-3 mt-1 py-1"
                         >
                             <View className="flex-row justify-center items-center gap-3">
                                 {item.imageAvailable && item.image?.uri ? (
                                     <Image
                                         source={{ uri: item.image.uri }}
-                                        className="w-16 h-16 rounded-full border"
-                                        style={colorScheme == "d" ? { borderColor: darkTheme.border } : { borderColor: lightTheme.border }}
+                                        className="w-16 h-16 rounded-full border border-gray-300/50"
                                     />
                                 ) : (
-                                    <View
-                                        className="w-16 h-16 bg-gray-600/50 rounded-full border justify-center items-center"
-                                        style={colorScheme == "d" ? { borderColor: darkTheme.border } : { borderColor: lightTheme.border }}
-                                    >
+                                    <View className="w-16 h-16 bg-gray-600/50 rounded-full border justify-center items-center">
                                         <Text className="text-lg">👤</Text>
                                     </View>
                                 )}
                                 <View className="w-52">
-                                    <Text style={colorScheme == "d" ? { color: darkTheme.text } : { color: lightTheme.text }}>{item.name}</Text>
+                                    <Text className="text-black dark:text-white">{item.name}</Text>
                                     <Text className="text-gray-400">{item.phoneNumbers == undefined ? "-" : item.phoneNumbers[0].number}</Text>
                                     <Text
                                         className="text-gray-400"
