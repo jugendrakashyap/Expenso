@@ -174,7 +174,7 @@ const Budget = () => {
     })
     setEntries(tempArr)
     if (monthFilter == "All") setEntries(allEntries);
-  }, [monthFilter])
+  }, [monthFilter, allEntries])
 
   useEffect(() => {
     let totalAmt = 0;

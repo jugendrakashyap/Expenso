@@ -12,11 +12,11 @@ export default function ViewEntry({ setPopup, entry }) {
 
     useEffect(() => {
         let sum = 0;
-        entry.expenses.map(item => {
+        entry?.expenses.map(item => {
             sum += parseInt(item);
             setTotalExpense(sum);
         })
-    }, [])
+    }, [entry.expenses])
 
     return (
         <div className='w-full h-full fixed z-50 top-0 left-0 flex justify-center items-center bg-gray-300/50'>
