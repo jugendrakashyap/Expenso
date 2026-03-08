@@ -1,7 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useSelector } from 'react-redux';
 import Toast from '@/components/Toast';
 import AddEntry from '@/components/AddEntry';
 import ViewEntry from '@/components/ViewEntry';
@@ -9,8 +8,6 @@ import EditEntry from '@/components/EditEntry';
 import DeleteEntry from '@/components/DeleteEntry';
 
 const Budget = () => {
-  const mode = useSelector((state) => state.theme.mode);
-
   const [allEntries, setAllEntries] = useState([]);
   const [entries, setEntries] = useState([]);
   const [entry, setEntry] = useState();
@@ -33,75 +30,15 @@ const Budget = () => {
   const [percentRentAmt, setPercentRentAmt] = useState("");
   const [percentEssentialsAmt, setPercentEssentialsAmt] = useState("");
   const [percentOtherAmt, setPercentOtherAmt] = useState("");
-
+  
   useEffect(() => {
     const fetchDrivers = async () => {
       // await axios.get('https://expenso-zvdm.onrender.com/entries')
-      await axios.get('http://localhost:4000/entries')
+        // await axios.get('http://localhost:4000/entries')
+        await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/entries`)
         .then(res => {
           setAllEntries(res.data);
           setEntries(res.data);
-
-          let totalAmt = 0;
-          (res.data).map((item) => {
-            totalAmt = totalAmt + item.amount;
-          })
-          setTotalIncome(totalAmt);
-
-          let petrolAmt = 0;
-          (res.data).map((item) => {
-            (item.expenseCategories).map((exp, index) => {
-              if (exp == "Petrol") {
-                petrolAmt = petrolAmt + parseInt(item.expenses[index], 10);
-              }
-            })
-          })
-          setPercentPetrolAmt(`${parseInt(petrolAmt * 100 / totalAmt)}%`);
-          setPetrol(petrolAmt);
-
-          let rationAmt = 0;
-          (res.data).map((item) => {
-            (item.expenseCategories).map((exp, index) => {
-              if (exp == "Ration") {
-                rationAmt = rationAmt + parseInt(item.expenses[index], 10);
-              }
-            })
-          })
-          setPercentRationAmt(`${parseInt(rationAmt * 100 / totalAmt)}%`);
-          setRation(rationAmt);
-
-          let rentAmt = 0;
-          (res.data).map((item) => {
-            (item.expenseCategories).map((exp, index) => {
-              if (exp == "Home Rent") {
-                rentAmt = rentAmt + parseInt(item.expenses[index], 10);
-              }
-            })
-          })
-          setPercentRentAmt(`${parseInt(rentAmt * 100 / totalAmt)}%`);
-          setRent(rentAmt);
-
-          let essentialsAmt = 0;
-          (res.data).map((item) => {
-            (item.expenseCategories).map((category, index) => {
-              if (category == "Home Essentials") {
-                essentialsAmt = essentialsAmt + parseInt(item.expenses[index], 10);
-              }
-            })
-          })
-          setPercentEssentialsAmt(`${parseInt(essentialsAmt * 100 / totalAmt)}%`);
-          setEssentials(essentialsAmt);
-
-          let otherAmt = 0;
-          (res.data).map(item => {
-            (item.expenseCategories).map((category, index) => {
-              if (category == "Other") {
-                otherAmt = otherAmt + parseInt(item.expenses[index], 10) || 0;
-              }
-            })
-          })
-          setPercentOtherAmt(`${parseInt(otherAmt * 100 / totalAmt)}%`);
-          setOther(otherAmt);
         })
         .catch(error => console.error('Error fetching entries:', error))
         .finally(() => setTimeout(() => setLoading(false), 200))
@@ -110,6 +47,113 @@ const Budget = () => {
     fetchDrivers();
   }, []);
 
+  // useEffect(() => {
+  //   let totalAmt = 0;
+  //   entries.map((item) => {
+  //     totalAmt = totalAmt + item.amount;
+  //   })
+  //   setTotalIncome(totalAmt);
+
+  //   let petrolAmt = 0;
+  //   entries.map((item) => {
+  //     (item.expenseCategories).map((exp, index) => {
+  //       if (exp == "Petrol") {
+  //         petrolAmt = petrolAmt + parseInt(item.expenses[index], 10);
+  //       }
+  //     })
+  //   })
+  //   setPercentPetrolAmt(`${parseInt(petrolAmt * 100 / totalAmt)}%`);
+  //   setPetrol(petrolAmt);
+
+  //   let rationAmt = 0;
+  //   entries.map((item) => {
+  //     (item.expenseCategories).map((exp, index) => {
+  //       if (exp == "Ration") {
+  //         rationAmt = rationAmt + parseInt(item.expenses[index], 10);
+  //       }
+  //     })
+  //   })
+  //   setPercentRationAmt(`${parseInt(rationAmt * 100 / totalAmt)}%`);
+  //   setRation(rationAmt);
+
+  //   let rentAmt = 0;
+  //   entries.map((item) => {
+  //     (item.expenseCategories).map((exp, index) => {
+  //       if (exp == "Home Rent") {
+  //         rentAmt = rentAmt + parseInt(item.expenses[index], 10);
+  //       }
+  //     })
+  //   })
+  //   setPercentRentAmt(`${parseInt(rentAmt * 100 / totalAmt)}%`);
+  //   setRent(rentAmt);
+
+  //   let essentialsAmt = 0;
+  //   entries.map((item) => {
+  //     (item.expenseCategories).map((category, index) => {
+  //       if (category == "Home Essentials") {
+  //         essentialsAmt = essentialsAmt + parseInt(item.expenses[index], 10);
+  //       }
+  //     })
+  //   })
+  //   setPercentEssentialsAmt(`${parseInt(essentialsAmt * 100 / totalAmt)}%`);
+  //   setEssentials(essentialsAmt);
+
+  //   let otherAmt = 0;
+  //   entries.map(item => {
+  //     (item.expenseCategories).map((category, index) => {
+  //       if (category == "Other") {
+  //         otherAmt = otherAmt + parseInt(item.expenses[index], 10) || 0;
+  //       }
+  //     })
+  //   })
+  //   setPercentOtherAmt(`${parseInt(otherAmt * 100 / totalAmt)}%`);
+  //   setOther(otherAmt);
+  // }, [entries])
+
+  useEffect(() => {
+    if (!entries.length) {
+      setTotalIncome(0);
+      setPetrol(0);
+      setRation(0);
+      setRent(0);
+      setEssentials(0);
+      setOther(0);
+      return;
+    }
+
+    let total = 0;
+    let categoryTotals = { Petrol: 0, Ration: 0, "Home Rent": 0, "Home Essentials": 0, Other: 0 };
+
+    entries.forEach(item => {
+      total += Number(item.amount);
+
+      item.expenseCategories.forEach((cat, i) => {
+        const amt = Number(item.expenses[i]) || 0;
+        if (categoryTotals.hasOwnProperty(cat)) {
+          categoryTotals[cat] += amt;
+        }
+      });
+    });
+
+    setTotalIncome(total);
+    setPetrol(categoryTotals["Petrol"]);
+    setRation(categoryTotals["Ration"]);
+    setRent(categoryTotals["Home Rent"]);
+    setEssentials(categoryTotals["Home Essentials"]);
+    setOther(categoryTotals["Other"]);
+
+    // Percentages
+    const pct = (x) => total ? `${Math.floor((x / total) * 100)}%` : "0%";
+
+    setPercentPetrolAmt(pct(categoryTotals["Petrol"]));
+    setPercentRationAmt(pct(categoryTotals["Ration"]));
+    setPercentRentAmt(pct(categoryTotals["Home Rent"]));
+    setPercentEssentialsAmt(pct(categoryTotals["Home Essentials"]));
+    setPercentOtherAmt(pct(categoryTotals["Other"]));
+
+  }, [entries]);
+
+
   useEffect(() => {
     const tempArr = [];
     allEntries.map((item) => {
@@ -117,7 +161,7 @@ const Budget = () => {
     })
     setEntries(tempArr);
     if (filter == "All") setEntries(allEntries);
-  }, [filter])
+  }, [filter, allEntries])
 
   useEffect(() => {
     const tempArr = [];
@@ -183,46 +227,46 @@ const Budget = () => {
 
       {/* Summary Cards */}
       <div className="flex flex-wrap gap-5 mb-4">
-        <div className="min-w-fit w-40 border-1 border-gray-200 p-6 rounded-lg shadow-md">
+        <div className="min-w-fit w-40 border-2 border-green-600 p-6 rounded-lg shadow-xl">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Total Income</h3>
           <p className="text-2xl font-bold">₹{totalIncome}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
             <div className="bg-green-600 h-1 rounded-full w-full"></div>
           </div>
         </div>
-        <div className="min-w-fit w-40 border-1 border-gray-200 p-6 rounded-lg shadow-md">
+        <div className="min-w-fit w-40 border-2 border-yellow-600 p-6 rounded-lg shadow-xl">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Petrol - {percentPetrolAmt}</h3>
           <p className="text-2xl font-bold">₹{petrol}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
             <div className="bg-yellow-600 h-1 rounded-full" style={{ width: percentPetrolAmt }}></div>
           </div>
         </div>
-        <div className="min-w-fit w-40 border-1 border-gray-200 p-6 rounded-lg shadow-md">
+        <div className="min-w-fit w-40 border-2 border-orange-600 p-6 rounded-lg shadow-xl">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Ration - {percentRationAmt}</h3>
           <p className="text-2xl font-bold">₹{ration}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
             <div className="bg-orange-600 h-1 rounded-full" style={{ width: percentRationAmt }}></div>
           </div>
         </div>
-        <div className="min-w-fit w-40 border-1 border-gray-200 p-6 rounded-lg shadow-md">
+        <div className="min-w-fit w-40 border-2 border-purple-600 p-6 rounded-lg shadow-xl">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Home Rent - {percentRentAmt}</h3>
           <p className="text-2xl font-bold">₹{rent}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
             <div className="bg-purple-600 h-1 rounded-full" style={{ width: percentRentAmt }}></div>
           </div>
         </div>
-        <div className="min-w-fit w-40 border-1 border-gray-200 p-6 rounded-lg shadow-md">
+        <div className="min-w-fit w-40 border-2 border-pink-600 p-6 rounded-lg shadow-xl">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Essentials - {percentEssentialsAmt}</h3>
           <p className="text-2xl font-bold">₹{essentials}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
             <div className="bg-pink-600 h-1 rounded-full" style={{ width: percentEssentialsAmt }}></div>
           </div>
         </div>
-        <div className="min-w-fit w-40 border-1 border-gray-200 p-6 rounded-lg shadow-md">
+        <div className="min-w-fit w-40 border-2 border-red-600 p-6 rounded-lg shadow-xl">
           <h3 className="text-sm font-medium text-gray-500 mb-2">Other - {percentOtherAmt}</h3>
           <p className="text-2xl font-bold">₹{other}</p>
           <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
-            <div className="bg-pink-600 h-1 rounded-full" style={{ width: percentOtherAmt }}></div>
+            <div className="bg-red-600 h-1 rounded-full" style={{ width: percentOtherAmt }}></div>
           </div>
         </div>
 

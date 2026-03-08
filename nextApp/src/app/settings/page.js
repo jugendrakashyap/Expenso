@@ -90,12 +90,12 @@ const Settings = () => {
                   <label className="block text-sm font-medium mb-2">Phone</label>
                   <div className="flex">
                     <p className='border-y border-l rounded-tl-lg rounded-bl-lg px-3 py-2 bg-gray-200/50'>+91</p>
-                    <input type="number" defaultValue="7217205976" disabled={true} className="w-full border rounded-tr-lg rounded-br-lg px-3 py-2 bg-gray-200/50" />
+                    <input type="number" defaultValue="1458257854" disabled={true} className="w-full border rounded-tr-lg rounded-br-lg px-3 py-2 bg-gray-200/50" />
                   </div>
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-2">Email</label>
-                  <input type="email" defaultValue="kjugendra63@gmail.com" disabled={true} className="w-full border rounded-lg px-3 py-2 bg-gray-200/50" />
+                  <input type="email" defaultValue="example@gmail.com" disabled={true} className="w-full border rounded-lg px-3 py-2 bg-gray-200/50" />
                 </div>
                 <button className="bg-blue-600 px-4 py-2 rounded-lg hover:bg-blue-700">
                   Save Changes

@@ -3,12 +3,12 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link';
 import Image from 'next/image';
 
-function page() {
+const ContactsPage = () => {
   const [contacts, setContacts] = useState([])
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('http://localhost:4000/contacts')
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/contacts`)
       .then(res => res.json())
       .then(data => setContacts(data))
       .catch(err => console.error('Error fetching contacts:', err))
@@ -29,7 +29,7 @@ function page() {
   }
 
   return (
-    <ul>
+    <div>
       <div className="border-1 border-gray-200 rounded-lg shadow-md overflow-hidden">
         <table className="w-full">
           <thead className="">
@@ -73,8 +73,8 @@ function page() {
           </tbody>
         </table>
       </div>
-    </ul>
+    </div>
   )
 }
 
-export default page
+export default ContactsPage
