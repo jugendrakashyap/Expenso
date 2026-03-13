@@ -12,7 +12,6 @@ const Budget = () => {
   const [entries, setEntries] = useState([]);
   const [entry, setEntry] = useState();
   const [totalIncome, setTotalIncome] = useState(0);
-  const [totalAmount, setTotalAmount] = useState(0);
   const [petrol, setPetrol] = useState(0);
   const [ration, setRation] = useState(0);
   const [rent, setRent] = useState(0);
@@ -20,7 +19,7 @@ const Budget = () => {
   const [other, setOther] = useState(0);
   const [id, setId] = useState("");
   const [filter, setFilter] = useState("All");
-  const [monthFilter, setMonthFilter] = useState("");
+  const [monthFilter, setMonthFilter] = useState("All");
   const [loading, setLoading] = useState(true);
   const [popup, setPopup] = useState("");
   const [toastMsg, setToastMsg] = useState("Toast message!")
@@ -32,83 +31,18 @@ const Budget = () => {
   const [percentOtherAmt, setPercentOtherAmt] = useState("");
   
   useEffect(() => {
-    const fetchDrivers = async () => {
-      // await axios.get('https://expenso-zvdm.onrender.com/entries')
-        // await axios.get('http://localhost:4000/entries')
-        await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/entries`)
-        .then(res => {
-          setAllEntries(res.data);
-          setEntries(res.data);
-        })
-        .catch(error => console.error('Error fetching entries:', error))
-        .finally(() => setTimeout(() => setLoading(false), 200))
-
+    const fetchEntries = async () => {
+      try {
+        const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/entries`);
+        setAllEntries(res.data);
+      } catch (error) {
+        console.error('Error fetching entries:', error);
+      } finally {
+        setTimeout(() => setLoading(false), 200);
+      }
     };
-    fetchDrivers();
+    fetchEntries();
   }, []);
-
-  // useEffect(() => {
-  //   let totalAmt = 0;
-  //   entries.map((item) => {
-  //     totalAmt = totalAmt + item.amount;
-  //   })
-  //   setTotalIncome(totalAmt);
-
-  //   let petrolAmt = 0;
-  //   entries.map((item) => {
-  //     (item.expenseCategories).map((exp, index) => {
-  //       if (exp == "Petrol") {
-  //         petrolAmt = petrolAmt + parseInt(item.expenses[index], 10);
-  //       }
-  //     })
-  //   })
-  //   setPercentPetrolAmt(`${parseInt(petrolAmt * 100 / totalAmt)}%`);
-  //   setPetrol(petrolAmt);
-
-  //   let rationAmt = 0;
-  //   entries.map((item) => {
-  //     (item.expenseCategories).map((exp, index) => {
-  //       if (exp == "Ration") {
-  //         rationAmt = rationAmt + parseInt(item.expenses[index], 10);
-  //       }
-  //     })
-  //   })
-  //   setPercentRationAmt(`${parseInt(rationAmt * 100 / totalAmt)}%`);
-  //   setRation(rationAmt);
-
-  //   let rentAmt = 0;
-  //   entries.map((item) => {
-  //     (item.expenseCategories).map((exp, index) => {
-  //       if (exp == "Home Rent") {
-  //         rentAmt = rentAmt + parseInt(item.expenses[index], 10);
-  //       }
-  //     })
-  //   })
-  //   setPercentRentAmt(`${parseInt(rentAmt * 100 / totalAmt)}%`);
-  //   setRent(rentAmt);
-
-  //   let essentialsAmt = 0;
-  //   entries.map((item) => {
-  //     (item.expenseCategories).map((category, index) => {
-  //       if (category == "Home Essentials") {
-  //         essentialsAmt = essentialsAmt + parseInt(item.expenses[index], 10);
-  //       }
-  //     })
-  //   })
-  //   setPercentEssentialsAmt(`${parseInt(essentialsAmt * 100 / totalAmt)}%`);
-  //   setEssentials(essentialsAmt);
-
-  //   let otherAmt = 0;
-  //   entries.map(item => {
-  //     (item.expenseCategories).map((category, index) => {
-  //       if (category == "Other") {
-  //         otherAmt = otherAmt + parseInt(item.expenses[index], 10) || 0;
-  //       }
-  //     })
-  //   })
-  //   setPercentOtherAmt(`${parseInt(otherAmt * 100 / totalAmt)}%`);
-  //   setOther(otherAmt);
-  // }, [entries])
 
   useEffect(() => {
     if (!entries.length) {
@@ -118,15 +52,18 @@ const Budget = () => {
       setRent(0);
       setEssentials(0);
       setOther(0);
+      setPercentPetrolAmt("0%");
+      setPercentRationAmt("0%");
+      setPercentRentAmt("0%");
+      setPercentEssentialsAmt("0%");
+      setPercentOtherAmt("0%");
       return;
     }
 
-    let total = 0;
-    let categoryTotals = { Petrol: 0, Ration: 0, "Home Rent": 0, "Home Essentials": 0, Other: 0 };
+    const total = entries.reduce((sum, item) => sum + Number(item.amount), 0);
+    const categoryTotals = { Petrol: 0, Ration: 0, "Home Rent": 0, "Home Essentials": 0, Other: 0 };
 
     entries.forEach(item => {
-      total += Number(item.amount);
-
       item.expenseCategories.forEach((cat, i) => {
         const amt = Number(item.expenses[i]) || 0;
         if (categoryTotals.hasOwnProperty(cat)) {
@@ -136,51 +73,29 @@ const Budget = () => {
     });
 
     setTotalIncome(total);
-    setPetrol(categoryTotals["Petrol"]);
-    setRation(categoryTotals["Ration"]);
+    setPetrol(categoryTotals.Petrol);
+    setRation(categoryTotals.Ration);
     setRent(categoryTotals["Home Rent"]);
     setEssentials(categoryTotals["Home Essentials"]);
-    setOther(categoryTotals["Other"]);
+    setOther(categoryTotals.Other);
 
-    // Percentages
     const pct = (x) => total ? `${Math.floor((x / total) * 100)}%` : "0%";
-
-    setPercentPetrolAmt(pct(categoryTotals["Petrol"]));
-    setPercentRationAmt(pct(categoryTotals["Ration"]));
+    setPercentPetrolAmt(pct(categoryTotals.Petrol));
+    setPercentRationAmt(pct(categoryTotals.Ration));
     setPercentRentAmt(pct(categoryTotals["Home Rent"]));
     setPercentEssentialsAmt(pct(categoryTotals["Home Essentials"]));
-    setPercentOtherAmt(pct(categoryTotals["Other"]));
-
+    setPercentOtherAmt(pct(categoryTotals.Other));
   }, [entries]);
 
 
   useEffect(() => {
-    const tempArr = [];
-    allEntries.map((item) => {
-      if (item.incomeSource == filter) tempArr.push(item);
-    })
-    setEntries(tempArr);
-    if (filter == "All") setEntries(allEntries);
-  }, [filter, allEntries])
-
-  useEffect(() => {
-    const tempArr = [];
-    allEntries.map((item) => {
-      const date = new Date(item.date);
-      const month = date.getMonth();
-      if (monthFilter == month) {
-        tempArr.push(item);
-      }
-    })
-    setEntries(tempArr)
-    if (monthFilter == "All") setEntries(allEntries);
-  }, [monthFilter, allEntries])
-
-  useEffect(() => {
-    let totalAmt = 0;
-    entries.map(item => totalAmt = totalAmt + item.amount);
-    setTotalAmount(totalAmt)
-  }, [entries])
+    const filtered = allEntries.filter(item => {
+      const matchesSource = filter === "All" || item.incomeSource === filter;
+      const matchesMonth = monthFilter === "All" || new Date(item.date).getMonth() === Number(monthFilter);
+      return matchesSource && matchesMonth;
+    });
+    setEntries(filtered);
+  }, [filter, monthFilter, allEntries]);
 
   if (loading) {
     return (
@@ -193,18 +108,13 @@ const Budget = () => {
     );
   }
 
-  let content;
-  if (popup == "AddEntry") {
-    content = <AddEntry setPopup={setPopup} setToastMsg={setToastMsg} />
-  } else if (popup == "View") {
-    content = <ViewEntry setPopup={setPopup} entry={entry} />
-  } else if (popup == "EditEntry") {
-    content = <EditEntry setPopup={setPopup} id={id} setId={setId} setToastMsg={setToastMsg} entry={entry} />
-  } else if (popup == "DeleteEntry") {
-    content = <DeleteEntry setPopup={setPopup} id={id} setId={setId} setToastMsg={setToastMsg} />
-  } else if (popup == "Toast") {
-    content = <Toast setPopup={setPopup} toastMsg={toastMsg} />
-  }
+  const popupComponents = {
+    AddEntry: <AddEntry setPopup={setPopup} setToastMsg={setToastMsg} />,
+    View: <ViewEntry setPopup={setPopup} entry={entry} />,
+    EditEntry: <EditEntry setPopup={setPopup} id={id} setId={setId} setToastMsg={setToastMsg} entry={entry} />,
+    DeleteEntry: <DeleteEntry setPopup={setPopup} id={id} setId={setId} setToastMsg={setToastMsg} />,
+    Toast: <Toast setPopup={setPopup} toastMsg={toastMsg} />
+  };
 
   return (
     <div className="p-6">
@@ -223,7 +133,7 @@ const Budget = () => {
       </div>
 
       {/* Show popup */}
-      {content}
+      {popupComponents[popup]}
 
       {/* Summary Cards */}
       <div className="flex flex-wrap gap-5 mb-4">
@@ -315,7 +225,7 @@ const Budget = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
-            {entries.length != 0 ? entries.map((value, index) => (
+            {entries.length !== 0 ? entries.map((value, index) => (
               <tr key={index} className="hover:bg-gray-300/50">
                 <td className="px-6 py-4 font-medium">{index + 1}</td>
                 <td className="px-6 py-4">{new Date(value.date).toLocaleDateString("en-IN", {
@@ -365,8 +275,7 @@ const Budget = () => {
             <tr className="hover:bg-gray-50">
               <td className="px-6 py-4 font-medium"></td>
               <td className="py-4 float-right font-medium">Total : </td>
-              <td className="px-6 py-4 font-medium text-green-600">₹{totalAmount}</td>
-              <td className="px-6 py-4"></td>
+              <td className="px-6 py-4 font-medium text-green-600">₹{totalIncome}</td>
               <td className="px-6 py-4"></td>
               <td className="px-6 py-4 text-sm"></td>
             </tr>
