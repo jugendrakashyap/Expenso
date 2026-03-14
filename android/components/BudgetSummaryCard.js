@@ -102,18 +102,18 @@ const BudgetSummaryCard = () => {
     //         <View className="p-6 flex items-center justify-center min-h-screen">
     //             <View className="text-center">
     //                 <View className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></View>
-    //                 <Text className="text-gray-600">Loading...</Text>
+    //                 <Text className="text-gray-600"> Loading...</Text>
     //             </View>
     //         </View>
     //     );
     // }
     return (
-        <View className="flex flex-col p-6 rounded-xl border border-gray-200 flex-wrap">
+        <View className="flex flex-col p-6 rounded-xl border border-gray-200 dark:border-[#888] flex-wrap">
             <Text className="text-xl font-bold border-b-2 border-gray-200 pb-2 text-black dark:text-white">Budget Summary</Text>
             <View className="flex flex-row items-center justify-between mt-2">
                 <Text className="text-sm font-medium text-black dark:text-white">Total Income</Text>
                 <View className="w-48 rounded">
-                    <Text className="p-2 text-black dark:text-white">₹{totalIncome}</Text>
+                    <Text className="p-2 text-black dark:text-white">₹{totalIncome || " Loading..."}</Text>
                     <View className='bg-gray-200 rounded-full'>
                         <View className="bg-green-600 h-1 rounded-full w-full"></View>
                     </View>
@@ -122,7 +122,7 @@ const BudgetSummaryCard = () => {
             <View className="flex flex-row items-center justify-between">
                 <Text className="text-sm font-medium text-black dark:text-white">Petrol - {percentPetrolAmt}</Text>
                 <View className="w-48 rounded">
-                    <Text className="p-2 text-black dark:text-white">₹{petrol}</Text>
+                    <Text className="p-2 text-black dark:text-white">₹{petrol || " Loading..."}</Text>
                     <View className='bg-gray-200 rounded-full'>
                         <View className="bg-yellow-600 h-1 rounded-full" style={{ width: percentPetrolAmt }}></View>
                     </View>
@@ -131,7 +131,7 @@ const BudgetSummaryCard = () => {
             <View className="flex flex-row items-center justify-between">
                 <Text className="text-sm font-medium text-black dark:text-white">Ration - {percentRationAmt}</Text>
                 <View className="w-48 rounded">
-                    <Text className="p-2 text-black dark:text-white">₹{ration}</Text>
+                    <Text className="p-2 text-black dark:text-white">₹{ration || " Loading..."}</Text>
                     <View className='bg-gray-200 rounded-full'>
                         <View className="bg-orange-600 h-1 rounded-full" style={{ width: percentRationAmt }}></View>
                     </View>
@@ -140,7 +140,7 @@ const BudgetSummaryCard = () => {
             <View className="flex flex-row items-center justify-between w-full">
                 <Text className="text-sm font-medium text-black dark:text-white">Home Rent - {percentRentAmt}</Text>
                 <View className="w-48 rounded">
-                    <Text className="p-2 text-black dark:text-white">₹{rent}</Text>
+                    <Text className="p-2 text-black dark:text-white">₹{rent || " Loading..."}</Text>
                     <View className='bg-gray-200 rounded-full'>
                         <View className="bg-purple-600 h-1 rounded-full" style={{ width: percentRentAmt }}></View>
                     </View>
@@ -149,7 +149,7 @@ const BudgetSummaryCard = () => {
             <View className="flex flex-row items-center justify-between">
                 <Text className="text-sm font-medium text-black dark:text-white">Essentials - {percentEssentialsAmt}</Text>
                 <View className="w-48 rounded">
-                    <Text className="p-2 text-black dark:text-white">₹{essentials}</Text>
+                    <Text className="p-2 text-black dark:text-white">₹{essentials || " Loading..."}</Text>
                     <View className='bg-gray-200 rounded-full'>
                         <View className="bg-pink-600 h-1 rounded-full" style={{ width: percentEssentialsAmt }}></View>
                     </View>
@@ -158,7 +158,7 @@ const BudgetSummaryCard = () => {
             <View className="flex flex-row items-center justify-between">
                 <Text className="text-sm font-medium text-black dark:text-white">Other - {percentOtherAmt}</Text>
                 <View className="w-48 rounded">
-                    <Text className="p-2 text-black dark:text-white">₹{other}</Text>
+                    <Text className="p-2 text-black dark:text-white">₹{other || " Loading..."}</Text>
                     <View className='bg-gray-200 rounded-full'>
                         <View className="bg-pink-600 h-1 rounded-full" style={{ width: percentOtherAmt }}></View>
                     </View>

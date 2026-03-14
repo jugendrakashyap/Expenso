@@ -1,32 +1,78 @@
 import { View, Text } from 'react-native'
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react'
+import * as Network from "expo-network"
+import * as Location from "expo-location"
+
+import StatusBar from './StatusBar'
 
 const TimeCard = () => {
-    const [date, setDate] = useState(new Date());
 
+    const [localIp, setLocalIp] = useState(null)
+    const [info, setInfo] = useState({})
+    const [location, setLocation] = useState({})
+
+    // Get Location
     useEffect(() => {
-        setInterval(() => setDate(new Date()), 1000);
-    }, []);
+        getLocation()
+    }, [])
 
-    const day = date.getDate();
-    const month = date.toLocaleString('en-US', { month: 'short' });
-    const year = date.getFullYear();
-    const dayOfWeek = date.toLocaleString('en-US', { weekday: 'long' });
-    const hours = date.getHours();
-    const hours12 = hours % 12 || 12;
-    const minutes = date.getMinutes();
-    const seconds = date.getSeconds();
-    const ampm = hours >= 12 ? 'PM' : 'AM';
+    const getLocation = async () => {
+        const { status } = await Location.requestForegroundPermissionsAsync()
+
+        if (status !== "granted") {
+            alert("Permission denied")
+            return
+        }
+
+        const loc = await Location.getCurrentPositionAsync({
+            accuracy: Location.Accuracy.High,
+        })
+
+        setLocation(loc.coords)
+    }
+
+    // Get Public IP info
+    useEffect(() => {
+        fetchIPInfo()
+    }, [])
+
+    const fetchIPInfo = async () => {
+        try {
+            const response = await fetch("http://ip-api.com/json/")
+            const data = await response.json()
+            setInfo(data)
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
+    // Get Local IP
+    useEffect(() => {
+        getLocalIp()
+    }, [])
+
+    const getLocalIp = async () => {
+        const ipAddress = await Network.getIpAddressAsync()
+        setLocalIp(ipAddress)
+    }
+
     return (
-        <View className="p-6 border border-gray-200 rounded-xl">
-            <Text className="text-3xl font-bold text-black dark:text-white">
-                {hours12 < 10 ? `0${hours12}` : hours12}:{minutes < 10 ? `0${minutes}` : minutes}:
-                <Text className="text-green-500">{seconds < 10 ? `0${seconds}` : seconds}</Text> <Text className="text-sm text-gray-400">{ampm}</Text>
-            </Text>
-            <Text className="text-lg text-black dark:text-white">
-                <Text className="font-bold text-xl">{day}</Text> {month} {year} <Text className="">{dayOfWeek}</Text>
-            </Text>
-        </View>
+        <>
+            <StatusBar />
+            <View className="p-6 border border-gray-200 dark:border-[#888] rounded-xl">
+                <Text className="text-sm text-black dark:text-white">Local IP: {localIp || ""}</Text>
+                <Text className="text-sm text-black dark:text-white">Public IP: {info.query || ""}</Text>
+                <Text className="text-sm text-black dark:text-white">ISP: {info.as || ""}</Text>
+                <Text className="text-sm text-black dark:text-white">Location: {info.lat + ", " + info.lon|| ""}</Text>
+                <Text className="text-sm text-black dark:text-white">City: {info.city || ""}</Text>
+                <Text className="text-sm text-black dark:text-white">Zip: {info.zip || ""}</Text>
+                <Text className="text-sm text-black dark:text-white">Country: {info.country || ""}</Text>
+                <Text className="text-sm text-black dark:text-white">Latitude: {location.latitude || ""}</Text>
+                <Text className="text-sm text-black dark:text-white">Longitude: {location.longitude || ""}</Text>
+                <Text className="text-sm text-black dark:text-white">Accuracy: {location.accuracy || ""}</Text>
+                <Text className="text-sm text-black dark:text-white">Altitude: {location.altitude || ""}</Text>
+            </View>
+        </>
     )
 }
 

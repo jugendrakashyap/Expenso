@@ -142,11 +142,11 @@ const Budget = () => {
     }
 
     return (
-        <View className="px-3 pb-4 bg-white dark:bg-black">
+        <View className="px-3 pb-4 bg-white dark:bg-[#202020]">
             <StatusBar barStyle={colorScheme === "d" ? "light-content" : "dark-content"} />
             <View className="flex flex-row items-center">
                 <View
-                    className="flex flex-row items-center gap-2 py-3 px-4 mt-2 rounded-tl-lg rounded-bl-lg border border-gray-300"
+                    className="flex flex-row items-center gap-2 py-3 px-4 mt-2 rounded-tl-lg rounded-bl-lg"
                 >
                     <Text className="text-black dark:text-white w-8 font-medium">No.</Text>
                     <Text className="text-black dark:text-white w-28 font-medium">Date</Text>
@@ -154,7 +154,7 @@ const Budget = () => {
                     <Text className="text-black dark:text-white w-16 font-medium">Source</Text>
                 </View>
                 <TouchableOpacity
-                    className="w-20 flex items-center mt-2 px-2 py-3 border-t border-r border-b border-gray-300 rounded-tr-lg rounded-br-lg bg-green-600"
+                    className="w-20 flex items-center mt-2 px-2 py-3 rounded-tr-lg rounded-br-lg bg-green-600"
                     onPress={() => {
                         setPopup("AddEntry");
                         setVisible(true);
@@ -178,7 +178,7 @@ const Budget = () => {
                 renderItem={({ item, index }) => (
                     <View className="flex flex-row w-full" key={index}>
                         <TouchableOpacity
-                            className="flex flex-row bg-transparent items-center gap-2 py-3 px-4 bg-black mt-2 rounded-tl-lg rounded-bl-lg border border-gray-300/50"
+                            className="flex flex-row bg-transparent items-center gap-2 py-3 px-4 bg-black mt-2 rounded-tl-lg rounded-bl-lg"
                         >
                             <Text className="text-black dark:text-white w-8">{index + 1}</Text>
                             <Text className="text-black dark:text-white w-28">{new Date(item.date).toLocaleDateString("en-IN", {
@@ -191,7 +191,7 @@ const Budget = () => {
                             <Text className="text-black dark:text-white w-16">{item.incomeSource}</Text>
                         </TouchableOpacity>
                         <View
-                            className="flex flex-row mt-2 pl-0.5 w-22 rounded-tr-lg rounded-br-lg border-t border-r border-b border-gray-300/50"
+                            className="flex flex-row mt-2 pl-0.5 w-22 rounded-tr-lg rounded-br-lg"
                         >
                             <TouchableOpacity
                                 className="flex justify-center bg-transparent rounded px-1"

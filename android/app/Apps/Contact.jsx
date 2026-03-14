@@ -1,9 +1,9 @@
-import { View, Text, ScrollView, TextInput, FlatList, Linking, useColorScheme, TouchableOpacity, Image, BackHandler, Platform, Alert } from 'react-native'
+import { View, Text, TextInput, FlatList, Linking, useColorScheme, TouchableOpacity, Image, BackHandler, Alert } from 'react-native'
 import { useState, useEffect } from 'react'
 import * as Contacts from "expo-contacts";
-import { lightTheme, darkTheme } from '../theme';
 import { router } from 'expo-router';
 import axios from 'axios';
+import { Ionicons } from "@expo/vector-icons";
 
 const Contact = () => {
     const [colorScheme, setColorScheme] = useColorScheme();
@@ -111,12 +111,14 @@ const Contact = () => {
         });
     }
 
-    // console.log(contact)
+    setInterval(() => {
+        // console.log(contacts);
+    }, 5000)
 
     return (
-        <View className="flex-1 p-3 bg-white dark:bg-black">
+        <View className="flex-1 p-3 bg-white dark:bg-[#202020]">
             <TextInput
-                className="w-full py-3 px-4 bg-gray-200/30 rounded border border-gray-300 text-white"
+                className="w-full py-3 px-4 mb-2 bg-gray-100 dark:bg-[#303030] rounded-xl border border-gray-300 dark:border-[#888] text-white"
                 name="search" placeholder='Search'
                 placeholderTextColor="darkgray"
                 value={search}
@@ -144,27 +146,32 @@ const Contact = () => {
                                         className="w-16 h-16 rounded-full border border-gray-300/50"
                                     />
                                 ) : (
-                                    <View className="w-16 h-16 bg-gray-600/50 rounded-full border justify-center items-center">
-                                        <Text className="text-lg">👤</Text>
+                                    <View className="w-16 h-16 bg-gray-600/50 rounded-full justify-center items-center">
+                                        <Ionicons name="person" size={24} color="white" />
                                     </View>
                                 )}
                                 <View className="w-52">
                                     <Text className="text-black dark:text-white">{item.name}</Text>
                                     <Text className="text-gray-400">{item.phoneNumbers == undefined ? "-" : item.phoneNumbers[0].number}</Text>
-                                    <Text
-                                        className="text-gray-400"
-                                        numberOfLines={1}
-                                        ellipsizeMode="tail"
-                                    >
-                                        {item.emails == undefined ? "" : item.emails[0].email}
-                                    </Text>
+                                    {item.emails == undefined ? null :
+                                        <Text
+                                            className="text-gray-400"
+                                            numberOfLines={1}
+                                            ellipsizeMode="tail"
+                                        >
+                                            {item.emails == undefined ? "" : item.emails[0].email}
+                                        </Text>
+                                    }
+
                                 </View>
                             </View>
                             <View className="flex flex-row gap-3">
                                 <TouchableOpacity onPress={() => openWhatsApp(item.phoneNumbers == undefined ? "" : item.phoneNumbers[0].number)}>
-                                    <Image source={require('../../assets/icon/whatsapp.png')} className="w-10 h-10 rounded" />
+                                    <Ionicons name="logo-whatsapp" size={30} color="white" />
                                 </TouchableOpacity>
-                                <View className="w-6 h-6 bg-gray-600/50 rounded"></View>
+                                {/* <TouchableOpacity>
+                                    <Ionicons name="logo-instagram" size={30} color="white" />
+                                </TouchableOpacity> */}
                             </View>
                         </View>
                     )}

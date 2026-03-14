@@ -4,6 +4,7 @@ import BudgetSummaryCard from '../../components/BudgetSummaryCard';
 import TimeCard from '../../components/TimeCard';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
+import { Ionicons } from '@expo/vector-icons';
 
 const Dashboard = () => {
   const colorScheme = useColorScheme()
@@ -21,21 +22,40 @@ const Dashboard = () => {
     fetchData();
   }, []);
 
-  // console.log(mode)
+  const appsData = [
+    { name: "Calender", icon: "calendar", path: "/Apps/Calender" },
+    { name: "Contact", icon: "person", path: "/Apps/Contact" },
+    { name: "Note", icon: "create-outline", path: "/Apps/Note" },
+    { name: "Calculator", icon: "calculator", path: "/Apps/Calculator" },
+  ]
+
+  const appStyle = "w-20 h-20 flex justify-center items-center rounded-full border border-gray-400";
 
   return (
-    <ScrollView className="px-3 pt-10 bg-white dark:bg-black">
-      <StatusBar barStyle={colorScheme === "d" ? "dark-content" : "light-content"} />
+    <ScrollView className="px-3 pt-2 bg-white dark:bg-[#202020]">
+      <StatusBar barStyle={colorScheme === "d" ? "dark-content" : "light-content"} hidden={true} />
       <View className="flex gap-4">
         <TimeCard />
         <BudgetSummaryCard />
 
+        {/* apps */}
+        <View className="flex flex-row flex-wrap justify-between gap-4 p-4 border border-gray-200 dark:border-[#888] rounded-xl">
+          {appsData.map((app, index) => (
+            <TouchableOpacity
+              key={index}
+              className={appStyle}
+              onPress={() => router.replace(app.path)}
+            >
+              <Ionicons name={app.icon} size={40} color="white" />
+            </TouchableOpacity>
+          ))}
+        </View>
+
         <View className="w-full h-56 flex flex-row justify-between gap-3">
-          <View className="h-56 w-52 border border-gray-200 rounded-xl p-3">
+          <View className="h-56 w-52 border border-gray-200 dark:border-[#888] dark:border-[#888] rounded-xl p-3">
             <TouchableOpacity
               onPress={() => router.replace("/")}
             >
-              <Text className=" text-black dark:text-white">Index</Text>
             </TouchableOpacity>
             <View className="flex flex-row flex-wrap justify-between gap-5 mt-5">
               {dates.map((date, index) => (
@@ -47,33 +67,20 @@ const Dashboard = () => {
             </View>
           </View>
           <View className="h-56 w-52 flex justify-between">
-            <View className="h-28 w-48 p-3 border border-gray-200 rounded-xl">
+            <View className="h-28 w-48 p-3 border border-gray-200 dark:border-[#888] rounded-xl">
 
             </View>
-            <View className="h-24 w-48 border border-gray-200 rounded-xl"></View>
+            <View className="h-24 w-48 border border-gray-200 dark:border-[#888] rounded-xl"></View>
           </View>
         </View>
-        <View className="flex flex-row flex-wrap justify-between gap-4 p-4 border border-gray-200 rounded-xl">
-          <TouchableOpacity className="w-20 h-20 rounded" onPress={() => router.replace("Apps/Calender")}>
-            <Image source={require('../../assets/icon/calendar.png')} className="w-20 h-20" />
-          </TouchableOpacity>
-          <TouchableOpacity className="w-20 h-20 rounded" onPress={() => router.replace("Apps/Contact")}>
-            <Image source={require('../../assets/icon/contacts.png')} className="w-20 h-20" />
-          </TouchableOpacity>
-          <TouchableOpacity className="w-20 h-20 rounded" onPress={() => router.replace("Apps/Note")}>
-            <Image source={require('../../assets/icon/note.png')} className="w-20 h-20" />
-          </TouchableOpacity>
-          <TouchableOpacity className="w-20 h-20 rounded" onPress={() => router.replace("Apps/Calculator")}>
-            <Image source={require('../../assets/icon/calculator.png')} className="w-20 h-20" />
-          </TouchableOpacity>
-        </View>
+
         <View className="flex flex-row justify-between">
-          <View className="w-36 h-56 border border-gray-200 rounded-xl">
+          <View className="w-36 h-56 border border-gray-200 dark:border-[#888] rounded-xl">
           </View>
-          <View className="w-64 h-56 border border-gray-200 rounded-xl">
+          <View className="w-64 h-56 border border-gray-200 dark:border-[#888] rounded-xl">
           </View>
         </View>
-        <View className="w-full h-56 mb-16 border border-gray-200 rounded-xl">
+        <View className="w-full h-56 mb-16 border border-gray-200 dark:border-[#888] rounded-xl">
         </View>
       </View>
     </ScrollView>

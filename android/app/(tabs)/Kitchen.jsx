@@ -83,11 +83,11 @@ const Kitchen = () => {
             data={[]}
             style={colorScheme === "d" ? { backgroundColor: darkTheme.bg } : { backgroundColor: lightTheme.bg }}
             ListHeaderComponent={
-                <View className="flex gap-4 p-3 bg-white dark:bg-black">
+                <View className="flex gap-4 p-3 bg-white dark:bg-[#202020]">
                       <StatusBar barStyle={colorScheme === "d" ? "light-content" : "dark-content"}/>
                     {/* Breakfast section */}
                     <View
-                        className='w-full h-fit border border-gray-300 p-4 rounded-lg'
+                        className='w-full h-fit border border-gray-200 dark:border-[#888] p-4 rounded-lg'
                     >
                         <View
                             className="flex flex-row border-b border-gray-300 justify-between items-center pb-3"
@@ -115,7 +115,7 @@ const Kitchen = () => {
                             renderItem={({ item, index }) => (
                                 <View
                                     key={index}
-                                    className="flex flex-row items-center justify-between px-3 py-3 mt-3 border border-gray-300/50 rounded-lg"
+                                    className="flex flex-row items-center justify-between px-3 py-3 mt-3 border border-gray-200 dark:border-[#888]/50 rounded-lg"
                                 >
                                     <Text className="text-black dark:text-white font-medium">{index + 1}. {item.foodName}</Text>
                                     <View className='flex flex-row gap-5'>
@@ -148,7 +148,7 @@ const Kitchen = () => {
 
                     {/* Food section */}
                     <View
-                        className='w-full h-fit border border-gray-300 p-4 rounded-lg'
+                        className='w-full h-fit border border-gray-200 dark:border-[#888] p-4 rounded-lg'
                     >
                         <View className="flex flex-row border-b border-gray-300 justify-between items-center pb-3">
                             <Text className="text-black dark:text-white text-lg font-semibold">Food 🥞</Text>
@@ -174,7 +174,7 @@ const Kitchen = () => {
                             renderItem={({ item, index }) => (
                                 <View
                                     key={index}
-                                    className="flex flex-row items-center justify-between px-3 py-3 mt-3 border border-gray-300/50 rounded-lg"
+                                    className="flex flex-row items-center justify-between px-3 py-3 mt-3 border border-gray-200 dark:border-[#888]/50 rounded-lg"
                                 >
                                     <Text className="text-black dark:text-white font-medium">{index + 1}. {item.foodName}</Text>
                                     <View className='flex flex-row gap-5'>
@@ -206,7 +206,7 @@ const Kitchen = () => {
 
                     {/* Kitchen items section */}
                     <View>
-                        <View className='h-fit border border-gray-300 p-4 rounded-lg'>
+                        <View className='h-fit border border-gray-200 dark:border-[#888] p-4 rounded-lg'>
                             <View className="flex flex-row border-b border-gray-300 justify-between items-center pb-3">
                                 <Text className="text-black dark:text-white text-lg font-semibold">Items</Text>
                                 <TouchableOpacity
@@ -221,7 +221,7 @@ const Kitchen = () => {
                             </View>
 
                             {/* Filters */}
-                            <View className="flex gap-3 mt-2 border border-gray-300/50 rounded-lg p-3">
+                            <View className="flex gap-3 mt-2 border border-gray-200 dark:border-[#888]/50 rounded-lg p-3">
                                 <Text className="text-black dark:text-white ">Filters</Text>
                                 <TextInput
                                     type="text"
@@ -232,7 +232,7 @@ const Kitchen = () => {
                                 <View className="flex flex-row gap-2 items-center">
                                     <View className='flex flex-row items-center gap-2'>
                                         <Checkbox
-                                            className="w-5 h-5 border border-gray-300"
+                                            className="w-5 h-5 border border-gray-200 dark:border-[#888]"
                                             value={true}
                                         // checked={availability.all}
                                         // onChange={handleChange}
@@ -241,7 +241,7 @@ const Kitchen = () => {
                                     </View>
                                     <View className='flex flex-row gap-2'>
                                         <Checkbox
-                                            className="w-5 h-5 border border-gray-300"
+                                            className="w-5 h-5 border border-gray-200 dark:border-[#888]"
                                             value={false}
                                         // checked={availability.available}
                                         // onChange={handleChange}
@@ -250,7 +250,7 @@ const Kitchen = () => {
                                     </View>
                                     <View className='flex flex-row gap-2'>
                                         <Checkbox
-                                            className="w-5 h-5 border border-gray-300"
+                                            className="w-5 h-5 border border-gray-200 dark:border-[#888]"
                                             value={false}
                                         // checked={availability.unavailable}
                                         // onChange={handleChange}
@@ -270,7 +270,7 @@ const Kitchen = () => {
                                 nestedScrollEnabled
                                 renderItem={({ item, index }) => (
                                     <View
-                                        className="flex px-3 py-3 mt-3 border border-gray-300/50 rounded-lg"
+                                        className="flex px-3 py-3 mt-3 border border-gray-200 dark:border-[#888]/50 rounded-lg"
                                         key={index}
                                     >
                                         <Text className="text-black dark:text-white">{item.name}</Text>

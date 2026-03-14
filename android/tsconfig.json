@@ -15,5 +15,5 @@
     "expo-env.d.ts",
     "nativewind-env.d.ts",
     "app/types"
-  ]
+, "app/index.jsx"  ]
 }

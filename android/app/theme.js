@@ -6,9 +6,9 @@ const lightTheme = {
 };
 
 const darkTheme = {
-  bg: "#000",
+  bg: "#202020",
   text: "#fff",
-  border: "#333",
+  border: "#202020",
 };
 
 module.exports = { lightTheme, darkTheme }
