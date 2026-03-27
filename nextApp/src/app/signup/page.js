@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import axios from 'axios';
+import ExpensoLogo from '@/components/ExpensoLogo';
 
 export default function SignupPage() {
     const [formData, setFormData] = useState({
@@ -76,10 +77,10 @@ export default function SignupPage() {
             {/* The Main Card - Matching Expenso Dashboard Style */}
             <div className="max-w-md w-full rounded-[2rem] shadow-xl p-10 border" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
 
-                {/* Header Section */}
-                <div className="text-center mb-8">
-                    <h1 className="text-3xl font-bold text-[#00B359]">Expens<span className="text-[#00B359]">o</span></h1>
-                    <p className="text-gray-500 mt-2 text-sm">Create your account to get started.</p>
+                <div className="flex flex-col items-center mb-8">
+                    <ExpensoLogo size={56} />
+                    <h1 className="text-2xl font-bold mt-3">Expenso</h1>
+                    <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>Create your account to get started.</p>
                 </div>
 
                 {/* Signup Form */}

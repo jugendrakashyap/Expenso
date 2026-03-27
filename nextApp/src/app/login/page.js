@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import axios from 'axios'
+import ExpensoLogo from '@/components/ExpensoLogo'
 
 export default function page() {
   const [email, setEmail] = useState('')
@@ -30,9 +31,10 @@ export default function page() {
   return (
     <div className="w-full min-h-screen flex items-center justify-center p-4" style={{ background: 'var(--bg)' }}>
       <div className="max-w-md w-full rounded-2xl shadow-xl p-8 border" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-        <div className="text-center mb-10">
-          <h1 className="text-2xl font-bold text-green-600">Expenso</h1>
-          <p className="text-gray-500 mt-2">Welcome back! Please login to your account.</p>
+        <div className="flex flex-col items-center mb-8">
+          <ExpensoLogo size={56} />
+          <h1 className="text-2xl font-bold mt-3">Expenso</h1>
+          <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>Welcome back! Please login to continue.</p>
         </div>
 
         <form className="space-y-6">

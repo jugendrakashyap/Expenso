@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
-import Image from 'next/image';
 import { usePathname } from 'next/navigation';
+import ExpensoLogo from './ExpensoLogo';
 
 import { useSelector, useDispatch } from 'react-redux';
 import { toggleTheme } from '../redux/themeSlice';
@@ -25,9 +25,12 @@ const Sidebar = () => {
   return (
     <div className="fixed top-0 left-0 h-screen shadow-xl w-64 z-50" style={{ background: 'var(--surface)', borderRight: '1px solid var(--border)' }}>
       {/* App Logo */}
-      <div className="flex items-center px-2 py-3">
-        <Image className='border border-gray-300/50 rounded-xl shadow' src={"/icon/logo.png"} width={50} height={50} alt="logo" priority />
-        <span className="ml-3 text-xl font-bold text-green-700">Expenso</span>
+      <div className="flex items-center gap-3 px-4 py-4">
+        <ExpensoLogo size={42} />
+        <div>
+          <span className="text-lg font-bold tracking-tight">Expenso</span>
+          <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Personal Space</p>
+        </div>
       </div>
 
       {/* Navigation */}
