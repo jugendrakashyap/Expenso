@@ -72,9 +72,9 @@ export default function SignupPage() {
     };
 
     return (
-        <div className="w-full min-h-screen bg-gray-50 flex items-center justify-center p-6">
+        <div className="w-full min-h-screen flex items-center justify-center p-6" style={{ background: 'var(--bg)' }}>
             {/* The Main Card - Matching Expenso Dashboard Style */}
-            <div className="max-w-md w-full bg-white rounded-[2rem] shadow-xl p-10 border border-gray-100">
+            <div className="max-w-md w-full rounded-[2rem] shadow-xl p-10 border" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
 
                 {/* Header Section */}
                 <div className="text-center mb-8">

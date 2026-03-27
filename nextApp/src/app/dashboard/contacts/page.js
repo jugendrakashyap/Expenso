@@ -1,12 +1,12 @@
-"use client"
-import { useEffect, useState } from 'react'
+"use client";
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 
 const ContactsPage = () => {
-  const [contacts, setContacts] = useState([])
+  const [contacts, setContacts] = useState([]);
   const [loading, setLoading] = useState(true);
- console.log(contacts[9]);
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
     const fetchContacts = async () => {
@@ -21,78 +21,83 @@ const ContactsPage = () => {
       }
     };
     fetchContacts();
-  }, [])
+  }, []);
 
-  if (loading) {
-    return (
-      <div className="p-6 flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
-        </div>
+  const filtered = contacts.filter(c =>
+    c.name?.toLowerCase().includes(search.toLowerCase())
+  );
+
+  if (loading) return (
+    <div className="flex items-center justify-center min-h-screen">
+      <div className="text-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4" />
+        <p style={{ color: 'var(--text-muted)' }}>Loading...</p>
       </div>
-    );
-  }
+    </div>
+  );
 
   return (
     <div>
-      <h1 className="fixed text-2xl font-bold bg-white w-full py-6 pl-6 shadow">Contacts</h1>
-      <div className='pt-20'>
-        <table className="w-full border-1 border-gray-200 rounded-lg shadow-md overflow-hidden">
-          {/* <thead>
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"></th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Phone</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Links</th>
-            </tr>
-          </thead> */}
-          <tbody className="">
-            {contacts.length !== 0 ? contacts.map((contact, index) => {
-              const phone = contact.phoneNumbers?.[0]?.number || '';
-              const cleanPhone = phone.replace(/\D/g, '');
-
-              return (
-                <tr key={contact._id || index} className="flex-row items-center hover:bg-gray-300/50">
-                  <td className="py-1 pl-4">
-                    <Image
-                      src={
-                        // contact?.image?.uri
-                        //   ? { uri: contact.image.uri }
-                           require("../../../../public/icon/person.jpg")
-                      }
-                      className="w-16 h-16 rounded-full border border-gray-300/50"
-                      width={64}
-                      height={64}
-                      alt='profile-image'
-                    />
-                  </td>
-                  <td className="py-1">{contact.name}</td>
-                  <td className="py-1">{phone}</td>
-                  <td className="py-1">{contact.emails?.[0]?.email || ''}</td>
-                  <td className="py-1 pr-4 flex flex-row gap-2">
-                    {phone && (
-                      <Link href={`whatsapp://send?phone=${cleanPhone}`}>
-                        <Image className="w-10 h-10" src={require("../../../../public/icon/whatsapp.png")} alt="whatsapp" />
-                      </Link>
-                    )}
-                    {/* {phone && (
-                      <Link href={`whatsapp://send?phone=${cleanPhone}`}>
-                        <Image className="w-10 h-10" src={require("../../../../public/icon/instagram.png")} alt="instagram" />
-                      </Link>
-                    )} */}
-                  </td>
-                </tr>
-              );
-            }) : <tr className="hover:bg-gray-50">
-              <td colSpan={5} className="px-6 py-1 text-center">No Contact found</td>
-            </tr>}
-          </tbody>
-        </table>
+      {/* Sticky header */}
+      <div
+        className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 border-b shadow-sm"
+        style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+      >
+        <h1 className="text-2xl font-bold">Contacts ({contacts.length})</h1>
+        <input
+          type="text"
+          placeholder="Search contacts..."
+          className="border rounded-lg px-3 py-2 text-sm outline-none"
+          style={{ borderColor: 'var(--border)', background: 'var(--input-bg)' }}
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+        />
       </div>
-    </div>
-  )
-}
 
-export default ContactsPage
+      <table className="w-full">
+        <tbody>
+          {filtered.length ? filtered.map((contact, index) => {
+            const phone = contact.phoneNumbers?.[0]?.number || '';
+            const cleanPhone = phone.replace(/\D/g, '');
+            return (
+              <tr
+                key={contact._id || index}
+                className="flex items-center transition-colors"
+                style={{ borderBottom: '1px solid var(--border)' }}
+                onMouseEnter={e => e.currentTarget.style.background = 'var(--surface-muted)'}
+                onMouseLeave={e => e.currentTarget.style.background = ''}
+              >
+                <td className="py-2 pl-4 w-20">
+                  <Image
+                    src={require('../../../../public/icon/person.jpg')}
+                    className="w-12 h-12 rounded-full border"
+                    style={{ borderColor: 'var(--border)' }}
+                    width={48}
+                    height={48}
+                    alt="profile"
+                  />
+                </td>
+                <td className="py-2 flex-1 font-medium">{contact.name}</td>
+                <td className="py-2 flex-1 text-sm" style={{ color: 'var(--text-muted)' }}>{phone}</td>
+                <td className="py-2 flex-1 text-sm" style={{ color: 'var(--text-muted)' }}>{contact.emails?.[0]?.email || ''}</td>
+                <td className="py-2 pr-4">
+                  {phone && (
+                    <Link href={`whatsapp://send?phone=${cleanPhone}`}>
+                      <Image className="w-9 h-9" src={require('../../../../public/icon/whatsapp.png')} alt="whatsapp" />
+                    </Link>
+                  )}
+                </td>
+              </tr>
+            );
+          }) : (
+            <tr>
+              <td colSpan={5} className="py-16 text-center" style={{ color: 'var(--text-muted)' }}>No contacts found</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
+export default ContactsPage;

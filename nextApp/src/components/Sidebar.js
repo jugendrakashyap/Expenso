@@ -23,7 +23,7 @@ const Sidebar = () => {
   ];
 
   return (
-    <div className="fixed top-0 left-0 h-screen shadow-xl w-64 z-50">
+    <div className="fixed top-0 left-0 h-screen shadow-xl w-64 z-50" style={{ background: 'var(--surface)', borderRight: '1px solid var(--border)' }}>
       {/* App Logo */}
       <div className="flex items-center px-2 py-3">
         <Image className='border border-gray-300/50 rounded-xl shadow' src={"/icon/logo.png"} width={50} height={50} alt="logo" priority />
@@ -38,8 +38,8 @@ const Sidebar = () => {
               <Link
                 href={item.path}
                 className={`flex items-center px-3 py-3 text-sm rounded-xl transition-all duration-200 ${pathname === item.path
-                  ? 'bg-gray-200/50 font-semibold border-l-4'
-                  : 'hover:bg-gray-200/50 hover:text-gray-900'
+                  ? 'bg-black/10 dark:bg-white/10 font-semibold border-l-4'
+                  : 'hover:bg-black/10 dark:hover:bg-white/10'
                   }`}
               >
                 <span className="text-lg mr-3">{item.icon}</span>

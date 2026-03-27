@@ -1,101 +1,153 @@
-import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { useEffect, useMemo } from 'react';
+
+const CATEGORIES = ['Petrol', 'Ration', 'Home Essentials', 'Home Rent', 'Grocery', 'Other'];
+
+const categoryColor = {
+  Petrol: '#ca8a04',
+  Ration: '#ea580c',
+  'Home Rent': '#9333ea',
+  'Home Essentials': '#db2777',
+  Grocery: '#0891b2',
+  Other: '#dc2626',
+};
 
 export default function ViewEntry({ setPopup, entry, setId }) {
-    const mode = useSelector((state) => state.theme.mode);
-    const [totalExpense, setTotalExpense] = useState(0);
-    const formattedDate = new Date(entry.date).toLocaleDateString('en-IN', {
-        day: "2-digit",
-        month: "short",
-        year: "numeric"
-    });
+  const formattedDate = new Date(entry.date).toLocaleDateString('en-IN', {
+    day: '2-digit', month: 'short', year: 'numeric',
+  });
 
-    useEffect(() => {
-        let sum = 0;
-        entry?.expenses.map(item => {
-            sum += parseInt(item);
-            setTotalExpense(sum);
-        })
-    }, [entry.expenses])
+  const totalExpense = useMemo(
+    () => entry.expenses.reduce((acc, item) => acc + (parseInt(item) || 0), 0),
+    [entry.expenses]
+  );
 
-    return (
-        <div className='w-full h-full fixed z-50 top-0 left-0 flex justify-center items-center bg-gray-300/50'>
-            <div className='min-w-1/2 m-5 border-2 border-gray-400/50 rounded-lg shadow-xl' style={{ backgroundColor: mode === "dark" ? "black" : "white" }}>
-                <div className='flex justify-between items-center'>
-                    <h1 className='text-lg m-3 text-blue-800 font-semibold'>View entry</h1>
-                    <button
-                        className='w-10 h-10 border border-gray-400/40 rounded-lg m-3 text-3xl cursor-pointer pb-1'
-                        onClick={() => {
-                            setPopup("")
-                        }}
-                    >
-                        ×
-                    </button>
-                </div>
-                <div className='flex flex-col border-t-2 border-gray-400/50 rounded-lg px-20 py-10 gap-5'>
-                    <div className='flex gap-5'>
-                        <div className='flex flex-col gap-1'>
-                            <label>Amount</label>
-                            <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg'>₹{entry.amount}</h1>
-                        </div>
-                        <div className='flex flex-col gap-1'>
-                            <label>Date</label>
-                            <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg'>{formattedDate}</h1>
-                        </div>
-                        <div className='flex flex-col gap-1'>
-                            <label>Income Source</label>
-                            <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg'>{entry.incomeSource}</h1>
-                        </div>
-                    </div>
+  const isBalanced = totalExpense === Number(entry.amount);
+  const balancePct = entry.amount > 0 ? Math.min((totalExpense / entry.amount) * 100, 100) : 0;
 
-                    <div className='flex gap-5 border-t-2 border-gray-400/50 pt-6 mt-4'>
-                        <div className='flex flex-col gap-2'>
-                            <label>Expense amount</label>
-                            {(entry.expenses).map((item, index) =>
-                                <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg' key={index}>₹{item}</h1>
-                            )}
-                            <div className="border-t border-black pt-2">
-                                <h1 className={totalExpense == entry.amount ? "bg-gray-200/60 text-green-600 px-3 py-2 rounded-lg" : "bg-gray-200/60 text-red-600 px-3 py-2 rounded-lg"}
-                                >
-                                    <span className='text-black'>Total = </span>₹{totalExpense}
-                                </h1>
-                            </div>
-                        </div>
-                        <div className='flex flex-col gap-2'>
-                            <label>Expense Date</label>
-                            {(entry.expenseDates).map((item, index) =>
-                                <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg' key={index}>{item}</h1>
-                            )}
-                        </div>
-                        <div className='flex flex-col gap-2'>
-                            <label>Expense type</label>
-                            {(entry.expenseTypes).map((item, index) =>
-                                <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg' key={index}>{item}</h1>
-                            )}
-                        </div>
-                        <div className='flex flex-col gap-2'>
-                            <label>Expense Category</label>
-                            {(entry.expenseCategories).map((item, index) =>
-                                <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg' key={index}>{item}</h1>
-                            )}
-                        </div>
-                    </div>
-                    <div className='flex justify-end gap-3 px-20 py-5 border-t-2 border-gray-400/50'>
-                        <button
-                            className='px-4 py-2 rounded-lg bg-green-600 text-white cursor-pointer'
-                            onClick={() => { setId(entry._id); setPopup('EditEntry'); }}
-                        >
-                            Edit
-                        </button>
-                        <button
-                            className='px-4 py-2 rounded-lg bg-red-600 text-white cursor-pointer'
-                            onClick={() => { setId(entry._id); setPopup('DeleteEntry'); }}
-                        >
-                            Delete
-                        </button>
-                    </div>
-                </div>
-            </div>
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') setPopup(''); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [setPopup]);
+
+  return (
+    <div
+      className="w-full h-full fixed z-50 top-0 left-0 flex justify-center items-center bg-black/50"
+      onClick={(e) => { if (e.target === e.currentTarget) setPopup(''); }}
+    >
+      <div
+        className="w-full max-w-2xl mx-4 border rounded-2xl shadow-2xl overflow-hidden"
+        style={{ background: 'var(--surface)', borderColor: 'var(--border)', maxHeight: '90vh' }}
+      >
+        {/* Header */}
+        <div className="flex justify-between items-center px-6 py-4 border-b" style={{ borderColor: 'var(--border)' }}>
+          <div>
+            <h1 className="text-lg font-bold">Entry Details</h1>
+            <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>{formattedDate}</p>
+          </div>
+          <button
+            className="w-8 h-8 border rounded-lg text-xl cursor-pointer flex items-center justify-center transition-opacity hover:opacity-60"
+            style={{ borderColor: 'var(--border)' }}
+            onClick={() => setPopup('')}
+            aria-label="Close"
+          >×</button>
         </div>
-    )
+
+        <div className="overflow-y-auto" style={{ maxHeight: 'calc(90vh - 64px)' }}>
+          {/* Summary strip */}
+          <div className="grid grid-cols-3 divide-x" style={{ borderBottom: '1px solid var(--border)', divideColor: 'var(--border)' }}>
+            {[
+              { label: 'Income', value: `₹${entry.amount}`, color: '#16a34a' },
+              { label: 'Spent', value: `₹${totalExpense}`, color: isBalanced ? '#16a34a' : '#dc2626' },
+              { label: 'Source', value: entry.incomeSource, color: 'var(--text)' },
+            ].map(({ label, value, color }) => (
+              <div key={label} className="px-6 py-4" style={{ borderColor: 'var(--border)' }}>
+                <p className="text-xs font-medium mb-1" style={{ color: 'var(--text-muted)' }}>{label}</p>
+                <p className="text-xl font-bold" style={{ color }}>{value}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Balance bar */}
+          <div className="px-6 py-3 border-b" style={{ borderColor: 'var(--border)' }}>
+            <div className="flex justify-between text-xs mb-1.5" style={{ color: 'var(--text-muted)' }}>
+              <span>Balance</span>
+              <span className={isBalanced ? 'text-green-600 font-semibold' : 'text-red-500 font-semibold'}>
+                {isBalanced ? '✓ Balanced' : `₹${Math.abs(entry.amount - totalExpense)} ${totalExpense > entry.amount ? 'over' : 'remaining'}`}
+              </span>
+            </div>
+            <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--surface-muted)' }}>
+              <div
+                className="h-full rounded-full transition-all duration-500"
+                style={{ width: `${balancePct}%`, background: isBalanced ? '#16a34a' : totalExpense > entry.amount ? '#dc2626' : '#2563eb' }}
+              />
+            </div>
+          </div>
+
+          {/* Expense table */}
+          {entry.expenses.length > 0 ? (
+            <div className="px-6 py-4">
+              <p className="text-xs font-semibold uppercase mb-3" style={{ color: 'var(--text-muted)' }}>Expenses</p>
+              <div className="rounded-xl overflow-hidden border" style={{ borderColor: 'var(--border)' }}>
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr style={{ background: 'var(--surface-muted)', borderBottom: '1px solid var(--border)' }}>
+                      {['#', 'Amount', 'Date', 'Type', 'Category'].map(h => (
+                        <th key={h} className="px-4 py-2.5 text-left text-xs font-semibold uppercase" style={{ color: 'var(--text-muted)' }}>{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {entry.expenses.map((amt, i) => (
+                      <tr key={i} style={{ borderBottom: i < entry.expenses.length - 1 ? '1px solid var(--border)' : 'none' }}>
+                        <td className="px-4 py-3 font-medium" style={{ color: 'var(--text-muted)' }}>{i + 1}</td>
+                        <td className="px-4 py-3 font-semibold">₹{amt}</td>
+                        <td className="px-4 py-3" style={{ color: 'var(--text-muted)' }}>{entry.expenseDates?.[i] || '—'}</td>
+                        <td className="px-4 py-3">{entry.expenseTypes?.[i] || '—'}</td>
+                        <td className="px-4 py-3">
+                          {entry.expenseCategories?.[i] ? (
+                            <span
+                              className="px-2 py-0.5 rounded-full text-xs font-semibold text-white"
+                              style={{ background: categoryColor[entry.expenseCategories[i]] || '#6b7280' }}
+                            >
+                              {entry.expenseCategories[i]}
+                            </span>
+                          ) : '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr style={{ borderTop: '2px solid var(--border)', background: 'var(--surface-muted)' }}>
+                      <td className="px-4 py-2.5 text-xs font-semibold uppercase" style={{ color: 'var(--text-muted)' }} colSpan={1}>Total</td>
+                      <td className="px-4 py-2.5 font-bold" style={{ color: isBalanced ? '#16a34a' : '#dc2626' }}>₹{totalExpense}</td>
+                      <td colSpan={3} />
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          ) : (
+            <div className="px-6 py-8 text-center text-sm" style={{ color: 'var(--text-muted)' }}>No expenses recorded</div>
+          )}
+
+          {/* Actions */}
+          <div className="flex justify-end gap-3 px-6 py-4 border-t" style={{ borderColor: 'var(--border)' }}>
+            <button
+              className="px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white text-sm font-medium cursor-pointer transition-colors"
+              onClick={() => { setId(entry._id); setPopup('EditEntry'); }}
+            >
+              ✏️ Edit
+            </button>
+            <button
+              className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium cursor-pointer transition-colors"
+              onClick={() => { setId(entry._id); setPopup('DeleteEntry'); }}
+            >
+              🗑 Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }

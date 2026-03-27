@@ -1,15 +1,22 @@
 "use client";
 
-import { Provider, useSelector } from "react-redux";
+import { Provider, useSelector, useDispatch } from "react-redux";
 import { store } from "../redux/store";
+import { setTheme } from "../redux/themeSlice";
 import { useEffect } from "react";
 
 function ThemeWrapper({ children }) {
   const mode = useSelector((state) => state.theme.mode);
+  const dispatch = useDispatch();
 
   useEffect(() => {
-    document.body.classList.remove("light", "dark");
-    document.body.classList.add(mode);
+    const saved = localStorage.getItem('themeMode');
+    if (saved && saved !== mode) dispatch(setTheme(saved));
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.remove("light", "dark");
+    document.documentElement.classList.add(mode);
   }, [mode]);
 
   return <>{children}</>;

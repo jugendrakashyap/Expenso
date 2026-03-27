@@ -6,16 +6,16 @@ import AddEntry from '@/components/AddEntry';
 import ViewEntry from '@/components/ViewEntry';
 import EditEntry from '@/components/EditEntry';
 import DeleteEntry from '@/components/DeleteEntry';
-import BudgetSummaryCard from '@/components/BudgetSummaryCard';
 
 const CATEGORIES = [
-  { key: 'Petrol', color: 'yellow' },
-  { key: 'Ration', color: 'orange' },
-  { key: 'Home Rent', label: 'Home Rent', color: 'purple' },
-  { key: 'Home Essentials', label: 'Essentials', color: 'pink' },
-  { key: 'Other', color: 'red' },
+  { key: 'Petrol', color: '#ca8a04' },
+  { key: 'Ration', color: '#ea580c' },
+  { key: 'Home Rent', label: 'Home Rent', color: '#9333ea' },
+  { key: 'Home Essentials', label: 'Essentials', color: '#db2777' },
+  { key: 'Other', color: '#dc2626' },
 ];
 
+const MONTHS = ['Jan', 'Feb', 'March', 'April', 'May', 'June', 'July', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
 const PAGE_SIZE = 10;
 
 const Budget = () => {
@@ -50,22 +50,18 @@ const Budget = () => {
     fetchEntries();
   };
 
-  const availableYears = useMemo(() => {
-    const years = [...new Set(allEntries.map(item => new Date(item.date).getFullYear()))].sort((a, b) => b - a);
-    return years;
-  }, [allEntries]);
+  const availableYears = useMemo(() =>
+    [...new Set(allEntries.map(item => new Date(item.date).getFullYear()))].sort((a, b) => b - a),
+    [allEntries]
+  );
 
-  const filteredEntries = useMemo(() => {
-    return allEntries.filter(item => {
-      const date = new Date(item.date);
-      const matchesSource = filter === 'All' || item.incomeSource === filter;
-      const matchesMonth = monthFilter === 'All' || date.getMonth() === Number(monthFilter);
-      const matchesYear = yearFilter === 'All' || date.getFullYear() === Number(yearFilter);
-      const matchesSearch = !search || item.incomeSource?.toLowerCase().includes(search.toLowerCase()) ||
-        String(item.amount).includes(search);
-      return matchesSource && matchesMonth && matchesYear && matchesSearch;
-    });
-  }, [filter, monthFilter, yearFilter, search, allEntries]);
+  const filteredEntries = useMemo(() => allEntries.filter(item => {
+    const date = new Date(item.date);
+    return (filter === 'All' || item.incomeSource === filter) &&
+      (monthFilter === 'All' || date.getMonth() === Number(monthFilter)) &&
+      (yearFilter === 'All' || date.getFullYear() === Number(yearFilter)) &&
+      (!search || item.incomeSource?.toLowerCase().includes(search.toLowerCase()) || String(item.amount).includes(search));
+  }), [filter, monthFilter, yearFilter, search, allEntries]);
 
   const stats = useMemo(() => {
     const total = filteredEntries.reduce((sum, item) => sum + Number(item.amount), 0);
@@ -82,16 +78,16 @@ const Budget = () => {
   const totalPages = Math.max(1, Math.ceil(filteredEntries.length / PAGE_SIZE));
   const pagedEntries = filteredEntries.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  if (loading) {
-    return (
-      <div className="p-6 flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
-        </div>
+  const inputCls = "border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500";
+
+  if (loading) return (
+    <div className="flex items-center justify-center min-h-screen">
+      <div className="text-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4" />
+        <p style={{ color: 'var(--text-muted)' }}>Loading...</p>
       </div>
-    );
-  }
+    </div>
+  );
 
   const popupComponents = {
     AddEntry: <AddEntry setPopup={setPopup} onSuccess={onSuccess} />,
@@ -103,116 +99,123 @@ const Budget = () => {
 
   return (
     <div className="p-6">
+      {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-3xl font-bold">Budget Management</h1>
         <button
-          className="px-4 py-2 rounded-lg bg-blue-600 text-white cursor-pointer"
+          className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm transition-colors cursor-pointer"
           onClick={() => setPopup('AddEntry')}
         >
-          Add Entry
+          + Add Entry
         </button>
       </div>
 
       {popupComponents[popup]}
 
       {/* Summary Cards */}
-      <div className="flex flex-wrap gap-5 mb-4">
-        <div className="min-w-fit w-40 border-2 border-green-600 p-6 rounded-lg shadow-xl">
-          <h3 className="text-sm font-medium text-gray-500 mb-2">Total Income</h3>
+      <div className="flex flex-wrap gap-4 mb-6">
+        <div className="min-w-fit w-40 border-2 border-green-600 p-5 rounded-xl shadow-sm" style={{ background: 'var(--surface)' }}>
+          <h3 className="text-xs font-medium mb-2" style={{ color: 'var(--text-muted)' }}>Total Income</h3>
           <p className="text-2xl font-bold">₹{stats.total}</p>
-          <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
-            <div className="bg-green-600 h-1 rounded-full w-full"></div>
+          <div className="w-full rounded-full h-1 mt-3" style={{ background: 'var(--surface-muted)' }}>
+            <div className="bg-green-600 h-1 rounded-full w-full" />
           </div>
         </div>
         {CATEGORIES.map(({ key, label, color }) => (
-          <div key={key} className={`min-w-fit w-40 border-2 border-${color}-600 p-6 rounded-lg shadow-xl`}>
-            <h3 className="text-sm font-medium text-gray-500 mb-2">{label || key} - {stats.pct(stats.cats[key])}</h3>
+          <div key={key} className="min-w-fit w-40 border-2 p-5 rounded-xl shadow-sm" style={{ borderColor: color, background: 'var(--surface)' }}>
+            <h3 className="text-xs font-medium mb-2" style={{ color: 'var(--text-muted)' }}>{label || key} · {stats.pct(stats.cats[key])}</h3>
             <p className="text-2xl font-bold">₹{stats.cats[key]}</p>
-            <div className="w-full bg-gray-200 rounded-full h-1 mt-2">
-              <div className={`bg-${color}-600 h-1 rounded-full`} style={{ width: stats.pct(stats.cats[key]) }}></div>
+            <div className="w-full rounded-full h-1 mt-3" style={{ background: 'var(--surface-muted)' }}>
+              <div className="h-1 rounded-full" style={{ width: stats.pct(stats.cats[key]), background: color }} />
             </div>
           </div>
         ))}
       </div>
 
       {/* Filters */}
-      <div className="p-4 border-1 rounded-lg border-gray-200 shadow-md mb-6">
-        <div className="flex gap-4 flex-wrap">
-          <input
-            type="text"
-            placeholder="Search by source or amount"
-            className="min-w-60 border border-gray-400 rounded-lg px-3 py-2"
-            value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-          />
-          <select className="border border-gray-400 rounded-lg px-3 py-2" onChange={(e) => { setYearFilter(e.target.value); setPage(1); }} value={yearFilter}>
-            <option value="All">Year</option>
-            {availableYears.map(y => <option key={y} value={y}>{y}</option>)}
-          </select>
-          <select className="border border-gray-400 rounded-lg px-3 py-2" onChange={(e) => { setMonthFilter(e.target.value); setPage(1); }}>
-            <option value="All">Month</option>
-            {['Jan', 'Feb', 'March', 'April', 'May', 'June', 'July', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'].map((m, i) => (
-              <option key={i} value={i}>{m}</option>
-            ))}
-          </select>
-          <select className="border border-gray-400 rounded-lg px-3 py-2" onChange={(e) => { setFilter(e.target.value); setPage(1); }}>
-            <option value="All">Source</option>
-            {['Bhai', 'Papa', 'Renu', 'Sister'].map(s => <option key={s} value={s}>{s}</option>)}
-          </select>
-        </div>
+      <div className="p-4 rounded-xl border mb-5 flex gap-3 flex-wrap" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+        <input
+          type="text"
+          placeholder="Search by source or amount"
+          className={`${inputCls} min-w-52`}
+          value={search}
+          onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+        />
+        <select className={inputCls} onChange={(e) => { setYearFilter(e.target.value); setPage(1); }} value={yearFilter}>
+          <option value="All">Year</option>
+          {availableYears.map(y => <option key={y} value={y}>{y}</option>)}
+        </select>
+        <select className={inputCls} onChange={(e) => { setMonthFilter(e.target.value); setPage(1); }}>
+          <option value="All">Month</option>
+          {MONTHS.map((m, i) => <option key={i} value={i}>{m}</option>)}
+        </select>
+        <select className={inputCls} onChange={(e) => { setFilter(e.target.value); setPage(1); }}>
+          <option value="All">Source</option>
+          {['Bhai', 'Papa', 'Renu', 'Sister'].map(s => <option key={s} value={s}>{s}</option>)}
+        </select>
       </div>
 
-      <div className="border-1 border-gray-200 rounded-lg shadow-md overflow-hidden">
+      {/* Table */}
+      <div className="rounded-xl border overflow-hidden mb-5" style={{ borderColor: 'var(--border)' }}>
         <table className="w-full">
-          <thead className="border-b border-gray-200">
+          <thead style={{ borderBottom: `1px solid var(--border)`, background: 'var(--surface-muted)' }}>
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Sr. No.</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Income Source</th>
+              {['Sr.', 'Date', 'Amount', 'Income Source'].map(h => (
+                <th key={h} className="px-6 py-3 text-left text-xs font-semibold uppercase" style={{ color: 'var(--text-muted)' }}>{h}</th>
+              ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200">
+          <tbody>
             {pagedEntries.length ? pagedEntries.map((value, index) => (
-              <tr key={value._id} className="hover:bg-gray-300/50 cursor-pointer" onClick={() => { setEntry(value); setPopup('View'); }}>
+              <tr
+                key={value._id}
+                className="cursor-pointer transition-colors"
+                style={{ borderBottom: `1px solid var(--border)` }}
+                onClick={() => { setEntry(value); setPopup('View'); }}
+                onMouseEnter={e => e.currentTarget.style.background = 'var(--surface-muted)'}
+                onMouseLeave={e => e.currentTarget.style.background = ''}
+              >
                 <td className="px-6 py-4 font-medium">{(page - 1) * PAGE_SIZE + index + 1}</td>
                 <td className="px-6 py-4">{new Date(value.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</td>
-                <td className="px-6 py-4">₹{value.amount}</td>
+                <td className="px-6 py-4 font-medium text-green-600">₹{value.amount}</td>
                 <td className="px-6 py-4">{value.incomeSource}</td>
               </tr>
             )) : (
-              <tr><td colSpan={5} className="px-6 py-4 text-center">No data found</td></tr>
+              <tr><td colSpan={4} className="px-6 py-8 text-center" style={{ color: 'var(--text-muted)' }}>No data found</td></tr>
             )}
-            <tr>
-              <td className="px-6 py-4 font-medium"></td>
-              <td className="py-4 float-right font-medium">Total :</td>
-              <td className="px-6 py-4 font-medium text-green-600">₹{stats.total}</td>
-              <td colSpan={2}></td>
+            <tr style={{ borderTop: `1px solid var(--border)`, background: 'var(--surface-muted)' }}>
+              <td className="px-6 py-3" />
+              <td className="py-3 text-right font-semibold text-sm pr-2">Total:</td>
+              <td className="px-6 py-3 font-bold text-green-600">₹{stats.total}</td>
+              <td />
             </tr>
           </tbody>
         </table>
       </div>
 
       {/* Pagination */}
-      <div className="flex justify-between items-center mt-6">
-        <p className="text-gray-600">
+      <div className="flex justify-between items-center">
+        <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
           Showing {filteredEntries.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, filteredEntries.length)} of {filteredEntries.length} entries
         </p>
-        <div className="flex space-x-2">
+        <div className="flex gap-1">
           <button
-            className="px-3 py-1 border rounded hover:bg-gray-50 disabled:opacity-40"
+            className="px-3 py-1.5 border rounded-lg text-sm disabled:opacity-40 transition-colors hover:opacity-70"
+            style={{ borderColor: 'var(--border)' }}
             onClick={() => setPage(p => p - 1)}
             disabled={page === 1}
-          >Previous</button>
+          >Prev</button>
           {Array.from({ length: totalPages }, (_, i) => (
             <button
               key={i}
-              className={`px-3 py-1 border rounded ${page === i + 1 ? 'bg-blue-600 text-white' : 'hover:bg-gray-50'}`}
+              className={`px-3 py-1.5 border rounded-lg text-sm transition-colors ${page === i + 1 ? 'bg-blue-600 text-white border-blue-600' : 'hover:opacity-70'}`}
+              style={page !== i + 1 ? { borderColor: 'var(--border)' } : {}}
               onClick={() => setPage(i + 1)}
             >{i + 1}</button>
           ))}
           <button
-            className="px-3 py-1 border rounded hover:bg-gray-50 disabled:opacity-40"
+            className="px-3 py-1.5 border rounded-lg text-sm disabled:opacity-40 transition-colors hover:opacity-70"
+            style={{ borderColor: 'var(--border)' }}
             onClick={() => setPage(p => p + 1)}
             disabled={page === totalPages}
           >Next</button>

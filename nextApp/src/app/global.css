@@ -5,14 +5,39 @@
 :root {
   --bg: #ffffff;
   --text: #000000;
+  --surface: #ffffff;
+  --surface-muted: #f3f4f6;
+  --border: #d1d5db;
+  --text-muted: #6b7280;
+  --input-bg: #f9fafb;
 }
 
 .dark {
-  --bg: #1a1a1a;
-  --text: #f1f1f1;
+  --bg: #000000;
+  --text: #ffffff;
+  --surface: #111111;
+  --surface-muted: #1a1a1a;
+  --border: #333333;
+  --text-muted: #9ca3af;
+  --input-bg: #1a1a1a;
 }
 
 body {
   background: var(--bg);
   color: var(--text);
+}
+
+.card {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+input, select, textarea {
+  background: var(--input-bg);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.modal-bg {
+  background: var(--surface);
 }
