@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
-import SkillList from '../../components/SkillList';
-import SkillChapters from '../../components/SkillChapters';
+import SkillList from '../../../components/SkillList';
+import SkillChapters from '../../../components/SkillChapters';
 
 const Progress = () => {
   const [skills, setSkills] = useState([]);

@@ -67,10 +67,10 @@ const TimeCard = () => {
                 <Text className="text-sm text-black dark:text-white">City: {info.city || ""}</Text>
                 <Text className="text-sm text-black dark:text-white">Zip: {info.zip || ""}</Text>
                 <Text className="text-sm text-black dark:text-white">Country: {info.country || ""}</Text>
-                <Text className="text-sm text-black dark:text-white">Latitude: {location.latitude || ""}</Text>
-                <Text className="text-sm text-black dark:text-white">Longitude: {location.longitude || ""}</Text>
-                <Text className="text-sm text-black dark:text-white">Accuracy: {location.accuracy || ""}</Text>
-                <Text className="text-sm text-black dark:text-white">Altitude: {location.altitude || ""}</Text>
+                <Text className="text-sm text-black dark:text-white">Latitude: {location?.latitude || ""}</Text>
+                <Text className="text-sm text-black dark:text-white">Longitude: {location?.longitude || ""}</Text>
+                <Text className="text-sm text-black dark:text-white">Accuracy: {location?.accuracy || ""}</Text>
+                <Text className="text-sm text-black dark:text-white">Altitude: {location?.altitude || ""}</Text>
             </View>
         </>
     )

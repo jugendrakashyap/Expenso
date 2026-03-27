@@ -27,7 +27,7 @@ const Kitchen = () => {
 
   useEffect(() => {
     const fetchData = async () => {
-      await fetch("https://expenso-zvdm.onrender.com/foods")
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/foods`)
         .then(async (res) => {
           const data = await res.json();
           const breakfasts = data.filter(item => item.category === "Breakfast");
@@ -38,7 +38,7 @@ const Kitchen = () => {
         .catch(err => console.log(err))
       // .finally(() => setTimeout(() => setLoading(false), 200))
 
-      await fetch("https://expenso-zvdm.onrender.com/kitchen-items")
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/kitchen-items`)
         .then(async (res) => {
           const data = await res.json();
           setAllItems(data);

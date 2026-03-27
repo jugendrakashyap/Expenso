@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { toggleTheme } from '../../redux/themeSlice';
+import { toggleTheme } from '../../../redux/themeSlice';
 
 const Settings = () => {
   const mode = useSelector((state) => state.theme.mode);
@@ -23,14 +23,14 @@ const Settings = () => {
 
       <div className="flex">
         {/* Sidebar Tabs */}
-        <div className="w-64 rounded-lg border border-gray-200 shadow mr-6">
+        <div className="w-64 rounded-lg border border-gray-200/50 shadow-lg mr-6">
           <nav className="p-4">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`w-full flex items-center px-4 py-3 text-left rounded-lg mb-2 transition-colors ${activeTab === tab.id
-                  ? 'bg-blue-600 text-white'
+                className={`w-full flex items-center px-4 py-3 text-left rounded-xl mb-2 transition-colors ${activeTab === tab.id
+                  ? 'bg-gray-200/50 border-l-4'
                   : 'hover:bg-gray-200/50'
                   }`}
               >
@@ -42,12 +42,12 @@ const Settings = () => {
         </div>
 
         {/* Content Area */}
-        <div className="flex-1 rounded-lg border border-gray-200 shadow p-6">
+        <div className="flex-1 rounded-lg border border-gray-200/50 shadow-lg p-6">
           {activeTab === 'general' && (
             <div>
               <h2 className="text-xl font-semibold mb-4">General Settings</h2>
               <div className="space-y-6">
-                <div className="flex items-center justify-between p-4 border border-gray-300 rounded-lg">
+                <div className="flex items-center justify-between p-4 border border-gray-200/50 rounded-lg">
                   <h3 className="font-medium">Dark Mode</h3>
                   <div className='flex'>
                     <p className="mr-3">{mode === 'dark' ? 'On' : 'Off'}</p>
@@ -63,7 +63,7 @@ const Settings = () => {
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-2">Logo Upload</label>
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                  <div className="border-2 border-dashed border-gray-200/50 rounded-lg p-6 text-center">
                     <p className="text-gray-500">Click to upload or drag and drop</p>
                   </div>
                 </div> */}
@@ -90,14 +90,14 @@ const Settings = () => {
                   <label className="block text-sm font-medium mb-2">Phone</label>
                   <div className="flex">
                     <p className='border-y border-l rounded-tl-lg rounded-bl-lg px-3 py-2 bg-gray-200/50'>+91</p>
-                    <input type="number" defaultValue="1458257854" disabled={true} className="w-full border rounded-tr-lg rounded-br-lg px-3 py-2 bg-gray-200/50" />
+                    <input type="number" defaultValue="7217205976" disabled={true} className="w-full border rounded-tr-lg rounded-br-lg px-3 py-2 bg-gray-200/50" />
                   </div>
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-2">Email</label>
-                  <input type="email" defaultValue="example@gmail.com" disabled={true} className="w-full border rounded-lg px-3 py-2 bg-gray-200/50" />
+                  <input type="email" defaultValue="kjugendra63@gmail.com" disabled={true} className="w-full border rounded-lg px-3 py-2 bg-gray-200/50" />
                 </div>
-                <button className="bg-blue-600 px-4 py-2 rounded-lg hover:bg-blue-700">
+                <button className="bg-green-600 text-white px-4 py-2 rounded-lg">
                   Save Changes
                 </button>
               </div>

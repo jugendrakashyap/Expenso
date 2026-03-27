@@ -1,6 +1,5 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Sidebar from "../components/Sidebar";
 import Providers from "./Providers";
 
 const geistSans = Geist({
@@ -19,17 +18,14 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
-  let isLoggedIn = true;
+  let isLoggedIn = false;
   return (
     <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased flex`}
       >
         <Providers>
-          {isLoggedIn === false ? null : <Sidebar />}
-          <div className="w-full ml-64">
-            {children}
-          </div>
+          {children}
         </Providers>
       </body>
     </html>

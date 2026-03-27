@@ -1,20 +1,32 @@
 'use client';
-import { useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 export default function Home() {
   const router = useRouter();
+  const [password, setPassword] = useState('');
 
-  // useEffect(() => {
-  //   router.push('/dashboard');
-  // }, [router]);
+  const handleEnter = () => {
+    if (password === 'anything') {
+      router.push('/dashboard');
+    }
+  }
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      handleEnter();
+    }
+  };
 
   return (
-    <div className="flex items-center justify-center gap-12 h-full w-full">
-      <button
-        className="px-5 py-2 cursor-pointer rounded bg-blue-600 text-white"
-        onClick={() => router.push("/auth")}
-      >Login</button>
+    <div className="flex items-center justify-center gap-12 h-screen w-full">
+      <input
+        className='border border-gray-200 outline-none p-4 rounded-lg'
+        type="password"
+        onChange={(e) => setPassword(e.target.value)}
+        onKeyDown={(e) => handleKeyDown(e)}
+        placeholder='Enter password'
+      />
     </div>
   );
 }

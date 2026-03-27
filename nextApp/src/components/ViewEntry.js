@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 
-export default function ViewEntry({ setPopup, entry }) {
+export default function ViewEntry({ setPopup, entry, setId }) {
     const mode = useSelector((state) => state.theme.mode);
     const [totalExpense, setTotalExpense] = useState(0);
     const formattedDate = new Date(entry.date).toLocaleDateString('en-IN', {
@@ -79,6 +79,20 @@ export default function ViewEntry({ setPopup, entry }) {
                                 <h1 className='bg-gray-200/60 px-3 py-2 rounded-lg' key={index}>{item}</h1>
                             )}
                         </div>
+                    </div>
+                    <div className='flex justify-end gap-3 px-20 py-5 border-t-2 border-gray-400/50'>
+                        <button
+                            className='px-4 py-2 rounded-lg bg-green-600 text-white cursor-pointer'
+                            onClick={() => { setId(entry._id); setPopup('EditEntry'); }}
+                        >
+                            Edit
+                        </button>
+                        <button
+                            className='px-4 py-2 rounded-lg bg-red-600 text-white cursor-pointer'
+                            onClick={() => { setId(entry._id); setPopup('DeleteEntry'); }}
+                        >
+                            Delete
+                        </button>
                     </div>
                 </div>
             </div>

@@ -2,8 +2,26 @@
 import Image from 'next/image';
 import BudgetSummaryCard from '@/components/BudgetSummaryCard';
 import TimeCard from '@/components/TimeCard';
+import { decode } from 'jsonwebtoken';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 
 const Dashboard = () => {
+  const router = useRouter();
+
+  // useEffect(() => {
+  //   const token = localStorage.getItem("token");
+  //   if (!token) {
+  //     router.push("/login")
+  //   }
+  //   else {
+  //     const decoded = decode(token);
+  //     if (decoded.exp < Date.now()) {
+  //       localStorage.removeItem("token");
+  //       router.push("/login")
+  //     }
+  //   }
+  // }, [])
   return (
     <div className="min-h-screen">
 
@@ -21,8 +39,8 @@ const Dashboard = () => {
       </div>
 
       <div className='p-6 flex flex-wrap gap-6'>
-        <TimeCard />
-        <BudgetSummaryCard />
+        {/* <TimeCard /> */}
+        {/* <BudgetSummaryCard /> */}
       </div>
 
     </div >

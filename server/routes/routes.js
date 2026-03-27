@@ -6,8 +6,8 @@ const { learnings } = require("../controller/progress");
 const { addContact, getContacts } = require("../controller/contact");
 
 route.get("/", home);
-route.post("/signup", signup);
-route.post("/login", login);
+route.post("/auth/signup", signup);
+route.post("/auth/login", login);
 
 route.get('/learnings', learnings)
 

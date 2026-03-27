@@ -20,9 +20,8 @@ function BudgetSummaryCard() {
     const [percentOtherAmt, setPercentOtherAmt] = useState("");
 
     useEffect(() => {
-        const fetchDrivers = async () => {
-            // await axios.get('https://expenso-zvdm.onrender.com/entries')
-            await axios.get('http://localhost:4000/entries')
+        const fetchData = async () => {
+            await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/entries`)
                 .then(res => {
                     setAllEntries(res.data);
                     setEntries(res.data);
@@ -92,7 +91,7 @@ function BudgetSummaryCard() {
                 .finally(() => setTimeout(() => setLoading(false), 200))
 
         };
-        fetchDrivers();
+        fetchData();
     }, []);
 
 

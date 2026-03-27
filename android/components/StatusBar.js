@@ -109,11 +109,10 @@ export default function StatusBar() {
   const seconds = date.getSeconds();
   const ampm = hours >= 12 ? 'PM' : 'AM';
   return (
-    <View className="flex w-full bg-white dark:bg-[#202020] p-1 flex-row gap-4 h-8 border-b border-gray-200 dark:border-[#888] justify-between items-center">
-      <View className="w-40 flex-row gap-1 justify-between items-center">
+    <View className="flex w-full bg-white dark:bg-[#202020] p-1 flex-row gap-10 h-8 border-b border-gray-200 dark:border-[#888] justify-between items-center">
+      <View className="w-44 flex-row gap-3 justify-between items-center">
         <Text className="text-sm font-bold text-black dark:text-white">
-          {hours12 < 10 ? `0${hours12}` : hours12}:{minutes < 10 ? `0${minutes}` : minutes}:
-          <Text className="text-green-500">{seconds < 10 ? `0${seconds}` : seconds}</Text>
+          {hours12 < 10 ? `0${hours12}` : hours12}:{minutes < 10 ? `0${minutes}` : minutes}
         </Text>
         <Text className="text-sm text-black dark:text-white">
           <Text className="font-bold text-sm">{day}</Text> {month} <Text className="">{dayOfWeek}</Text>
