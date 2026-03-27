@@ -1,13 +1,14 @@
-import { View, Text, StatusBar, ScrollView, Image, TouchableOpacity, useColorScheme } from 'react-native'
+import { View, Text, StatusBar, ScrollView, TouchableOpacity } from 'react-native'
 import { router } from 'expo-router';
 import BudgetSummaryCard from '../../components/BudgetSummaryCard';
 import TimeCard from '../../components/TimeCard';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Ionicons } from '@expo/vector-icons';
+import useTheme from '../../hooks/useTheme';
 
 const Dashboard = () => {
-  const colorScheme = useColorScheme()
+  const { theme, isDark } = useTheme();
   const [holidays, setHolidays] = useState({});
   const dates = [19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
 
@@ -32,8 +33,8 @@ const Dashboard = () => {
   const appStyle = "w-20 h-20 flex justify-center items-center rounded-full border border-gray-400";
 
   return (
-    <ScrollView className="px-3 pt-2 bg-white dark:bg-[#202020]">
-      <StatusBar barStyle={colorScheme === "d" ? "dark-content" : "light-content"} hidden={true} />
+    <ScrollView className="px-3 pt-2" style={{ backgroundColor: theme.bg }}>
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} />
       <View className="flex gap-4">
         <TimeCard />
         <BudgetSummaryCard />

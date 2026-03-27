@@ -1,12 +1,22 @@
-import React from 'react'
+import { useEffect } from 'react';
+import { View, Text, Modal } from 'react-native';
+import useTheme from '../hooks/useTheme';
 
-export default function Toast({ setPopup, toastMsg }) {
-    setInterval(() => setPopup(""), 3000);
+export default function Toast({ setPopup, toastMsg, visible }) {
+    const { theme } = useTheme();
+
+    useEffect(() => {
+        const timer = setTimeout(() => setPopup(""), 3000);
+        return () => clearTimeout(timer);
+    }, []);
+
     return (
-        <div className='w-full h-full fixed z-50 top-0 left-0 flex justify-center items-center bg-gray-300/50'>
-            <div className='p-10 m-5 bg-white border-2 border-gray-400/50 rounded-lg shadow-xl flex flex-col gap-10'>
-                <h1 className='text-lg m-3 text-red-500 font-semibold'>{toastMsg}</h1>
-            </div>
-        </div>
-    )
+        <Modal transparent animationType='fade' visible={visible}>
+            <View className='flex-1 justify-center items-center bg-gray-300/50'>
+                <View className='p-6 m-5 border-2 border-gray-400/50 rounded-lg' style={{ backgroundColor: theme.bg }}>
+                    <Text className='text-lg font-semibold' style={{ color: theme.text }}>{toastMsg}</Text>
+                </View>
+            </View>
+        </Modal>
+    );
 }

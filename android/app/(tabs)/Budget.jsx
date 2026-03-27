@@ -1,218 +1,325 @@
-import { View, Text, FlatList, TouchableOpacity, useColorScheme, StatusBar } from 'react-native'
-import { useEffect, useState } from 'react'
+import { View, Text, FlatList, TouchableOpacity, StatusBar, ActivityIndicator, TextInput, ScrollView } from 'react-native'
+import { useEffect, useState, useMemo, useCallback } from 'react'
 import { Ionicons } from '@expo/vector-icons';
-import axios from "axios"
-import { darkTheme, lightTheme } from '../theme';
+import axios from 'axios'
+import useTheme from '../../hooks/useTheme';
 import '../global.css'
 
 import AddEntry from '../../components/AddEntry';
 import ViewEntry from '../../components/ViewEntry';
 import EditEntry from '../../components/EditEntry';
 import DeleteEntry from '../../components/DeleteEntry';
+import Toast from '../../components/Toast';
+
+const CATEGORIES = [
+    { key: 'Petrol', color: '#ca8a04' },
+    { key: 'Ration', color: '#ea580c' },
+    { key: 'Home Rent', label: 'Home Rent', color: '#9333ea' },
+    { key: 'Home Essentials', label: 'Essentials', color: '#db2777' },
+    { key: 'Other', color: '#dc2626' },
+];
+
+const MONTHS = ['Jan', 'Feb', 'March', 'April', 'May', 'June', 'July', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
+const SOURCES = ['Bhai', 'Papa', 'Renu', 'Sister'];
+const PAGE_SIZE = 10;
 
 const Budget = () => {
-    const [colorScheme, setColorScheme] = useColorScheme();
-    const [visibleEntries, setVisibleEntries] = useState([]);
+    const { theme, isDark } = useTheme();
+    const [allEntries, setAllEntries] = useState([]);
+    const [entry, setEntry] = useState(null);
+    const [id, setId] = useState('');
+    const [loading, setLoading] = useState(true);
+    const [popup, setPopup] = useState('');
+    const [toastMsg, setToastMsg] = useState('');
+    const [visible, setVisible] = useState(false);
     const [page, setPage] = useState(1);
 
-    const [loading, setLoading] = useState(true);
-    const [popup, setPopup] = useState("");
-    const [toastMsg, setToastMsg] = useState("Toast message!");
-    const [visible, setVisible] = useState(false);
+    const [search, setSearch] = useState('');
+    const [monthFilter, setMonthFilter] = useState('All');
+    const [yearFilter, setYearFilter] = useState('All');
+    const [sourceFilter, setSourceFilter] = useState('All');
 
-    const [entries, setEntries] = useState([]);
-    const [entry, setEntry] = useState();
-    const [totalIncome, setTotalIncome] = useState(0);
-    const [totalExpenses, setTotalExpenses] = useState(0);
-    const [petrol, setPetrol] = useState(0);
-    const [ration, setRation] = useState(0);
-    const [rent, setRent] = useState(0);
-    const [essentials, setEssentials] = useState(0);
-    const [id, setId] = useState("");
-    const [filter, setFilter] = useState("All");
-    const [monthFilter, setMonthFilter] = useState("");
+    const labelColor = isDark ? '#9ca3af' : '#6b7280';
+    const borderColor = isDark ? '#333' : '#e5e7eb';
+    const surfaceBg = isDark ? '#272727' : '#f9fafb';
 
-    useEffect(() => {
-        const fetchData = async () => {
-            await axios.get('https://expenso-zvdm.onrender.com/entries')
-                .then(res => {
-                    setEntries(res.data);
-                    setVisibleEntries(res.data.slice(0, 20));
-
-                    let totalAmt = 0;
-                    (res.data).map((item) => {
-                        totalAmt = totalAmt + item.amount;
-                    })
-                    setTotalIncome(totalAmt);
-
-                    let totalExp = 0;
-                    (res.data).map((item) => {
-                        (item.expenses).map((exp) => {
-                            totalExp = totalExp + parseInt(exp, 10);
-                        })
-                    })
-                    setTotalExpenses(totalExp);
-
-                    let petrolAmt = 0;
-                    (res.data).map((item) => {
-                        (item.expensesType).map((exp, index) => {
-                            if (exp == "Petrol") {
-                                petrolAmt = petrolAmt + parseInt(item.expenses[index], 10);
-                            }
-                        })
-                    })
-                    setPetrol(petrolAmt);
-
-                    let rationAmt = 0;
-                    (res.data).map((item) => {
-                        (item.expensesType).map((exp, index) => {
-                            if (exp == "Ration" || exp == "Vegetables") {
-                                rationAmt = rationAmt + parseInt(item.expenses[index], 10);
-                            }
-                        })
-                    })
-                    setRation(rationAmt);
-
-                    let rentAmt = 0;
-                    (res.data).map((item) => {
-                        (item.expensesType).map((exp, index) => {
-                            if (exp == "Home Rent") {
-                                rentAmt = rentAmt + parseInt(item.expenses[index], 10);
-                            }
-                        })
-                    })
-                    setRent(rentAmt);
-
-                    let essentialsAmt = 0;
-                    (res.data).map((item) => {
-                        (item.expensesType).map((exp, index) => {
-                            if (exp == "Home Essentials" || exp == "Gas Cylinder" || exp == "RO filter") {
-                                essentialsAmt = essentialsAmt + parseInt(item.expenses[index], 10);
-                            }
-                        })
-                    })
-                    setEssentials(essentialsAmt);
-
-                })
-                .catch(err => console.log("Error: ", err))
-                .finally(() => setLoading(false))
+    const fetchEntries = useCallback(async () => {
+        setLoading(true);
+        try {
+            const res = await axios.get('https://expenso-zvdm.onrender.com/entries');
+            setAllEntries(res.data);
+        } catch (err) {
+            console.error('Error fetching entries:', err);
+        } finally {
+            setTimeout(() => setLoading(false), 200);
         }
-        fetchData();
-    }, [visible]);
+    }, []);
 
-    let component;
-    switch (popup) {
-        case "AddEntry":
-            component = <AddEntry setPopup={setPopup} setToastMsg={setToastMsg} />
-            break;
-        case "ViewEntry":
-            component = <ViewEntry setPopup={setPopup} entry={entry} />
-            break
-        case "EditEntry":
-            component = <EditEntry setPopup={setPopup} id={id} setId={setId} setToastMsg={setToastMsg} entry={entry} />
-            break;
-        case "DeleteEntry":
-            component = <DeleteEntry setPopup={setPopup} id={id} setId={setId} setToastMsg={setToastMsg} />
-            break;
-        case "Toast":
-            component = <Toast setPopup={setPopup} toastMsg={toastMsg} />
-            break;
-        default:
-            component = null;
-    }
+    useEffect(() => { fetchEntries(); }, []);
 
-    // if (loading) {
-    //     return (
-    //         <View className="p-6 flex items-center justify-center h-full">
-    //             <View className="text-center">
-    //                 <View className="animate-spin rounded-full h-12 w-12 border-l-2 border-blue-600 mx-auto mb-4"></View>
-    //                 <Text className="text-black dark:text-white text-gray-600">Loading...</Text>
-    //             </View>
-    //         </View>
-    //     );
-    // }
+    const onSuccess = useCallback((msg) => {
+        setToastMsg(msg || 'Done!');
+        setPopup('Toast');
+        setVisible(true);
+        fetchEntries();
+    }, [fetchEntries]);
 
-    const loadMoreEntries = () => {
-        const nextPage = page + 1;
-        const nextData = entries.slice(0, nextPage * 20);
-        if (nextData.length <= entries.length) {
-            setVisibleEntries(nextData);
-            setPage(nextPage);
-        }
-    }
+    const availableYears = useMemo(() =>
+        [...new Set(allEntries.map(item => new Date(item.date).getFullYear()))].sort((a, b) => b - a),
+        [allEntries]
+    );
+
+    const filteredEntries = useMemo(() => allEntries.filter(item => {
+        const date = new Date(item.date);
+        return (sourceFilter === 'All' || item.incomeSource === sourceFilter) &&
+            (monthFilter === 'All' || date.getMonth() === Number(monthFilter)) &&
+            (yearFilter === 'All' || date.getFullYear() === Number(yearFilter)) &&
+            (!search || item.incomeSource?.toLowerCase().includes(search.toLowerCase()) || String(item.amount).includes(search));
+    }), [sourceFilter, monthFilter, yearFilter, search, allEntries]);
+
+    const stats = useMemo(() => {
+        const total = filteredEntries.reduce((sum, item) => sum + Number(item.amount), 0);
+        const cats = Object.fromEntries(CATEGORIES.map(c => [c.key, 0]));
+        filteredEntries.forEach(item => {
+            (item.expenseCategories || []).forEach((cat, i) => {
+                if (cat in cats) cats[cat] += Number(item.expenses?.[i]) || 0;
+            });
+        });
+        const pct = (x) => total ? Math.floor((x / total) * 100) : 0;
+        return { total, cats, pct };
+    }, [filteredEntries]);
+
+    const totalPages = Math.max(1, Math.ceil(filteredEntries.length / PAGE_SIZE));
+    const pagedEntries = filteredEntries.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+    const openPopup = (name, item = null) => {
+        if (item) setEntry(item);
+        setPopup(name);
+        setVisible(true);
+    };
+
+    // ── Sub-components ──────────────────────────────────────────────
+
+    const SummaryCard = ({ label, value, color, pct }) => (
+        <View className='w-36 p-4 rounded-xl border-2 mr-3' style={{ borderColor: color, backgroundColor: theme.bg }}>
+            <Text style={{ color: labelColor }} className='text-xs font-medium mb-1'>
+                {label}{pct !== undefined ? ` · ${pct}%` : ''}
+            </Text>
+            <Text style={{ color: theme.text }} className='text-xl font-bold'>₹{value.toLocaleString('en-IN')}</Text>
+            <View className='w-full h-1 rounded-full mt-3' style={{ backgroundColor: borderColor }}>
+                <View className='h-1 rounded-full' style={{ width: `${pct ?? 100}%`, backgroundColor: color }} />
+            </View>
+        </View>
+    );
+
+    const FilterPill = ({ label, active, onPress }) => (
+        <TouchableOpacity
+            onPress={onPress}
+            className='px-3 py-1.5 rounded-full border mr-2'
+            style={{
+                borderColor: active ? '#3b82f6' : borderColor,
+                backgroundColor: active ? (isDark ? '#1e3a5f' : '#dbeafe') : 'transparent'
+            }}
+        >
+            <Text style={{ color: active ? '#3b82f6' : labelColor }} className='text-xs font-medium'>{label}</Text>
+        </TouchableOpacity>
+    );
+
+    const TableHeader = () => (
+        <View className='flex-row px-4 py-2.5' style={{ backgroundColor: surfaceBg, borderBottomWidth: 1, borderColor }}>
+            <Text style={{ color: labelColor }} className='w-8 text-xs font-semibold uppercase'>Sr.</Text>
+            <Text style={{ color: labelColor }} className='flex-1 text-xs font-semibold uppercase'>Date</Text>
+            <Text style={{ color: labelColor }} className='w-24 text-xs font-semibold uppercase'>Amount</Text>
+            <Text style={{ color: labelColor }} className='w-20 text-xs font-semibold uppercase'>Source</Text>
+        </View>
+    );
+
+    const TotalRow = () => (
+        <View className='flex-row px-4 py-3' style={{ backgroundColor: surfaceBg, borderTopWidth: 1, borderColor }}>
+            <Text className='w-8' />
+            <Text style={{ color: labelColor }} className='flex-1 text-sm font-semibold text-right pr-3'>Total:</Text>
+            <Text className='w-24 text-sm font-bold text-green-500'>₹{stats.total.toLocaleString('en-IN')}</Text>
+            <Text className='w-20' /><Text className='w-16' />
+        </View>
+    );
+
+    const Pagination = () => (
+        <View className='flex-row justify-between items-center px-4 py-3'>
+            <Text style={{ color: labelColor }} className='text-xs'>
+                {filteredEntries.length === 0 ? '0' : `${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, filteredEntries.length)}`} of {filteredEntries.length}
+            </Text>
+            <View className='flex-row gap-1 items-center'>
+                <TouchableOpacity
+                    disabled={page === 1}
+                    onPress={() => setPage(p => p - 1)}
+                    className='px-3 py-1.5 rounded-lg border'
+                    style={{ borderColor, opacity: page === 1 ? 0.4 : 1 }}
+                >
+                    <Text style={{ color: theme.text }} className='text-xs'>Prev</Text>
+                </TouchableOpacity>
+                {Array.from({ length: totalPages }, (_, i) => (
+                    <TouchableOpacity
+                        key={i}
+                        onPress={() => setPage(i + 1)}
+                        className='w-8 h-8 rounded-lg border items-center justify-center'
+                        style={{
+                            borderColor: page === i + 1 ? '#3b82f6' : borderColor,
+                            backgroundColor: page === i + 1 ? '#3b82f6' : 'transparent'
+                        }}
+                    >
+                        <Text style={{ color: page === i + 1 ? '#fff' : theme.text }} className='text-xs'>{i + 1}</Text>
+                    </TouchableOpacity>
+                ))}
+                <TouchableOpacity
+                    disabled={page === totalPages}
+                    onPress={() => setPage(p => p + 1)}
+                    className='px-3 py-1.5 rounded-lg border'
+                    style={{ borderColor, opacity: page === totalPages ? 0.4 : 1 }}
+                >
+                    <Text style={{ color: theme.text }} className='text-xs'>Next</Text>
+                </TouchableOpacity>
+            </View>
+        </View>
+    );
+
+    // ── Render ───────────────────────────────────────────────────────
 
     return (
-        <View className="px-3 pb-4 bg-white dark:bg-[#202020]">
-            <StatusBar barStyle={colorScheme === "d" ? "light-content" : "dark-content"} />
-            <View className="flex flex-row items-center">
-                <View
-                    className="flex flex-row items-center gap-2 py-3 px-4 mt-2 rounded-tl-lg rounded-bl-lg"
-                >
-                    <Text className="text-black dark:text-white w-8 font-medium">No.</Text>
-                    <Text className="text-black dark:text-white w-28 font-medium">Date</Text>
-                    <Text className="text-black dark:text-white w-16 font-medium">Amount</Text>
-                    <Text className="text-black dark:text-white w-16 font-medium">Source</Text>
-                </View>
-                <TouchableOpacity
-                    className="w-20 flex items-center mt-2 px-2 py-3 rounded-tr-lg rounded-br-lg bg-green-600"
-                    onPress={() => {
-                        setPopup("AddEntry");
-                        setVisible(true);
-                    }}
-                >
-                    <Text className="text-white font-medium">Add</Text>
-                </TouchableOpacity>
-                {component}
-            </View>
-            {entries.length === 0 ? (
-                <View className="h-full">
-                    <Text className="text-black dark:text-white mt-16 text-center">No entries to show.</Text>
-                </View>
-            ) : null}
-            <FlatList
-                style={{ marginBottom: 40 }}
-                className=""
-                data={visibleEntries}
-                onEndReached={loadMoreEntries}
-                onEndReachedThreshold={0.5}
-                renderItem={({ item, index }) => (
-                    <View className="flex flex-row w-full" key={index}>
-                        <TouchableOpacity
-                            className="flex flex-row bg-transparent items-center gap-2 py-3 px-4 bg-black mt-2 rounded-tl-lg rounded-bl-lg"
-                        >
-                            <Text className="text-black dark:text-white w-8">{index + 1}</Text>
-                            <Text className="text-black dark:text-white w-28">{new Date(item.date).toLocaleDateString("en-IN", {
-                                day: "2-digit",
-                                month: "short",
-                                year: "numeric"
-                            })}
-                            </Text>
-                            <Text className="w-16 text-green-500">₹{item.amount}</Text>
-                            <Text className="text-black dark:text-white w-16">{item.incomeSource}</Text>
-                        </TouchableOpacity>
-                        <View
-                            className="flex flex-row mt-2 pl-0.5 w-22 rounded-tr-lg rounded-br-lg"
-                        >
-                            <TouchableOpacity
-                                className="flex justify-center bg-transparent rounded px-1"
-                                onPress={() => {
-                                    setPopup("EditEntry");
-                                    setVisible(true);
-                                    setEntry(item)
-                                    setId(item._id);
-                                }}
-                            >
-                                <Ionicons name="create-outline" size={26} color="limegreen" />
-                            </TouchableOpacity>
-                            <TouchableOpacity className="flex justify-center rounded px-2 py-1">
-                                <Ionicons name="trash-outline" size={24} color="salmon" />
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-                )}
-            />
-        </View>
-    )
-}
+        <View className='flex-1' style={{ backgroundColor: theme.bg }}>
+            <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
-export default Budget
+            {/* Modals */}
+            {popup === 'AddEntry' && <AddEntry setPopup={setPopup} setToastMsg={setToastMsg} visible={visible} setVisible={setVisible} onSuccess={onSuccess} />}
+            {popup === 'View' && entry && <ViewEntry setPopup={setPopup} entry={entry} visible={visible} setVisible={setVisible} />}
+            {popup === 'EditEntry' && entry && <EditEntry setPopup={setPopup} id={id} setId={setId} setToastMsg={setToastMsg} entry={entry} visible={visible} setVisible={setVisible} onSuccess={onSuccess} />}
+            {popup === 'DeleteEntry' && <DeleteEntry setPopup={setPopup} id={id} setId={setId} setToastMsg={setToastMsg} visible={visible} setVisible={setVisible} onSuccess={onSuccess} />}
+            {popup === 'Toast' && <Toast setPopup={setPopup} toastMsg={toastMsg} visible={visible} />}
+
+            {loading ? (
+                <View className='flex-1 items-center justify-center'>
+                    <ActivityIndicator size='large' color='#3b82f6' />
+                    <Text style={{ color: labelColor }} className='mt-3 text-sm'>Loading...</Text>
+                </View>
+            ) : (
+                <FlatList
+                    data={pagedEntries}
+                    keyExtractor={(item) => item._id}
+                    contentContainerStyle={{ paddingBottom: 80 }}
+                    ListHeaderComponent={
+                        <View className='px-4 pt-4'>
+                            {/* Summary cards */}
+                            <ScrollView horizontal showsHorizontalScrollIndicator={false} className='mb-5'>
+                                <SummaryCard label='Total Income' value={stats.total} color='#16a34a' />
+                                {CATEGORIES.map(({ key, label, color }) => (
+                                    <SummaryCard
+                                        key={key}
+                                        label={label || key}
+                                        value={stats.cats[key]}
+                                        color={color}
+                                        pct={stats.pct(stats.cats[key])}
+                                    />
+                                ))}
+                            </ScrollView>
+
+                            {/* Filters */}
+                            <View className='p-4 rounded-xl border mb-4' style={{ backgroundColor: surfaceBg, borderColor }}>
+                                {/* Search */}
+                                <View className='flex-row items-center justify-between'>
+                                    <View className='flex-row bg-white items-center border rounded-lg px-3 mb-3' style={{ borderColor, backgroundColor: theme.bg }}>
+                                        <Ionicons name='search-outline' size={16} color={labelColor} />
+                                        <TextInput
+                                            className='py-2 px-2 text-sm'
+                                            style={{ color: theme.text }}
+                                            placeholder='Search by source or amount'
+                                            placeholderTextColor={labelColor}
+                                            value={search}
+                                            onChangeText={(t) => { setSearch(t); setPage(1); }}
+                                        />
+                                        {search ? (
+                                            <TouchableOpacity onPress={() => { setSearch(''); setPage(1); }}>
+                                                <Ionicons name='close-circle' size={16} color={labelColor} />
+                                            </TouchableOpacity>
+                                        ) : null}
+                                    </View>
+                                    <TouchableOpacity
+                                        className='px-3 py-2 rounded-lg bg-blue-600 mb-3'
+                                        onPress={() => openPopup('AddEntry')}
+                                    >
+                                        <Text className='text-white text-sm font-medium'>+ Add Entry</Text>
+                                    </TouchableOpacity>
+                                </View>
+
+                                {/* Year filter */}
+                                <Text style={{ color: labelColor }} className='text-xs font-semibold uppercase mb-2'>Year</Text>
+                                <ScrollView horizontal showsHorizontalScrollIndicator={false} className='mb-3'>
+                                    <FilterPill label='All' active={yearFilter === 'All'} onPress={() => { setYearFilter('All'); setPage(1); }} />
+                                    {availableYears.map(y => (
+                                        <FilterPill key={y} label={String(y)} active={yearFilter === String(y)} onPress={() => { setYearFilter(String(y)); setPage(1); }} />
+                                    ))}
+                                </ScrollView>
+
+                                {/* Month filter */}
+                                <Text style={{ color: labelColor }} className='text-xs font-semibold uppercase mb-2'>Month</Text>
+                                <ScrollView horizontal showsHorizontalScrollIndicator={false} className='mb-3'>
+                                    <FilterPill label='All' active={monthFilter === 'All'} onPress={() => { setMonthFilter('All'); setPage(1); }} />
+                                    {MONTHS.map((m, i) => (
+                                        <FilterPill key={i} label={m} active={monthFilter === String(i)} onPress={() => { setMonthFilter(String(i)); setPage(1); }} />
+                                    ))}
+                                </ScrollView>
+
+                                {/* Source filter */}
+                                <Text style={{ color: labelColor }} className='text-xs font-semibold uppercase mb-2'>Source</Text>
+                                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                                    <FilterPill label='All' active={sourceFilter === 'All'} onPress={() => { setSourceFilter('All'); setPage(1); }} />
+                                    {SOURCES.map(s => (
+                                        <FilterPill key={s} label={s} active={sourceFilter === s} onPress={() => { setSourceFilter(s); setPage(1); }} />
+                                    ))}
+                                </ScrollView>
+                            </View>
+
+                            {/* Table header */}
+                            <View className='rounded-t-xl overflow-hidden border' style={{ borderColor }}>
+                                <TableHeader />
+                            </View>
+
+                            {pagedEntries.length === 0 && (
+                                <View className='py-12 items-center border border-t-0 rounded-b-xl' style={{ borderColor }}>
+                                    <Ionicons name='wallet-outline' size={40} color={labelColor} />
+                                    <Text style={{ color: labelColor }} className='mt-2 text-sm'>No data found</Text>
+                                </View>
+                            )}
+                        </View>
+                    }
+                    renderItem={({ item, index }) => (
+                        <TouchableOpacity
+                            className='flex-row items-center px-4 py-3.5 mx-4 border-b border-x'
+                            style={{
+                                borderColor,
+                                backgroundColor: index % 2 === 0 ? theme.bg : surfaceBg
+                            }}
+                            onPress={() => openPopup('View', item)}
+                            activeOpacity={0.7}
+                        >
+                            <Text style={{ color: labelColor }} className='w-8 text-sm'>{(page - 1) * PAGE_SIZE + index + 1}</Text>
+                            <Text style={{ color: theme.text }} className='flex-1 text-sm'>
+                                {new Date(item.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                            </Text>
+                            <Text className='w-24 text-sm font-medium text-green-500'>₹{Number(item.amount).toLocaleString('en-IN')}</Text>
+                            <Text style={{ color: theme.text }} className='w-20 text-sm'>{item.incomeSource}</Text>
+                        </TouchableOpacity>
+                    )}
+                    ListFooterComponent={
+                        pagedEntries.length > 0 ? (
+                            <View className='mx-4 border border-t-0 rounded-b-xl overflow-hidden' style={{ borderColor }}>
+                                <TotalRow />
+                                <Pagination />
+                            </View>
+                        ) : null
+                    }
+                />
+            )}
+        </View>
+    );
+};
+
+export default Budget;

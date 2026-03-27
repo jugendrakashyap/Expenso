@@ -1,41 +1,51 @@
-import axios from 'axios'
+import { View, Text, TouchableOpacity, Modal } from 'react-native';
+import axios from 'axios';
+import useTheme from '../hooks/useTheme';
 
-export default function DeleteEntry({ setPopup, id, setId, setToastMsg }) {
+export default function DeleteEntry({ setPopup, id, setId, setToastMsg, visible, setVisible, onSuccess }) {
+    const { theme } = useTheme();
+
     const deleteEntry = async () => {
-        console.log(id)
         await axios.post("https://expenso-zvdm.onrender.com/delete", { id })
             .then(res => {
-                setPopup("Toast");
                 setToastMsg(res.data.message);
+                setPopup("Toast");
+                onSuccess?.();
             })
             .catch(err => {
+                setToastMsg(err.message);
                 setPopup("Toast");
-                setToastMsg(err.data.message);
-            })
-        setId("")
-        setInterval(() => window.location.reload(), 2000);
-    }
+            });
+        setId("");
+        setVisible(false);
+    };
+
     return (
-        <div className='w-full h-full fixed z-50 top-0 left-0 flex justify-center items-center bg-gray-300/50'>
-            <div className='p-10 m-5 bg-white border-2 border-gray-400/50 rounded-lg shadow-xl flex flex-col gap-10'>
-                <h1 className='text-lg m-3 text-red-500 font-semibold'>Are you sure you want to delete this entry?</h1>
-                <div className='flex justify-between'>
-                    <button
-                        className="rounded-lg px-4 py-2 bg-blue-600 text-white cursor-pointer"
-                        onClick={() => {
-                            setPopup("");
-                        }}
-                    >
-                        No
-                    </button>
-                    <button
-                        className="rounded-lg px-4 py-2 bg-red-600 text-white cursor-pointer"
-                        onClick={deleteEntry}
-                    >
-                        Yes
-                    </button>
-                </div>
-            </div>
-        </div>
-    )
+        <Modal
+            transparent
+            animationType='fade'
+            visible={visible}
+            onRequestClose={() => { setPopup(""); setVisible(false); }}
+        >
+            <View className='flex-1 justify-center items-center bg-gray-300/50'>
+                <View className='p-10 m-5 border-2 border-gray-400/50 rounded-lg flex flex-col gap-10' style={{ backgroundColor: theme.bg }}>
+                    <Text className='text-lg text-red-500 font-semibold'>Are you sure you want to delete this entry?</Text>
+                    <View className='flex flex-row justify-between'>
+                        <TouchableOpacity
+                            className="rounded-lg px-4 py-2 bg-blue-600"
+                            onPress={() => { setPopup(""); setVisible(false); }}
+                        >
+                            <Text className="text-white">No</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                            className="rounded-lg px-4 py-2 bg-red-600"
+                            onPress={deleteEntry}
+                        >
+                            <Text className="text-white">Yes</Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+            </View>
+        </Modal>
+    );
 }

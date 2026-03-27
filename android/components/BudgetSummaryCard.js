@@ -1,8 +1,10 @@
 import { View, Text } from 'react-native';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import useTheme from '../hooks/useTheme';
 
 const BudgetSummaryCard = () => {
+    const { theme, isDark } = useTheme();
     const [allEntries, setAllEntries] = useState([]);
     const [entries, setEntries] = useState([]);
     const [totalIncome, setTotalIncome] = useState(0);

@@ -1,14 +1,14 @@
-import { View, Text, FlatList, TouchableOpacity, useColorScheme, StatusBar, ScrollView, TextInput } from 'react-native'
+import { View, Text, FlatList, TouchableOpacity, StatusBar, TextInput } from 'react-native'
 import Checkbox from "expo-checkbox";
 import { useState, useEffect } from 'react'
-import { lightTheme, darkTheme } from '../theme';
+import useTheme from '../../hooks/useTheme';
 
 import allItems from '../../components/Items';
 import AddFood from '../../components/AddFood';
 import ViewIngredients from '../../components/ViewIngredients';
 
 const Kitchen = () => {
-    const [colorScheme, setColorScheme] = useColorScheme();
+    const { theme, isDark } = useTheme();
     const [loading, setLoading] = useState(true);
     const [popup, setPopup] = useState("");
     const [toastMsg, setToastMsg] = useState("Toast message!");
@@ -81,10 +81,10 @@ const Kitchen = () => {
     return (
         <FlatList
             data={[]}
-            style={colorScheme === "d" ? { backgroundColor: darkTheme.bg } : { backgroundColor: lightTheme.bg }}
+            style={{ backgroundColor: theme.bg }}
             ListHeaderComponent={
-                <View className="flex gap-4 p-3 bg-white dark:bg-[#202020]">
-                      <StatusBar barStyle={colorScheme === "d" ? "light-content" : "dark-content"}/>
+                <View className="flex gap-4 p-3" style={{ backgroundColor: theme.bg }}>
+                      <StatusBar barStyle={isDark ? "light-content" : "dark-content"}/>
                     {/* Breakfast section */}
                     <View
                         className='w-full h-fit border border-gray-200 dark:border-[#888] p-4 rounded-lg'
@@ -227,7 +227,7 @@ const Kitchen = () => {
                                     type="text"
                                     placeholder="Search by name"
                                     className="border border-gray-400 rounded-lg px-3 py-2"
-                                    placeholderTextColor={colorScheme === "d" ? "#ccc" : "#555"}
+                                    placeholderTextColor={isDark ? "#ccc" : "#555"}
                                 />
                                 <View className="flex flex-row gap-2 items-center">
                                     <View className='flex flex-row items-center gap-2'>

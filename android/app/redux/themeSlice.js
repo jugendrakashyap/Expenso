@@ -10,7 +10,6 @@ const themeSlice = createSlice({
             state.mode = state.mode === "dark" ? "light" : "dark"
         },
         setTheme: (state, action) => {
-            console.log(action.payload)
             state.mode = action.payload
         }
     }
