@@ -232,7 +232,7 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
                         <View className='flex-row gap-3 mb-8'>
                             <TouchableOpacity
                                 className='flex-1 py-3 rounded-xl items-center border border-gray-400/40'
-                                onPress={() => { setPopup(''); setVisible(false); }}
+                                onPress={() => { setPopup('View'); setVisible(true); }}
                             >
                                 <Text style={{ color: theme.text }} className='font-medium'>Cancel</Text>
                             </TouchableOpacity>

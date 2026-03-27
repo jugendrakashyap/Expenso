@@ -33,7 +33,7 @@ export default function DeleteEntry({ setPopup, id, setId, setToastMsg, visible,
                     <View className='flex flex-row justify-between'>
                         <TouchableOpacity
                             className="rounded-lg px-4 py-2 bg-blue-600"
-                            onPress={() => { setPopup(""); setVisible(false); }}
+                            onPress={() => { setPopup("View"); setVisible(true); }}
                         >
                             <Text className="text-white">No</Text>
                         </TouchableOpacity>

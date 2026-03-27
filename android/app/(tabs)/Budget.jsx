@@ -1,5 +1,5 @@
 import { View, Text, FlatList, TouchableOpacity, StatusBar, ActivityIndicator, TextInput, ScrollView } from 'react-native'
-import { useEffect, useState, useMemo, useCallback } from 'react'
+import { useEffect, useState, useMemo, useRef, useCallback } from 'react'
 import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios'
 import useTheme from '../../hooks/useTheme';
@@ -134,47 +134,101 @@ const Budget = () => {
         </View>
     );
 
-    const Pagination = () => (
-        <View className='flex-row justify-between gap-4 items-center px-4 py-3'>
-            <Text style={{ color: labelColor }} className='text-xs'>
-                {filteredEntries.length === 0 ? '0' : `${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, filteredEntries.length)}`} of {filteredEntries.length}
-            </Text>
-            <View className='flex-row gap-1 items-center w-[60%]'>
-                <TouchableOpacity
-                    disabled={page === 1}
-                    onPress={() => setPage(p => p - 1)}
-                    className='px-3 py-1.5 rounded-lg border'
-                    style={{ borderColor, opacity: page === 1 ? 0.4 : 1 }}
-                >
-                    <Text style={{ color: theme.text }} className='text-xs'>Prev</Text>
-                </TouchableOpacity>
+    const Pagination = () => {
+        const scrollRef = useRef(null);
+        const ITEM_WIDTH = 44; // slightly bigger for better touch
 
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} className=''>
-                    {Array.from({ length: totalPages }, (_, i) => (
-                        <TouchableOpacity
-                            key={i}
-                            onPress={() => setPage(i + 1)}
-                            className='w-8 h-8 rounded-lg border items-center justify-center mr-2'
-                            style={{
-                                borderColor: page === i + 1 ? '#3b82f6' : borderColor,
-                                backgroundColor: page === i + 1 ? '#3b82f6' : 'transparent'
-                            }}
-                        >
-                            <Text style={{ color: page === i + 1 ? '#fff' : theme.text }} className='text-xs'>{i + 1}</Text>
-                        </TouchableOpacity>
-                    ))}
-                </ScrollView>
-                <TouchableOpacity
-                    disabled={page === totalPages}
-                    onPress={() => setPage(p => p + 1)}
-                    className='px-3 py-1.5 rounded-lg border'
-                    style={{ borderColor, opacity: page === totalPages ? 0.4 : 1 }}
-                >
-                    <Text style={{ color: theme.text }} className='text-xs'>Next</Text>
-                </TouchableOpacity>
+        useEffect(() => {
+            if (scrollRef.current) {
+                scrollRef.current.scrollTo({
+                    x: Math.max((page - 2) * ITEM_WIDTH, 0), // 🔥 center-ish scroll
+                    animated: true,
+                });
+            }
+        }, [page]);
+
+        const start =
+            filteredEntries.length === 0
+                ? 0
+                : (page - 1) * PAGE_SIZE + 1;
+
+        const end = Math.min(page * PAGE_SIZE, filteredEntries.length);
+
+        return (
+            <View className="flex-row justify-between items-center px-4 py-3">
+
+                {/* Info */}
+                <Text style={{ color: labelColor }} className="text-xs">
+                    {start === 0 ? "0" : `${start}–${end}`} of {filteredEntries.length}
+                </Text>
+
+                {/* Controls */}
+                <View className="flex-row items-center w-[70%]">
+
+                    {/* Prev */}
+                    <TouchableOpacity
+                        disabled={page === 1}
+                        onPress={() => setPage(p => p - 1)}
+                        className="px-3 py-1.5 rounded-lg border mr-2"
+                        style={{ borderColor, opacity: page === 1 ? 0.4 : 1 }}
+                    >
+                        <Text style={{ color: theme.text }} className="text-xs">
+                            Prev
+                        </Text>
+                    </TouchableOpacity>
+
+                    {/* Pages */}
+                    <ScrollView
+                        ref={scrollRef}
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={{ alignItems: "center", paddingRight: 8 }}
+                    >
+                        {Array.from({ length: totalPages }, (_, i) => {
+                            const p = i + 1;
+                            const isActive = p === page;
+
+                            return (
+                                <TouchableOpacity
+                                    key={p}
+                                    onPress={() => setPage(p)}
+                                    className="min-w-[36px] py-1.5 px-2 rounded-lg items-center justify-center mr-2"
+                                    style={{
+                                        borderWidth: 1,
+                                        borderColor: isActive ? "#3b82f6" : borderColor,
+                                        backgroundColor: isActive ? "#3b82f6" : "transparent",
+                                    }}
+                                >
+                                    <Text
+                                        numberOfLines={1}
+                                        className="text-xs"
+                                        style={{ color: isActive ? "#fff" : theme.text }}
+                                    >
+                                        {p}
+                                    </Text>
+                                </TouchableOpacity>
+                            );
+                        })}
+                    </ScrollView>
+
+                    {/* Next */}
+                    <TouchableOpacity
+                        disabled={page === totalPages}
+                        onPress={() => setPage(p => p + 1)}
+                        className="px-3 py-1.5 rounded-lg border ml-2"
+                        style={{
+                            borderColor,
+                            opacity: page === totalPages ? 0.4 : 1,
+                        }}
+                    >
+                        <Text style={{ color: theme.text }} className="text-xs">
+                            Next
+                        </Text>
+                    </TouchableOpacity>
+                </View>
             </View>
-        </View>
-    );
+        );
+    };
 
     // ── Render ───────────────────────────────────────────────────────
 
@@ -184,7 +238,14 @@ const Budget = () => {
 
             {/* Modals */}
             {popup === 'AddEntry' && <AddEntry setPopup={setPopup} setToastMsg={setToastMsg} visible={visible} setVisible={setVisible} onSuccess={onSuccess} />}
-            {popup === 'View' && entry && <ViewEntry setPopup={setPopup} entry={entry} visible={visible} setVisible={setVisible} />}
+            {popup === 'View' && entry && <ViewEntry
+                setPopup={setPopup}
+                entry={entry}
+                visible={visible}
+                setVisible={setVisible}
+                onEdit={(e) => { setEntry(e); setPopup('EditEntry'); setVisible(true); }}
+                onDelete={(eid) => { setId(eid); setPopup('DeleteEntry'); setVisible(true); }}
+            />}
             {popup === 'EditEntry' && entry && <EditEntry setPopup={setPopup} id={id} setId={setId} setToastMsg={setToastMsg} entry={entry} visible={visible} setVisible={setVisible} onSuccess={onSuccess} />}
             {popup === 'DeleteEntry' && <DeleteEntry setPopup={setPopup} id={id} setId={setId} setToastMsg={setToastMsg} visible={visible} setVisible={setVisible} onSuccess={onSuccess} />}
             {popup === 'Toast' && <Toast setPopup={setPopup} toastMsg={toastMsg} visible={visible} />}
