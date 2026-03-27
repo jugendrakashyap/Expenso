@@ -134,21 +134,12 @@ const Budget = () => {
         </View>
     );
 
-    const TotalRow = () => (
-        <View className='flex-row px-4 py-3' style={{ backgroundColor: surfaceBg, borderTopWidth: 1, borderColor }}>
-            <Text className='w-8' />
-            <Text style={{ color: labelColor }} className='flex-1 text-sm font-semibold text-right pr-3'>Total:</Text>
-            <Text className='w-24 text-sm font-bold text-green-500'>₹{stats.total.toLocaleString('en-IN')}</Text>
-            <Text className='w-20' /><Text className='w-16' />
-        </View>
-    );
-
     const Pagination = () => (
-        <View className='flex-row justify-between items-center px-4 py-3'>
+        <View className='flex-row justify-between gap-4 items-center px-4 py-3'>
             <Text style={{ color: labelColor }} className='text-xs'>
                 {filteredEntries.length === 0 ? '0' : `${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, filteredEntries.length)}`} of {filteredEntries.length}
             </Text>
-            <View className='flex-row gap-1 items-center'>
+            <View className='flex-row gap-1 items-center w-[60%]'>
                 <TouchableOpacity
                     disabled={page === 1}
                     onPress={() => setPage(p => p - 1)}
@@ -157,19 +148,22 @@ const Budget = () => {
                 >
                     <Text style={{ color: theme.text }} className='text-xs'>Prev</Text>
                 </TouchableOpacity>
-                {Array.from({ length: totalPages }, (_, i) => (
-                    <TouchableOpacity
-                        key={i}
-                        onPress={() => setPage(i + 1)}
-                        className='w-8 h-8 rounded-lg border items-center justify-center'
-                        style={{
-                            borderColor: page === i + 1 ? '#3b82f6' : borderColor,
-                            backgroundColor: page === i + 1 ? '#3b82f6' : 'transparent'
-                        }}
-                    >
-                        <Text style={{ color: page === i + 1 ? '#fff' : theme.text }} className='text-xs'>{i + 1}</Text>
-                    </TouchableOpacity>
-                ))}
+
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} className=''>
+                    {Array.from({ length: totalPages }, (_, i) => (
+                        <TouchableOpacity
+                            key={i}
+                            onPress={() => setPage(i + 1)}
+                            className='w-8 h-8 rounded-lg border items-center justify-center mr-2'
+                            style={{
+                                borderColor: page === i + 1 ? '#3b82f6' : borderColor,
+                                backgroundColor: page === i + 1 ? '#3b82f6' : 'transparent'
+                            }}
+                        >
+                            <Text style={{ color: page === i + 1 ? '#fff' : theme.text }} className='text-xs'>{i + 1}</Text>
+                        </TouchableOpacity>
+                    ))}
+                </ScrollView>
                 <TouchableOpacity
                     disabled={page === totalPages}
                     onPress={() => setPage(p => p + 1)}
@@ -250,31 +244,37 @@ const Budget = () => {
                                 </View>
 
                                 {/* Year filter */}
-                                <Text style={{ color: labelColor }} className='text-xs font-semibold uppercase mb-2'>Year</Text>
-                                <ScrollView horizontal showsHorizontalScrollIndicator={false} className='mb-3'>
-                                    <FilterPill label='All' active={yearFilter === 'All'} onPress={() => { setYearFilter('All'); setPage(1); }} />
-                                    {availableYears.map(y => (
-                                        <FilterPill key={y} label={String(y)} active={yearFilter === String(y)} onPress={() => { setYearFilter(String(y)); setPage(1); }} />
-                                    ))}
-                                </ScrollView>
+                                <View className='flex-row gap-3'>
+                                    <View className='flex-col justify-between pt-2'>
+                                        <Text style={{ color: labelColor }} className='text-xs font-semibold uppercase mb-2'>Year</Text>
+                                        <Text style={{ color: labelColor }} className='text-xs font-semibold uppercase mb-2'>Month</Text>
+                                        <Text style={{ color: labelColor }} className='text-xs font-semibold uppercase mb-2'>Source</Text>
+                                    </View>
+                                    <View className='flex-shrink '>
+                                        <ScrollView horizontal showsHorizontalScrollIndicator={false} className='mb-3'>
+                                            <FilterPill label='All' active={yearFilter === 'All'} onPress={() => { setYearFilter('All'); setPage(1); }} />
+                                            {availableYears.map(y => (
+                                                <FilterPill key={y} label={String(y)} active={yearFilter === String(y)} onPress={() => { setYearFilter(String(y)); setPage(1); }} />
+                                            ))}
+                                        </ScrollView>
 
-                                {/* Month filter */}
-                                <Text style={{ color: labelColor }} className='text-xs font-semibold uppercase mb-2'>Month</Text>
-                                <ScrollView horizontal showsHorizontalScrollIndicator={false} className='mb-3'>
-                                    <FilterPill label='All' active={monthFilter === 'All'} onPress={() => { setMonthFilter('All'); setPage(1); }} />
-                                    {MONTHS.map((m, i) => (
-                                        <FilterPill key={i} label={m} active={monthFilter === String(i)} onPress={() => { setMonthFilter(String(i)); setPage(1); }} />
-                                    ))}
-                                </ScrollView>
+                                        {/* Month filter */}
+                                        <ScrollView horizontal showsHorizontalScrollIndicator={false} className='mb-3'>
+                                            <FilterPill label='All' active={monthFilter === 'All'} onPress={() => { setMonthFilter('All'); setPage(1); }} />
+                                            {MONTHS.map((m, i) => (
+                                                <FilterPill key={i} label={m} active={monthFilter === String(i)} onPress={() => { setMonthFilter(String(i)); setPage(1); }} />
+                                            ))}
+                                        </ScrollView>
 
-                                {/* Source filter */}
-                                <Text style={{ color: labelColor }} className='text-xs font-semibold uppercase mb-2'>Source</Text>
-                                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                                    <FilterPill label='All' active={sourceFilter === 'All'} onPress={() => { setSourceFilter('All'); setPage(1); }} />
-                                    {SOURCES.map(s => (
-                                        <FilterPill key={s} label={s} active={sourceFilter === s} onPress={() => { setSourceFilter(s); setPage(1); }} />
-                                    ))}
-                                </ScrollView>
+                                        {/* Source filter */}
+                                        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                                            <FilterPill label='All' active={sourceFilter === 'All'} onPress={() => { setSourceFilter('All'); setPage(1); }} />
+                                            {SOURCES.map(s => (
+                                                <FilterPill key={s} label={s} active={sourceFilter === s} onPress={() => { setSourceFilter(s); setPage(1); }} />
+                                            ))}
+                                        </ScrollView>
+                                    </View>
+                                </View>
                             </View>
 
                             {/* Table header */}
@@ -311,7 +311,6 @@ const Budget = () => {
                     ListFooterComponent={
                         pagedEntries.length > 0 ? (
                             <View className='mx-4 border border-t-0 rounded-b-xl overflow-hidden' style={{ borderColor }}>
-                                <TotalRow />
                                 <Pagination />
                             </View>
                         ) : null
