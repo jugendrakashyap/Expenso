@@ -17,22 +17,27 @@ const Settings = () => {
     { id: 'notifications', name: 'Notifications', icon: '🔔' },
   ];
 
-  return (
-    <div className="p-6">
-      <h1 className="text-3xl font-bold mb-6">Settings</h1>
+  const inputCls = "w-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500";
+  const disabledInputCls = "w-full border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 rounded-lg px-3 py-2";
+  const cardCls = "flex items-center justify-between p-4 border border-gray-200 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800/50";
 
-      <div className="flex">
+  return (
+    <div className="p-6 bg-gray-50 dark:bg-gray-950 min-h-screen">
+      <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">Settings</h1>
+
+      <div className="flex gap-6">
         {/* Sidebar Tabs */}
-        <div className="w-64 rounded-lg border border-gray-200/50 shadow-lg mr-6">
-          <nav className="p-4">
+        <div className="w-64 shrink-0 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+          <nav className="p-3">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`w-full flex items-center px-4 py-3 text-left rounded-xl mb-2 transition-colors ${activeTab === tab.id
-                  ? 'bg-gray-200/50 border-l-4'
-                  : 'hover:bg-gray-200/50'
-                  }`}
+                className={`w-full flex items-center px-4 py-2.5 text-sm text-left rounded-lg mb-1 transition-colors ${
+                  activeTab === tab.id
+                    ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-semibold border-l-4 border-blue-600 dark:border-blue-400'
+                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+                }`}
               >
                 <span className="mr-3">{tab.icon}</span>
                 {tab.name}
@@ -42,111 +47,85 @@ const Settings = () => {
         </div>
 
         {/* Content Area */}
-        <div className="flex-1 rounded-lg border border-gray-200/50 shadow-lg p-6">
+        <div className="flex-1 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm p-6">
           {activeTab === 'general' && (
             <div>
-              <h2 className="text-xl font-semibold mb-4">General Settings</h2>
-              <div className="space-y-6">
-                <div className="flex items-center justify-between p-4 border border-gray-200/50 rounded-lg">
-                  <h3 className="font-medium">Dark Mode</h3>
-                  <div className='flex'>
-                    <p className="mr-3">{mode === 'dark' ? 'On' : 'Off'}</p>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input type="checkbox" className="sr-only peer" checked={mode === 'dark'} onChange={(e) => dispatch(toggleTheme())} />
-                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                    </label>
-                  </div>
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-5">General Settings</h2>
+              <div className={cardCls}>
+                <h3 className="font-medium text-gray-800 dark:text-gray-200">Dark Mode</h3>
+                <div className="flex items-center gap-3">
+                  <p className="text-sm text-gray-500 dark:text-gray-400">{mode === 'dark' ? 'On' : 'Off'}</p>
+                  <label className="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" className="sr-only peer" checked={mode === 'dark'} onChange={() => dispatch(toggleTheme())} />
+                    <div className="w-11 h-6 bg-gray-200 dark:bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                  </label>
                 </div>
-                {/* <div>
-                  <label className="block text-sm font-medium mb-2">Platform Name</label>
-                  <input type="text" defaultValue="Name here" className="w-full border rounded-lg px-3 py-2" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">Logo Upload</label>
-                  <div className="border-2 border-dashed border-gray-200/50 rounded-lg p-6 text-center">
-                    <p className="text-gray-500">Click to upload or drag and drop</p>
-                  </div>
-                </div> */}
-                {/* <div>
-                  <label className="block text-sm font-medium mb-2">Support Contact</label>
-                  <input type="email" defaultValue="support@herrides.com" className="w-full border rounded-lg px-3 py-2" />
-                </div> */}
-                {/* <button className="bg-blue-600 px-4 py-2 rounded-lg hover:bg-blue-700">
-                  Save Changes
-                </button> */}
               </div>
             </div>
           )}
 
           {activeTab === 'profile' && (
             <div>
-              <h2 className="text-xl font-semibold mb-4">Profile</h2>
-              <div className="space-y-6">
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-5">Profile</h2>
+              <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium mb-2">Name</label>
-                  <input type="text" defaultValue="Jugendra Kashyap" className="w-full border rounded-lg px-3 py-2" />
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Name</label>
+                  <input type="text" defaultValue="Jugendra Kashyap" className={inputCls} />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-2">Phone</label>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Phone</label>
                   <div className="flex">
-                    <p className='border-y border-l rounded-tl-lg rounded-bl-lg px-3 py-2 bg-gray-200/50'>+91</p>
-                    <input type="number" defaultValue="7217205976" disabled={true} className="w-full border rounded-tr-lg rounded-br-lg px-3 py-2 bg-gray-200/50" />
+                    <p className="border border-gray-300 dark:border-gray-600 border-r-0 rounded-l-lg px-3 py-2 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 text-sm">+91</p>
+                    <input type="number" defaultValue="<phone_number>" disabled className={`${disabledInputCls} rounded-l-none`} />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-2">Email</label>
-                  <input type="email" defaultValue="kjugendra63@gmail.com" disabled={true} className="w-full border rounded-lg px-3 py-2 bg-gray-200/50" />
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Email</label>
+                  <input type="email" defaultValue="<email>" disabled className={disabledInputCls} />
                 </div>
-                <button className="bg-green-600 text-white px-4 py-2 rounded-lg">
-                  Save Changes
-                </button>
+                <button className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm transition-colors">Save Changes</button>
               </div>
             </div>
           )}
 
           {activeTab === 'security' && (
             <div>
-              <h2 className="text-xl font-semibold mb-4">Security Settings</h2>
-              <div className="space-y-6">
-                <div className="flex items-center justify-between p-4 border rounded-lg">
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-5">Security Settings</h2>
+              <div className="space-y-4">
+                <div className={cardCls}>
                   <div>
-                    <h3 className="font-medium">Two-Factor Authentication</h3>
-                    <p className="text-sm text-gray-600">Require TFA for admin access</p>
+                    <h3 className="font-medium text-gray-800 dark:text-gray-200">Two-Factor Authentication</h3>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">Require TFA for admin access</p>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input type="checkbox" className="sr-only peer" defaultChecked />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                    <div className="w-11 h-6 bg-gray-200 dark:bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                   </label>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-2">Session Timeout (minutes)</label>
-                  <input type="number" defaultValue="30" className="w-full border rounded-lg px-3 py-2" />
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Session Timeout (minutes)</label>
+                  <input type="number" defaultValue="30" className={inputCls} />
                 </div>
-                <div className="">
-                  <label className="block text-sm font-medium mb-2">Change Password</label>
-                  <div className='flex flex-col gap-3 items-center justify-between p-4 border rounded-lg'>
-                    <div className='flex flex-row justify-between w-full gap-3'>
-                      <input type="password" placeholder='Enter Current Password' className="w-full border rounded-lg px-3 py-2" />
-                      <button className="bg-blue-600 px-4 py-2 text-white rounded-lg hover:bg-blue-700">Verify</button>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Change Password</label>
+                  <div className="flex flex-col gap-3 p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+                    <div className="flex gap-3">
+                      <input type="password" placeholder="Current Password" className={`${inputCls} flex-1`} />
+                      <button className="bg-blue-600 hover:bg-blue-700 px-4 py-2 text-white rounded-lg text-sm transition-colors">Verify</button>
                     </div>
-                    <div className='flex justify-between w-full gap-3 border-t pt-4'>
-                      <input type="password" disabled={true} placeholder='Enter New Password' className="w-full border rounded-lg bg-gray-200/50 px-3 py-2" />
-                      <input type="password" disabled={true} placeholder='Confirm New Password' className="w-full border rounded-lg bg-gray-200/50 px-3 py-2" />
-                      <button className="bg-blue-600 px-4 py-2 text-white rounded-lg hover:bg-blue-700" disabled={true}>Save</button>
+                    <div className="flex gap-3 border-t border-gray-200 dark:border-gray-700 pt-3">
+                      <input type="password" disabled placeholder="New Password" className={`${disabledInputCls} flex-1`} />
+                      <input type="password" disabled placeholder="Confirm Password" className={`${disabledInputCls} flex-1`} />
+                      <button disabled className="bg-blue-600 opacity-50 px-4 py-2 text-white rounded-lg text-sm">Save</button>
                     </div>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between p-4 border rounded-lg">
-                  <div className='flex flex-col gap-3'>
-                    <h3 className="font-medium">Password Manager</h3>
                   </div>
                 </div>
                 <div>
-                  <h3 className="font-medium mb-2">Action Logs</h3>
-                  <div className="border rounded-lg p-4 max-h-40 overflow-y-auto">
-                    <div className="text-sm space-y-1">
+                  <h3 className="font-medium text-gray-800 dark:text-gray-200 mb-2">Action Logs</h3>
+                  <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 max-h-40 overflow-y-auto bg-gray-50 dark:bg-gray-800">
+                    <div className="text-sm space-y-1 text-gray-600 dark:text-gray-400">
                       <p>2024-01-15 10:30 - Admin logged in</p>
-                      <p>2024-01-15 10:25 - User blocked: john@email.com</p>
+                      <p>2024-01-15 10:25 - User blocked</p>
                       <p>2024-01-15 10:20 - Payment approved: ₹2,450</p>
                     </div>
                   </div>
@@ -157,56 +136,45 @@ const Settings = () => {
 
           {activeTab === 'roles' && (
             <div>
-              <h2 className="text-xl font-semibold mb-4">Roles & Permissions</h2>
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-5">Roles & Permissions</h2>
               <div className="space-y-4">
-                <div className="border rounded-lg p-4">
-                  <h3 className="font-medium mb-2">Super Admin</h3>
-                  <div className="grid grid-cols-2 gap-2 text-sm">
-                    <label className="flex items-center"><input type="checkbox" className="mr-2" defaultChecked /> Dashboard</label>
-                    <label className="flex items-center"><input type="checkbox" className="mr-2" defaultChecked /> Users</label>
-                    <label className="flex items-center"><input type="checkbox" className="mr-2" defaultChecked /> Rides</label>
-                    <label className="flex items-center"><input type="checkbox" className="mr-2" defaultChecked /> Payments</label>
-                    <label className="flex items-center"><input type="checkbox" className="mr-2" defaultChecked /> Reports</label>
-                    <label className="flex items-center"><input type="checkbox" className="mr-2" defaultChecked /> Settings</label>
+                {['Super Admin', 'Admin'].map((role) => (
+                  <div key={role} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 bg-gray-50 dark:bg-gray-800/50">
+                    <h3 className="font-medium text-gray-800 dark:text-gray-200 mb-3">{role}</h3>
+                    <div className="grid grid-cols-2 gap-2 text-sm text-gray-700 dark:text-gray-300">
+                      {['Dashboard', 'Users', 'Rides', 'Payments', 'Reports', 'Settings'].map((perm) => (
+                        <label key={perm} className="flex items-center gap-2 cursor-pointer">
+                          <input type="checkbox" className="accent-blue-600" defaultChecked={role === 'Super Admin' || ['Dashboard', 'Users', 'Rides', 'Payments'].includes(perm)} />
+                          {perm}
+                        </label>
+                      ))}
+                    </div>
                   </div>
-                </div>
-                <div className="border rounded-lg p-4">
-                  <h3 className="font-medium mb-2">Admin</h3>
-                  <div className="grid grid-cols-2 gap-2 text-sm">
-                    <label className="flex items-center"><input type="checkbox" className="mr-2" defaultChecked /> Dashboard</label>
-                    <label className="flex items-center"><input type="checkbox" className="mr-2" defaultChecked /> Users</label>
-                    <label className="flex items-center"><input type="checkbox" className="mr-2" defaultChecked /> Rides</label>
-                    <label className="flex items-center"><input type="checkbox" className="mr-2" defaultChecked /> Payments</label>
-                    <label className="flex items-center"><input type="checkbox" className="mr-2" /> Reports</label>
-                    <label className="flex items-center"><input type="checkbox" className="mr-2" /> Settings</label>
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
           )}
 
           {activeTab === 'api' && (
             <div>
-              <h2 className="text-xl font-semibold mb-4">API Keys</h2>
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-5">API Keys</h2>
               <div className="space-y-4">
-                <button className="bg-blue-600 px-4 py-2 rounded-lg hover:bg-blue-700">
-                  Generate New API Key
-                </button>
-                <div className="border rounded-lg">
+                <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm transition-colors">Generate New API Key</button>
+                <div className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
                   <table className="w-full">
-                    <thead className="bg-gray-50">
+                    <thead className="bg-gray-50 dark:bg-gray-800">
                       <tr>
-                        <th className="px-4 py-2 text-left text-sm font-medium text-gray-500">Key Name</th>
-                        <th className="px-4 py-2 text-left text-sm font-medium text-gray-500">Last Used</th>
-                        <th className="px-4 py-2 text-left text-sm font-medium text-gray-500">Actions</th>
+                        {['Key Name', 'Last Used', 'Actions'].map(h => (
+                          <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">{h}</th>
+                        ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200">
+                    <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
                       <tr>
-                        <td className="px-4 py-2">Mobile App API</td>
-                        <td className="px-4 py-2">2024-01-15 10:30</td>
-                        <td className="px-4 py-2">
-                          <button className="text-red-600 hover:text-red-800">Revoke</button>
+                        <td className="px-4 py-3 text-sm text-gray-800 dark:text-gray-200">Mobile App API</td>
+                        <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">2024-01-15 10:30</td>
+                        <td className="px-4 py-3">
+                          <button className="text-red-600 dark:text-red-400 hover:underline text-sm">Revoke</button>
                         </td>
                       </tr>
                     </tbody>
@@ -218,28 +186,20 @@ const Settings = () => {
 
           {activeTab === 'notifications' && (
             <div>
-              <h2 className="text-xl font-semibold mb-4">Notification Settings</h2>
-              <div className="space-y-4">
-                {[
-                  'New User Registration',
-                  'Emergency/SOS Alerts',
-                  'Payment Failures',
-                  'Driver Verification',
-                  'System Maintenance'
-                ].map((notification, index) => (
-                  <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-5">Notification Settings</h2>
+              <div className="space-y-3">
+                {['New User Registration', 'Emergency/SOS Alerts', 'Payment Failures', 'Driver Verification', 'System Maintenance'].map((notification, index) => (
+                  <div key={index} className={cardCls}>
                     <div>
-                      <h3 className="font-medium">{notification}</h3>
-                      <p className="text-sm text-gray-600">Email and SMS notifications</p>
+                      <h3 className="font-medium text-gray-800 dark:text-gray-200 text-sm">{notification}</h3>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">Email and SMS notifications</p>
                     </div>
-                    <div className="flex space-x-4">
-                      <label className="flex items-center">
-                        <input type="checkbox" className="mr-2" defaultChecked />
-                        Email
+                    <div className="flex space-x-4 text-sm text-gray-700 dark:text-gray-300">
+                      <label className="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" className="accent-blue-600" defaultChecked /> Email
                       </label>
-                      <label className="flex items-center">
-                        <input type="checkbox" className="mr-2" />
-                        SMS
+                      <label className="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" className="accent-blue-600" /> SMS
                       </label>
                     </div>
                   </div>

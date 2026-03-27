@@ -1,13 +1,15 @@
 @import "tailwindcss";
 
+@variant dark (&:where(.dark, .dark *));
+
 :root {
   --bg: #ffffff;
   --text: #000000;
 }
 
 .dark {
-  --bg: #282828;
-  --text: #ffffff;
+  --bg: #1a1a1a;
+  --text: #f1f1f1;
 }
 
 body {
