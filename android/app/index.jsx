@@ -1,44 +1,171 @@
 import "./global.css";
-import { View, Text, StatusBar, FlatList, Button, PermissionsAndroid, Platform, Alert } from "react-native";
+import { View, Text, TouchableOpacity, StatusBar, ActivityIndicator } from "react-native";
 import { useEffect, useState } from "react";
-import { router } from "expo-router";
-import { lightTheme, darkTheme } from "./theme";
 import { useRouter } from "expo-router";
 import * as LocalAuthentication from "expo-local-authentication";
+import { Ionicons } from "@expo/vector-icons";
 
+const STATUS = {
+    IDLE: "idle",
+    AUTHENTICATING: "authenticating",
+    SUCCESS: "success",
+    FAILED: "failed",
+    UNAVAILABLE: "unavailable",
+};
 
 export default function Index() {
-  const router = useRouter();
+    const router = useRouter();
+    const [status, setStatus] = useState(STATUS.IDLE);
+    const [authType, setAuthType] = useState(null); // "fingerprint" | "face" | "iris"
+    const [errorMsg, setErrorMsg] = useState("");
 
-  const authenticate = async () => {
-    const hasHardware = await LocalAuthentication.hasHardwareAsync();
-    const isEnrolled = await LocalAuthentication.isEnrolledAsync();
+    useEffect(() => {
+        const timer = setTimeout(() => checkAndAuthenticate(), 300);
+        return () => clearTimeout(timer);
+    }, []);
 
-    if (!hasHardware || !isEnrolled) {
-      alert("Fingerprint not available");
-      return;
-    }
+    const checkAndAuthenticate = async () => {
+        const hasHardware = await LocalAuthentication.hasHardwareAsync();
+        const isEnrolled = await LocalAuthentication.isEnrolledAsync();
 
-    const result = await LocalAuthentication.authenticateAsync({
-      promptMessage: "Authenticate with Fingerprint",
-      fallbackLabel: "Use Passcode",
-    });
+        if (!hasHardware || !isEnrolled) {
+            setStatus(STATUS.UNAVAILABLE);
+            setErrorMsg(
+                !hasHardware
+                    ? "This device does not support biometric authentication."
+                    : "No biometrics enrolled. Please set up fingerprint or face unlock in device settings."
+            );
+            return;
+        }
 
-    if (result.success) {
-      router.replace("/Dashboard");
-    } else {
-      alert("Authentication Failed ❌");
-    }
+        // Detect supported auth type for icon
+        const types = await LocalAuthentication.supportedAuthenticationTypesAsync();
+        if (types.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION)) {
+            setAuthType("face");
+        } else if (types.includes(LocalAuthentication.AuthenticationType.FINGERPRINT)) {
+            setAuthType("fingerprint");
+        } else {
+            setAuthType("fingerprint");
+        }
 
-  }
+        authenticate();
+    };
 
-  useEffect(() => {
-    authenticate();
-  }, []);
+    const authenticate = async () => {
+        setStatus(STATUS.AUTHENTICATING);
+        setErrorMsg("");
 
-  return (
-    <View className="flex-1 h-full p-3">
-      <StatusBar barStyle="dark-content" hidden={true} />
-    </View>
-  );
+        const result = await LocalAuthentication.authenticateAsync({
+            promptMessage: "Verify your identity",
+            fallbackLabel: "Use Passcode",
+            cancelLabel: "Cancel",
+            disableDeviceFallback: false,
+        });
+
+        if (result.success) {
+            setStatus(STATUS.SUCCESS);
+            router.replace("/(tabs)/Dashboard");
+        } else {
+            setStatus(STATUS.FAILED);
+            if (result.error === "user_cancel") {
+                setErrorMsg("Authentication cancelled.");
+            } else if (result.error === "lockout") {
+                setErrorMsg("Too many attempts. Try again later.");
+            } else {
+                setErrorMsg("Authentication failed. Please try again.");
+            }
+        }
+    };
+
+    const icon = authType === "face" ? "scan-outline" : "finger-print-outline";
+    const isAuthenticating = status === STATUS.AUTHENTICATING;
+
+    return (
+        <View className="flex-1 bg-[#0f172a] items-center justify-center px-8">
+            <StatusBar barStyle="light-content" backgroundColor="#0f172a" />
+
+            {/* App name */}
+            <Text className="text-white text-3xl font-bold mb-1 tracking-wide">Expenso</Text>
+            <Text className="text-slate-400 text-sm mb-16">Your personal finance manager</Text>
+
+            {/* Biometric icon */}
+            <TouchableOpacity
+                onPress={status !== STATUS.UNAVAILABLE ? authenticate : undefined}
+                activeOpacity={0.7}
+                disabled={isAuthenticating}
+                className="items-center justify-center mb-10"
+            >
+                <View
+                    className="w-32 h-32 rounded-full items-center justify-center"
+                    style={{
+                        backgroundColor:
+                            status === STATUS.SUCCESS ? '#14532d' :
+                            status === STATUS.FAILED ? '#3b1a1a' :
+                            isAuthenticating ? '#1e3a5f' :
+                            '#1e293b',
+                        borderWidth: 2,
+                        borderColor:
+                            status === STATUS.SUCCESS ? '#22c55e' :
+                            status === STATUS.FAILED ? '#ef4444' :
+                            isAuthenticating ? '#3b82f6' :
+                            '#334155',
+                    }}
+                >
+                    {isAuthenticating ? (
+                        <ActivityIndicator size="large" color="#3b82f6" />
+                    ) : status === STATUS.SUCCESS ? (
+                        <Ionicons name="checkmark-circle-outline" size={56} color="#22c55e" />
+                    ) : status === STATUS.FAILED ? (
+                        <Ionicons name="close-circle-outline" size={56} color="#ef4444" />
+                    ) : status === STATUS.UNAVAILABLE ? (
+                        <Ionicons name="lock-closed-outline" size={56} color="#64748b" />
+                    ) : (
+                        <Ionicons name={icon} size={56} color="#94a3b8" />
+                    )}
+                </View>
+
+                {/* Pulse ring when authenticating */}
+                {isAuthenticating && (
+                    <View
+                        className="absolute w-36 h-36 rounded-full"
+                        style={{ borderWidth: 1, borderColor: '#3b82f680' }}
+                    />
+                )}
+            </TouchableOpacity>
+
+            {/* Status text */}
+            <Text className="text-white text-lg font-semibold mb-2">
+                {status === STATUS.IDLE || status === STATUS.AUTHENTICATING
+                    ? authType === "face" ? "Face Recognition" : "Fingerprint"
+                    : status === STATUS.SUCCESS ? "Verified ✓"
+                    : status === STATUS.UNAVAILABLE ? "Biometrics Unavailable"
+                    : "Try Again"}
+            </Text>
+
+            <Text className="text-slate-400 text-sm text-center mb-10" style={{ minHeight: 20 }}>
+                {status === STATUS.IDLE || status === STATUS.AUTHENTICATING
+                    ? isAuthenticating ? "Verifying..." : "Tap to authenticate"
+                    : errorMsg}
+            </Text>
+
+            {/* Retry / Skip buttons */}
+            {status === STATUS.FAILED && (
+                <TouchableOpacity
+                    onPress={authenticate}
+                    className="bg-blue-600 px-8 py-3 rounded-2xl mb-4"
+                >
+                    <Text className="text-white font-semibold text-sm">Try Again</Text>
+                </TouchableOpacity>
+            )}
+
+            {status === STATUS.UNAVAILABLE && (
+                <TouchableOpacity
+                    onPress={() => router.replace("/(tabs)/Dashboard")}
+                    className="bg-slate-700 px-8 py-3 rounded-2xl"
+                >
+                    <Text className="text-white font-semibold text-sm">Continue Anyway</Text>
+                </TouchableOpacity>
+            )}
+        </View>
+    );
 }

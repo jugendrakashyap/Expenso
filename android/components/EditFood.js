@@ -1,115 +1,136 @@
+import { View, Text, TouchableOpacity, TextInput, Modal, ScrollView, ActivityIndicator, Alert } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
-import Image from 'next/image';
-import { useState, useEffect } from 'react'
+import { useState } from 'react';
+import useTheme from '../hooks/useTheme';
 
-export default function EditFood({ setPopup, setToastMsg, category, breakfasts, foods, foodIndex }) {
-    let object;
-    if(category === "Breakfast") {
-        object = breakfasts;
-    } else if (category === "Food") {
-        object = foods;
-    }
-    const [id, setId] = useState(object[foodIndex]._id)
-    const [foodName, setFoodName] = useState(object[foodIndex].foodName);
-    const [ingredients, setIngredients] = useState(object[foodIndex].ingredients);
-    const [ingredient, setIngredient] = useState("");
-    const [imgUrl, setImgUrl] = useState(`/images/${foodName}.jpg`);
-    const [recipe, setRecipe] = useState({
-        video: "",
-        steps: []
-    })
+export default function EditFood({ setPopup, setToastMsg, category, breakfasts, foods, foodIndex, onSuccess }) {
+    const { theme, isDark } = useTheme();
+    const object = category === 'Breakfast' ? breakfasts : foods;
+    const food = object[foodIndex];
 
-    const handlePostRequest = async (e) => {
-        e.preventDefault();
-        if (!foodName) return alert("Please enter breakfast name!")
-        await axios.post("https://expenso-zvdm.onrender.com/update-food", { id, category, foodName, ingredients, imgUrl, recipe })
-            .then(res => {
-                setPopup("Toast");
-                setToastMsg(res.data.message);
-            })
-            .catch(err => {
-                setPopup("Toast");
-                setToastMsg(err.message);
-            })
-        setInterval(() => window.location.reload(), 2000)
-    }
+    const [foodName, setFoodName] = useState(food.foodName);
+    const [ingredients, setIngredients] = useState([...food.ingredients]);
+    const [ingredient, setIngredient] = useState('');
+    const [loading, setLoading] = useState(false);
 
-    const addIngredient = (e) => {
-        e.preventDefault();
-        if (!ingredient) {
-            return alert("Field should not be empty!");
+    const borderColor = isDark ? '#444' : '#d1d5db';
+    const labelColor = isDark ? '#9ca3af' : '#6b7280';
+    const surfaceBg = isDark ? '#2a2a2a' : '#f3f4f6';
+
+    const addIngredient = () => {
+        if (!ingredient.trim()) return Alert.alert('Validation', 'Ingredient cannot be empty.');
+        setIngredients(prev => [...prev, ingredient.trim()]);
+        setIngredient('');
+    };
+
+    const removeIngredient = (i) => setIngredients(prev => prev.filter((_, idx) => idx !== i));
+
+    const handleUpdate = async () => {
+        if (!foodName.trim()) return Alert.alert('Validation', 'Food name is required.');
+        setLoading(true);
+        try {
+            const res = await axios.post('https://expenso-zvdm.onrender.com/update-food', {
+                id: food._id, category, foodName, ingredients,
+            });
+            onSuccess?.(res.data.message);
+            setPopup('');
+        } catch (err) {
+            setToastMsg(err.message);
+            setPopup('Toast');
+        } finally {
+            setLoading(false);
         }
-        setIngredients([...ingredients, ingredient]);
-        setIngredient("");
-    }
-
-    const removeIngredient = (ingredientIndex) => {
-        setIngredients(() => ingredients.filter((_, i) => i !== ingredientIndex));
     };
 
     return (
-        <div className='w-full h-full absolute z-50 top-0 left-0 flex justify-center items-center bg-gray-300/50'>
-            <div className='max-w-3/4 m-5 max-h-screen  bg-white border-2 border-gray-400/50 rounded-lg shadow-xl'>
-                <div className='flex justify-between items-center'>
-                    <h1 className='text-lg m-3 text-blue-800 font-semibold'>Update {category}</h1>
-                    <button
-                        className='w-10 h-10 border border-gray-400/40 rounded-lg m-3 text-3xl cursor-pointer pb-1'
-                        onClick={() => {
-                            setPopup("")
-                        }}
-                    >
-                        ×
-                    </button>
-                </div>
-                <form className='flex flex-col border-t-2 border-gray-400/50 rounded-lg px-15 py-6 gap-5' action="">
-                    <div className='flex justify-between gap-5'>
-                        <div className='flex flex-col gap-1'>
-                            <label>{category} Name</label>
-                            <input
-                                className="border border-gray-400 rounded-lg px-4 py-2 w-60"
-                                type="text"
-                                placeholder='Enter breakfast name'
-                                onChange={(e) => setFoodName(e.target.value)}
-                                value={foodName}
+        <Modal transparent animationType="slide" visible onRequestClose={() => setPopup('')}>
+            <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' }}>
+                <View style={{ backgroundColor: theme.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20 }}>
+                    {/* Handle */}
+                    <View style={{ alignItems: 'center', paddingTop: 12, paddingBottom: 4 }}>
+                        <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: '#6b7280' }} />
+                    </View>
+
+                    {/* Header */}
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 12, borderBottomWidth: 1, borderColor: isDark ? '#333' : '#e5e7eb' }}>
+                        <Text style={{ color: '#3b82f6', fontSize: 16, fontWeight: '700' }}>Edit {category}</Text>
+                        <TouchableOpacity
+                            onPress={() => setPopup('')}
+                            style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: surfaceBg }}
+                        >
+                            <Ionicons name="close" size={18} color={theme.text} />
+                        </TouchableOpacity>
+                    </View>
+
+                    <ScrollView style={{ paddingHorizontal: 20, paddingTop: 16 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+                        {/* Food name */}
+                        <Text style={{ color: labelColor, fontSize: 11, fontWeight: '600', marginBottom: 6, textTransform: 'uppercase' }}>
+                            {category} Name
+                        </Text>
+                        <TextInput
+                            style={{ borderWidth: 1, borderColor, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, color: theme.text, marginBottom: 16 }}
+                            placeholder={`Enter ${category} name`}
+                            placeholderTextColor={labelColor}
+                            value={foodName}
+                            onChangeText={setFoodName}
+                        />
+
+                        {/* Ingredients */}
+                        <Text style={{ color: labelColor, fontSize: 11, fontWeight: '600', marginBottom: 8, textTransform: 'uppercase' }}>
+                            Ingredients
+                        </Text>
+
+                        {ingredients.map((item, i) => (
+                            <View key={i} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: surfaceBg, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 6 }}>
+                                <Text style={{ color: labelColor, width: 24, fontSize: 12 }}>{i + 1}.</Text>
+                                <Text style={{ color: theme.text, flex: 1, fontSize: 13 }}>{item}</Text>
+                                <TouchableOpacity onPress={() => removeIngredient(i)}>
+                                    <Ionicons name="trash-outline" size={16} color="#ef4444" />
+                                </TouchableOpacity>
+                            </View>
+                        ))}
+
+                        {/* Add ingredient row */}
+                        <View style={{ flexDirection: 'row', gap: 8, marginBottom: 20 }}>
+                            <TextInput
+                                style={{ flex: 1, borderWidth: 1, borderColor, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, color: theme.text }}
+                                placeholder="New ingredient"
+                                placeholderTextColor={labelColor}
+                                value={ingredient}
+                                onChangeText={setIngredient}
+                                onSubmitEditing={addIngredient}
                             />
-                        </div>
-                        <Image className='rounded-lg' src={object[foodIndex].imgUrl} width={100} height={100} alt="img" />
-                    </div>
-                    <label className='border-t-2 border-gray-400/50 pt-4 font-medium'>Ingredients</label>
-                    <div className='flex flex-wrap flex-col max-h-96 gap-4'>
-                        {ingredients.map((item, index) =>
-                            <div className='flex gap-1 items-center justify-between min-w-16' key={index}>
-                                <p className='bg-gray-200/60 px-3 py-2 w-full rounded-lg'>{index + 1}. {item}</p>
-                                <div className='text-xl px-3 py-1.5 rounded-lg hover:bg-gray-200 cursor-pointer' onClick={() => removeIngredient(index)}>×</div>
-                            </div>
-                        )}
-                        <div className='flex flex-wrap gap-2'>
-                            <div className='flex items-center gap-1'>
-                                <p>{ingredients.length + 1}.</p>
-                                <input
-                                    className="border border-gray-400 max-w-46 rounded-lg px-3 py-2 w-60"
-                                    type="text"
-                                    placeholder='Enter ingredient name'
-                                    onChange={(e) => setIngredient(e.target.value)}
-                                    value={ingredient}
-                                />
-                            </div>
-                            <button
-                                className="rounded-lg px-3 py-2 bg-blue-500 text-white cursor-pointer"
-                                onClick={addIngredient}
+                            <TouchableOpacity
+                                onPress={addIngredient}
+                                style={{ paddingHorizontal: 14, justifyContent: 'center', borderRadius: 10, backgroundColor: '#3b82f6' }}
                             >
-                                Add
-                            </button>
-                        </div>
-                    </div>
-                    <button
-                        className="rounded-lg w-fit px-4 py-2 bg-green-600 text-white cursor-pointer"
-                        onClick={handlePostRequest}
-                    >
-                        Update
-                    </button>
-                </form>
-            </div>
-        </div>
-    )
+                                <Ionicons name="add" size={20} color="#fff" />
+                            </TouchableOpacity>
+                        </View>
+
+                        {/* Footer */}
+                        <View style={{ flexDirection: 'row', gap: 12, marginBottom: 32 }}>
+                            <TouchableOpacity
+                                onPress={() => setPopup('')}
+                                style={{ flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor }}
+                            >
+                                <Text style={{ color: theme.text, fontWeight: '500' }}>Cancel</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                onPress={handleUpdate}
+                                disabled={loading}
+                                style={{ flex: 2, paddingVertical: 12, borderRadius: 12, alignItems: 'center', backgroundColor: '#16a34a' }}
+                            >
+                                {loading
+                                    ? <ActivityIndicator color="#fff" />
+                                    : <Text style={{ color: '#fff', fontWeight: '600' }}>Update</Text>
+                                }
+                            </TouchableOpacity>
+                        </View>
+                    </ScrollView>
+                </View>
+            </View>
+        </Modal>
+    );
 }

@@ -1,173 +1,97 @@
-import { View, Text } from 'react-native';
-import { useState, useEffect } from 'react';
+import { View, Text, ActivityIndicator } from 'react-native';
+import { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import useTheme from '../hooks/useTheme';
 
+const CATEGORIES = [
+    { key: 'Petrol',          label: 'Petrol',          color: '#ca8a04', bg: '#fef9c3' },
+    { key: 'Ration',          label: 'Ration',          color: '#ea580c', bg: '#fff7ed' },
+    { key: 'Home Rent',       label: 'Home Rent',       color: '#9333ea', bg: '#faf5ff' },
+    { key: 'Home Essentials', label: 'Essentials',      color: '#db2777', bg: '#fdf2f8' },
+    { key: 'Other',           label: 'Other',           color: '#dc2626', bg: '#fef2f2' },
+];
+
 const BudgetSummaryCard = () => {
     const { theme, isDark } = useTheme();
-    const [allEntries, setAllEntries] = useState([]);
     const [entries, setEntries] = useState([]);
-    const [totalIncome, setTotalIncome] = useState(0);
-    const [petrol, setPetrol] = useState(0);
-    const [ration, setRation] = useState(0);
-    const [rent, setRent] = useState(0);
-    const [essentials, setEssentials] = useState(0);
-    const [other, setOther] = useState(0);
     const [loading, setLoading] = useState(true);
 
-    const [percentPetrolAmt, setPercentPetrolAmt] = useState("");
-    const [percentRationAmt, setPercentRationAmt] = useState("");
-    const [percentRentAmt, setPercentRentAmt] = useState("");
-    const [percentEssentialsAmt, setPercentEssentialsAmt] = useState("");
-    const [percentOtherAmt, setPercentOtherAmt] = useState("");
+    const borderColor = isDark ? '#333' : '#e5e7eb';
+    const labelColor = isDark ? '#9ca3af' : '#6b7280';
+    const surfaceBg = isDark ? '#272727' : '#f9fafb';
 
     useEffect(() => {
-        const fetchDrivers = async () => {
-            await axios.get('https://expenso-zvdm.onrender.com/entries')
-                // await axios.get('http://localhost:4000/entries')
-                .then(res => {
-                    setAllEntries(res.data);
-                    setEntries(res.data);
-
-                    let totalAmt = 0;
-                    (res.data).map((item) => {
-                        totalAmt = totalAmt + item.amount;
-                    })
-                    setTotalIncome(totalAmt);
-
-                    let petrolAmt = 0;
-                    (res.data).map((item) => {
-                        (item.expenseCategories).map((exp, index) => {
-                            if (exp == "Petrol") {
-                                petrolAmt = petrolAmt + parseInt(item.expenses[index], 10);
-                            }
-                        })
-                    })
-                    setPercentPetrolAmt(`${parseInt(petrolAmt * 100 / totalAmt)}%`);
-                    setPetrol(petrolAmt);
-
-                    let rationAmt = 0;
-                    (res.data).map((item) => {
-                        (item.expenseCategories).map((exp, index) => {
-                            if (exp == "Ration") {
-                                rationAmt = rationAmt + parseInt(item.expenses[index], 10);
-                            }
-                        })
-                    })
-                    setPercentRationAmt(`${parseInt(rationAmt * 100 / totalAmt)}%`);
-                    setRation(rationAmt);
-
-                    let rentAmt = 0;
-                    (res.data).map((item) => {
-                        (item.expenseCategories).map((exp, index) => {
-                            if (exp == "Home Rent") {
-                                rentAmt = rentAmt + parseInt(item.expenses[index], 10);
-                            }
-                        })
-                    })
-                    setPercentRentAmt(`${parseInt(rentAmt * 100 / totalAmt)}%`);
-                    setRent(rentAmt);
-
-                    let essentialsAmt = 0;
-                    (res.data).map((item) => {
-                        (item.expenseCategories).map((category, index) => {
-                            if (category == "Home Essentials") {
-                                essentialsAmt = essentialsAmt + parseInt(item.expenses[index], 10);
-                            }
-                        })
-                    })
-                    setPercentEssentialsAmt(`${parseInt(essentialsAmt * 100 / totalAmt)}%`);
-                    setEssentials(essentialsAmt);
-
-                    let otherAmt = 0;
-                    (res.data).map(item => {
-                        (item.expenseCategories).map((category, index) => {
-                            if (category == "Other") {
-                                otherAmt = otherAmt + parseInt(item.expenses[index], 10) || 0;
-                            }
-                        })
-                    })
-                    setPercentOtherAmt(`${parseInt(otherAmt * 100 / totalAmt)}%`);
-                    setOther(otherAmt);
-                })
-                .catch(error => console.error('Error fetching entries:', error))
-                .finally(() => setTimeout(() => setLoading(false), 200))
-
-        };
-        fetchDrivers();
+        axios.get('https://expenso-zvdm.onrender.com/entries')
+            .then(res => setEntries(res.data))
+            .catch(err => console.error(err))
+            .finally(() => setTimeout(() => setLoading(false), 200));
     }, []);
 
+    const stats = useMemo(() => {
+        const totalIncome = entries.reduce((sum, e) => sum + Number(e.amount), 0);
+        const cats = Object.fromEntries(CATEGORIES.map(c => [c.key, 0]));
+        entries.forEach(e => {
+            (e.expenseCategories || []).forEach((cat, i) => {
+                if (cat in cats) cats[cat] += parseInt(e.expenses?.[i], 10) || 0;
+            });
+        });
+        const totalSpent = Object.values(cats).reduce((s, v) => s + v, 0);
+        const savings = totalIncome - totalSpent;
+        const pct = (v) => totalIncome > 0 ? Math.min(Math.round((v / totalIncome) * 100), 100) : 0;
+        return { totalIncome, totalSpent, savings, cats, pct };
+    }, [entries]);
 
+    if (loading) {
+        return (
+            <View style={{ borderColor, borderWidth: 1, borderRadius: 12, padding: 20, alignItems: 'center' }}>
+                <ActivityIndicator color="#3b82f6" />
+                <Text style={{ color: labelColor, marginTop: 8, fontSize: 12 }}>Loading budget...</Text>
+            </View>
+        );
+    }
 
-    // if (loading) {
-    //     return (
-    //         <View className="p-6 flex items-center justify-center min-h-screen">
-    //             <View className="text-center">
-    //                 <View className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></View>
-    //                 <Text className="text-gray-600"> Loading...</Text>
-    //             </View>
-    //         </View>
-    //     );
-    // }
     return (
-        <View className="flex flex-col p-6 rounded-xl border border-gray-200 dark:border-[#888] flex-wrap">
-            <Text className="text-xl font-bold border-b-2 border-gray-200 pb-2 text-black dark:text-white">Budget Summary</Text>
-            <View className="flex flex-row items-center justify-between mt-2">
-                <Text className="text-sm font-medium text-black dark:text-white">Total Income</Text>
-                <View className="w-48 rounded">
-                    <Text className="p-2 text-black dark:text-white">₹{totalIncome || " Loading..."}</Text>
-                    <View className='bg-gray-200 rounded-full'>
-                        <View className="bg-green-600 h-1 rounded-full w-full"></View>
-                    </View>
-                </View>
-            </View>
-            <View className="flex flex-row items-center justify-between">
-                <Text className="text-sm font-medium text-black dark:text-white">Petrol - {percentPetrolAmt}</Text>
-                <View className="w-48 rounded">
-                    <Text className="p-2 text-black dark:text-white">₹{petrol || " Loading..."}</Text>
-                    <View className='bg-gray-200 rounded-full'>
-                        <View className="bg-yellow-600 h-1 rounded-full" style={{ width: percentPetrolAmt }}></View>
-                    </View>
-                </View>
-            </View>
-            <View className="flex flex-row items-center justify-between">
-                <Text className="text-sm font-medium text-black dark:text-white">Ration - {percentRationAmt}</Text>
-                <View className="w-48 rounded">
-                    <Text className="p-2 text-black dark:text-white">₹{ration || " Loading..."}</Text>
-                    <View className='bg-gray-200 rounded-full'>
-                        <View className="bg-orange-600 h-1 rounded-full" style={{ width: percentRationAmt }}></View>
-                    </View>
-                </View>
-            </View>
-            <View className="flex flex-row items-center justify-between w-full">
-                <Text className="text-sm font-medium text-black dark:text-white">Home Rent - {percentRentAmt}</Text>
-                <View className="w-48 rounded">
-                    <Text className="p-2 text-black dark:text-white">₹{rent || " Loading..."}</Text>
-                    <View className='bg-gray-200 rounded-full'>
-                        <View className="bg-purple-600 h-1 rounded-full" style={{ width: percentRentAmt }}></View>
-                    </View>
-                </View>
-            </View>
-            <View className="flex flex-row items-center justify-between">
-                <Text className="text-sm font-medium text-black dark:text-white">Essentials - {percentEssentialsAmt}</Text>
-                <View className="w-48 rounded">
-                    <Text className="p-2 text-black dark:text-white">₹{essentials || " Loading..."}</Text>
-                    <View className='bg-gray-200 rounded-full'>
-                        <View className="bg-pink-600 h-1 rounded-full" style={{ width: percentEssentialsAmt }}></View>
-                    </View>
-                </View>
-            </View>
-            <View className="flex flex-row items-center justify-between">
-                <Text className="text-sm font-medium text-black dark:text-white">Other - {percentOtherAmt}</Text>
-                <View className="w-48 rounded">
-                    <Text className="p-2 text-black dark:text-white">₹{other || " Loading..."}</Text>
-                    <View className='bg-gray-200 rounded-full'>
-                        <View className="bg-pink-600 h-1 rounded-full" style={{ width: percentOtherAmt }}></View>
-                    </View>
-                </View>
-            </View>
-        </View>
-    )
-}
+        <View style={{ borderColor, borderWidth: 1, borderRadius: 12, padding: 16, backgroundColor: theme.bg }}>
+            <Text style={{ color: theme.text }} className="text-base font-bold mb-3">Budget Summary</Text>
 
-export default BudgetSummaryCard
+            {/* Top summary row */}
+            <View className="flex-row gap-2 mb-4">
+                {[
+                    { label: 'Income',  value: stats.totalIncome, color: '#16a34a' },
+                    { label: 'Spent',   value: stats.totalSpent,  color: '#dc2626' },
+                    { label: 'Savings', value: stats.savings,     color: stats.savings >= 0 ? '#0ea5e9' : '#dc2626' },
+                ].map(({ label, value, color }) => (
+                    <View key={label} className="flex-1 rounded-xl p-3" style={{ backgroundColor: surfaceBg }}>
+                        <Text style={{ color: labelColor }} className="text-xs mb-1">{label}</Text>
+                        <Text style={{ color }} className="text-sm font-bold">₹{value.toLocaleString('en-IN')}</Text>
+                    </View>
+                ))}
+            </View>
+
+            {/* Category rows */}
+            {CATEGORIES.map(({ key, label, color, bg }) => {
+                const val = stats.cats[key];
+                const pct = stats.pct(val);
+                return (
+                    <View key={key} className="mb-3">
+                        <View className="flex-row justify-between mb-1">
+                            <View className="flex-row items-center gap-2">
+                                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} />
+                                <Text style={{ color: theme.text }} className="text-xs font-medium">{label}</Text>
+                            </View>
+                            <View className="flex-row items-center gap-2">
+                                <Text style={{ color: labelColor }} className="text-xs">{pct}%</Text>
+                                <Text style={{ color: theme.text }} className="text-xs font-semibold">₹{val.toLocaleString('en-IN')}</Text>
+                            </View>
+                        </View>
+                        <View className="w-full h-1.5 rounded-full" style={{ backgroundColor: isDark ? '#333' : '#e5e7eb' }}>
+                            <View style={{ width: `${pct}%`, height: 6, borderRadius: 3, backgroundColor: color }} />
+                        </View>
+                    </View>
+                );
+            })}
+        </View>
+    );
+};
+
+export default BudgetSummaryCard;

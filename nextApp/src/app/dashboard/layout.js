@@ -21,7 +21,7 @@ export default function RootLayout({ children }) {
   return (
     <Providers>
       <Sidebar />
-      <div className="w-full ml-64">
+      <div className="w-full md:ml-64">
         {children}
       </div>
     </Providers>

@@ -1,63 +1,71 @@
-import { View, Text, TouchableOpacity, Image, Modal, ScrollView, FlatList } from "react-native";
+import { View, Text, TouchableOpacity, Modal, ScrollView } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import useTheme from '../hooks/useTheme';
 
-export default function ViewIngredients({ setPopup, visible, setVisible, breakfasts, foods, category, item, foodIndex, ingredientsOf }) {
-    let assets = './assets';
-    let object;
-    if (category === "Breakfast") {
-        object = breakfasts;
-    } else if (category === "Food") {
-        object = foods;
-    }
+export default function ViewIngredients({ setPopup, visible, setVisible, breakfasts, foods, category, foodIndex, onEdit }) {
+    const { theme, isDark } = useTheme();
+    const object = category === 'Breakfast' ? breakfasts : foods;
+    const food = object?.[foodIndex];
+
+    const borderColor = isDark ? '#333' : '#e5e7eb';
+    const labelColor = isDark ? '#9ca3af' : '#6b7280';
+    const surfaceBg = isDark ? '#2a2a2a' : '#f3f4f6';
+
+    const close = () => { setPopup(''); setVisible(false); };
+
+    if (!food) return null;
 
     return (
-        <Modal
-            className='w-full h-screen bg-red-200 z-40 absolute top-24 flex justify-center items-center'
-            transparent
-            animationType='fade'
-            visible={visible}
-            onRequestClose={() => setVisible(false)}
-        >
-            <View className="flex-1 px-3 bg-black/50 justify-center items-center" >
-                <View className='bg-white w-96 rounded-lg px-6 py-2'>
-                    <View className='flex flex-row border-b-2 border-gray-400/50 p-2 justify-between items-center'>
-                        <Text className='text-lg text-blue-800 font-semibold'>Ingredients</Text>
-                        <TouchableOpacity
-                            className='w-10 h-10 flex items-center justify-center border border-gray-400 rounded-lg pb-1'
-                            onPress={() => {
-                                setPopup("")
-                            }}
-                        >
-                            <Text className="text-4xl">×</Text>
-                        </TouchableOpacity>
+        <Modal transparent animationType="slide" visible={visible} onRequestClose={close}>
+            <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' }}>
+                <View style={{ backgroundColor: theme.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '80%' }}>
+                    {/* Handle */}
+                    <View style={{ alignItems: 'center', paddingTop: 12, paddingBottom: 4 }}>
+                        <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: '#6b7280' }} />
                     </View>
-                    <View className='flex flex-col rounded-lg py-3 gap-3'>
-                        <View className="flex flex-row justify-between items-start">
-                            <View className="flex flex-col items-center gap-2">
-                                <Image className="rounded-xl w-32 h-32" source={require('../assets/images/Poha.jpg')} />
-                                <Text className="text-orange-600 font-medium text-xl">{object[foodIndex].foodName}</Text>
-                            </View>
+
+                    {/* Header */}
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 12, borderBottomWidth: 1, borderColor }}>
+                        <View>
+                            <Text style={{ color: theme.text, fontSize: 16, fontWeight: '700' }}>{food.foodName}</Text>
+                            <Text style={{ color: labelColor, fontSize: 12, marginTop: 2 }}>{food.ingredients?.length || 0} ingredients</Text>
+                        </View>
+                        <View style={{ flexDirection: 'row', gap: 8 }}>
                             <TouchableOpacity
-                                className="bg-green-600 h-fit cursor-pointer text-white px-3 py-1 rounded"
-                                onPress={() => setPopup("EditFood")}
+                                onPress={() => { setVisible(false); onEdit?.(); }}
+                                style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: isDark ? '#1e3a5f' : '#dbeafe' }}
                             >
-                                <Text className="text-white font-semibold text-center">Edit</Text>
+                                <Ionicons name="pencil-outline" size={16} color="#3b82f6" />
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                onPress={close}
+                                style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: surfaceBg }}
+                            >
+                                <Ionicons name="close" size={18} color={theme.text} />
                             </TouchableOpacity>
                         </View>
-                        <FlatList
-                            className="border-t-2 border-gray-400/50 pt-2 max-h-96"
-                            data={object[foodIndex].ingredients}
-                            renderItem={({ item, index }) => (
-                                <View
-                                    key={index}
-                                    className="px-3 py-3 mt-3 shadow border border-gray-200 rounded-lg bg-gray-100"
-                                >
-                                    <Text className='' key={index}>{index + 1}. {item}</Text>
-                                </View>
-                            )}
-                        />
                     </View>
+
+                    <ScrollView style={{ paddingHorizontal: 20, paddingTop: 16 }} showsVerticalScrollIndicator={false}>
+                        {food.ingredients?.length === 0 ? (
+                            <View style={{ alignItems: 'center', paddingVertical: 32 }}>
+                                <Ionicons name="leaf-outline" size={36} color={labelColor} />
+                                <Text style={{ color: labelColor, fontSize: 13, marginTop: 8 }}>No ingredients added yet</Text>
+                            </View>
+                        ) : (
+                            food.ingredients.map((item, i) => (
+                                <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderColor }}>
+                                    <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: isDark ? '#14532d' : '#dcfce7', alignItems: 'center', justifyContent: 'center' }}>
+                                        <Text style={{ color: '#16a34a', fontSize: 11, fontWeight: '700' }}>{i + 1}</Text>
+                                    </View>
+                                    <Text style={{ color: theme.text, fontSize: 14, flex: 1 }}>{item}</Text>
+                                </View>
+                            ))
+                        )}
+                        <View style={{ height: 32 }} />
+                    </ScrollView>
                 </View>
             </View>
         </Modal>
-    )
+    );
 }

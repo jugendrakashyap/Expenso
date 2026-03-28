@@ -1,5 +1,5 @@
 import { useSelector } from 'react-redux';
-import { lightTheme, darkTheme } from '../app/theme';
+import { lightTheme, darkTheme } from '../theme';
 
 const useTheme = () => {
     const mode = useSelector((state) => state.theme.mode);

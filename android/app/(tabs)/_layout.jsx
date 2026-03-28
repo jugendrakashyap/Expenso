@@ -1,93 +1,134 @@
-import { Tabs } from "expo-router"
+import { Tabs } from "expo-router";
 import { Ionicons } from '@expo/vector-icons';
-import { TouchableOpacity } from "react-native";
+import { TouchableOpacity, View, Text, Platform } from "react-native";
 import { useDispatch } from "react-redux";
-import { toggleTheme } from "../redux/themeSlice";
+import { toggleTheme } from "../../redux/themeSlice";
 import useTheme from "../../hooks/useTheme";
+
+const TABS = [
+    { name: "Dashboard", label: "Home",    icon: "home",         iconOutline: "home-outline"         },
+    { name: "Budget",    label: "Budget",  icon: "bar-chart",    iconOutline: "bar-chart-outline"    },
+    { name: "Kitchen",   label: "Kitchen", icon: "nutrition",    iconOutline: "nutrition-outline"    },
+    { name: "Study",     label: "Scan",    icon: "scan-circle",  iconOutline: "scan-circle-outline"  },
+];
+
+const TabIcon = ({ icon, iconOutline, label, focused, isDark }) => {
+    const activeColor = isDark ? '#4ade80' : '#16a34a';
+    const inactiveColor = isDark ? '#6b7280' : '#9ca3af';
+    const color = focused ? activeColor : inactiveColor;
+
+    return (
+        <View style={{ alignItems: 'center', justifyContent: 'center', width: 60 }}>
+            {focused && (
+                <View style={{
+                    position: 'absolute',
+                    top: -8,
+                    width: 32,
+                    height: 3,
+                    borderRadius: 2,
+                    backgroundColor: activeColor,
+                }} />
+            )}
+            <Ionicons
+                name={focused ? icon : iconOutline}
+                size={22}
+                color={color}
+            />
+            <Text style={{
+                fontSize: 10,
+                marginTop: 3,
+                fontWeight: focused ? '600' : '400',
+                color,
+                textAlign: 'center',
+                includeFontPadding: false,
+            }}>
+                {label}
+            </Text>
+        </View>
+    );
+};
 
 const _layout = () => {
     const dispatch = useDispatch();
     const { theme, isDark } = useTheme();
 
-    const tabBarStyle = { backgroundColor: theme.bg, borderTopColor: theme.border };
-    const headerStyle = { backgroundColor: theme.bg };
-    const headerTintColor = theme.text;
+    const tabBarStyle = {
+        backgroundColor: theme.bg,
+        borderTopWidth: 1,
+        borderTopColor: isDark ? '#2a2a2a' : '#f0f0f0',
+        height: Platform.OS === 'ios' ? 80 : 62,
+        paddingBottom: Platform.OS === 'ios' ? 20 : 6,
+        paddingTop: 4,
+        elevation: 12,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: -3 },
+        shadowOpacity: isDark ? 0.4 : 0.08,
+        shadowRadius: 8,
+    };
+
+    const headerStyle = {
+        backgroundColor: theme.bg,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: isDark ? 0.3 : 0.06,
+        shadowRadius: 4,
+        elevation: 4,
+    };
 
     const ThemeToggle = () => (
-        <TouchableOpacity onPress={() => dispatch(toggleTheme())} style={{ marginRight: 16 }}>
+        <TouchableOpacity
+            onPress={() => dispatch(toggleTheme())}
+            style={{
+                marginRight: 14,
+                width: 34,
+                height: 34,
+                borderRadius: 17,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: isDark ? '#2a2a2a' : '#f3f4f6',
+            }}
+        >
             <Ionicons
-                name={isDark ? 'sunny-outline' : 'moon-outline'}
-                size={22}
-                color={headerTintColor}
+                name={isDark ? 'sunny' : 'moon'}
+                size={17}
+                color={isDark ? '#fbbf24' : '#6366f1'}
             />
         </TouchableOpacity>
     );
 
-    return (
-        <Tabs>
-            <Tabs.Screen
-                name="Dashboard"
-                options={{
-                    headerShown: true,
-                    title: "Dashboard",
-                    tabBarActiveTintColor: isDark ? "#4ade80" : "#16a34a",
-                    tabBarInactiveTintColor: isDark ? "#888" : "#6b7280",
-                    tabBarIcon: ({ color, size, focused }) => (
-                        <Ionicons name={focused ? 'desktop' : 'desktop-outline'} size={size} color={color} />
-                    ),
-                    headerStyle,
-                    headerTintColor,
-                    tabBarStyle,
-                    headerRight: () => <ThemeToggle />,
-                }}
-            />
-            <Tabs.Screen
-                name="Budget"
-                options={{
-                    headerShown: true,
-                    tabBarActiveTintColor: isDark ? "#4ade80" : "#16a34a",
-                    tabBarInactiveTintColor: isDark ? "#888" : "#6b7280",
-                    tabBarIcon: ({ color, size, focused }) => (
-                        <Ionicons name={focused ? 'wallet' : 'wallet-outline'} size={size} color={color} />
-                    ),
-                    headerStyle,
-                    headerTintColor,
-                    tabBarStyle,
-                    headerRight: () => <ThemeToggle />,
-                }}
-            />
-            <Tabs.Screen
-                name="Kitchen"
-                options={{
-                    headerShown: true,
-                    tabBarActiveTintColor: isDark ? "#4ade80" : "#16a34a",
-                    tabBarInactiveTintColor: isDark ? "#888" : "#6b7280",
-                    tabBarIcon: ({ color, size, focused }) => (
-                        <Ionicons name={focused ? 'restaurant' : 'restaurant-outline'} size={size} color={color} />
-                    ),
-                    headerStyle,
-                    headerTintColor,
-                    tabBarStyle,
-                    headerRight: () => <ThemeToggle />,
-                }}
-            />
-            <Tabs.Screen
-                name="Study"
-                options={{
-                    headerShown: true,
-                    tabBarActiveTintColor: isDark ? "#4ade80" : "#16a34a",
-                    tabBarInactiveTintColor: isDark ? "#888" : "#6b7280",
-                    tabBarIcon: ({ color, size, focused }) => (
-                        <Ionicons name={focused ? 'school' : 'school-outline'} size={size} color={color} />
-                    ),
-                    headerStyle,
-                    headerTintColor,
-                    tabBarStyle,
-                    headerRight: () => <ThemeToggle />,
-                }}
-            />
-        </Tabs>
-    )
-}
+    const commonOptions = {
+        headerStyle,
+        headerTintColor: theme.text,
+        headerTitleStyle: { fontWeight: '600', fontSize: 16 },
+        tabBarStyle,
+        tabBarShowLabel: false,
+        tabBarItemStyle: { paddingVertical: 4 },
+        headerRight: () => <ThemeToggle />,
+        headerShown: true,
+    };
 
-export default _layout
+    return (
+        <Tabs screenOptions={commonOptions}>
+            {TABS.map(({ name, label, icon, iconOutline }) => (
+                <Tabs.Screen
+                    key={name}
+                    name={name}
+                    options={{
+                        title: label,
+                        tabBarIcon: ({ focused }) => (
+                            <TabIcon
+                                icon={icon}
+                                iconOutline={iconOutline}
+                                label={label}
+                                focused={focused}
+                                isDark={isDark}
+                            />
+                        ),
+                    }}
+                />
+            ))}
+        </Tabs>
+    );
+};
+
+export default _layout;

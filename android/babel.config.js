@@ -6,7 +6,6 @@ module.exports = function (api) {
       "nativewind/babel",
     ],
     plugins: [
-      'nativewind/babel',
       'react-native-reanimated/plugin',
     ],
   };

@@ -1,4 +1,3 @@
-// theme.js
 const lightTheme = {
   bg: "#ffffff",
   text: "#000000",
@@ -19,4 +18,4 @@ const darkTheme = {
   "input-bg": "#1a1a1a",
 };
 
-module.exports = { lightTheme, darkTheme }
+module.exports = { lightTheme, darkTheme };
