@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import Sidebar from "../../components/Sidebar";
 import Providers from "../Providers";
+import DashboardContent from "../../components/DashboardContent";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,9 +22,7 @@ export default function RootLayout({ children }) {
   return (
     <Providers>
       <Sidebar />
-      <div className="w-full md:ml-64">
-        {children}
-      </div>
+      <DashboardContent>{children}</DashboardContent>
     </Providers>
   );
 }

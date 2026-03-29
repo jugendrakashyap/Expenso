@@ -5,6 +5,7 @@ import AddFood from '@/components/AddFood';
 import Toast from '@/components/Toast';
 import ViewIngredients from '@/components/ViewIngredients';
 import Recipe from '@/components/Recipe';
+import PageHeader from '@/components/PageHeader';
 
 const Kitchen = () => {
   const [loading, setLoading] = useState(true);
@@ -109,9 +110,8 @@ const Kitchen = () => {
 
   return (
     <div className="p-6">
-      <h1 className="text-3xl font-bold mb-6">My Kitchen</h1>
-
-      <div className="flex gap-6 mb-6">
+      <PageHeader title="My Kitchen" />
+      <div className="flex gap-6 mb-6 mt-6">
         <FoodSection title="Breakfast 🍳" list={breakfasts} cat="Breakfast" />
         <FoodSection title="Food 🥞" list={foods} cat="Food" />
       </div>

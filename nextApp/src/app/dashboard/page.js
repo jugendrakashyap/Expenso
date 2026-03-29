@@ -1,13 +1,14 @@
 'use client';
 import Image from 'next/image';
+import PageHeader from '../../components/PageHeader';
 
 const Dashboard = () => {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <div className="border-b px-4 md:px-8 py-5 h-16 md:h-24 flex items-center" style={{ borderColor: 'var(--border)' }}>
+      <div className="border-b px-4 md:px-8 py-4 flex items-center" style={{ borderColor: 'var(--border)' }}>
         <div className="flex justify-between items-center w-full">
-          <h1 className="text-xl md:text-3xl font-bold pl-12 md:pl-0">Dashboard</h1>
+          <PageHeader title="Dashboard" />
           <div className="flex items-center gap-3">
             <button className="p-2 text-xl rounded-lg transition-colors hover:opacity-70">🔔</button>
             <Image className="rounded-full border-2" style={{ borderColor: 'var(--border)' }} src="/images/profile.jpg" width={40} height={40} alt="profile" />

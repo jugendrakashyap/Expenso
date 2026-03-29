@@ -1,6 +1,6 @@
 import { View, Text, StatusBar, ScrollView, TouchableOpacity } from 'react-native'
 import { router } from 'expo-router';
-import BudgetSummaryCard from '../../components/BudgetSummaryCard';
+import Budget from '../../components/Budget';
 import TimeCard from '../../components/TimeCard';
 import { useEffect, useState, useMemo } from 'react';
 import axios from 'axios';
@@ -66,7 +66,7 @@ const Dashboard = () => {
       <View className="flex gap-4 pb-20">
 
         <TimeCard />
-        <BudgetSummaryCard />
+        <Budget />
 
         {/* Apps Grid */}
         <View style={{ borderColor, borderWidth: 1, borderRadius: 12, padding: 16 }}>

@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { toggleTheme } from '../../../redux/themeSlice';
+import PageHeader from '@/components/PageHeader';
 
 const tabs = [
   { id: 'general', name: 'General', icon: '⚙️' },
@@ -38,9 +39,8 @@ const Settings = () => {
 
   return (
     <div className="p-6 min-h-screen">
-      <h1 className="text-3xl font-bold mb-6">Settings</h1>
-
-      <div className="flex gap-6">
+      <PageHeader title="Settings" />
+      <div className="flex gap-6 mt-6">
         {/* Tab nav */}
         <div className="w-56 shrink-0 rounded-xl border shadow-sm p-2" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
           {tabs.map(tab => (

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import PageHeader from '@/components/PageHeader';
 
 const ContactsPage = () => {
   const [contacts, setContacts] = useState([]);
@@ -43,15 +44,15 @@ const ContactsPage = () => {
         className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 border-b shadow-sm"
         style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
       >
-        <h1 className="text-2xl font-bold">Contacts ({contacts.length})</h1>
-        <input
-          type="text"
-          placeholder="Search contacts..."
-          className="border rounded-lg px-3 py-2 text-sm outline-none"
-          style={{ borderColor: 'var(--border)', background: 'var(--input-bg)' }}
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-        />
+        <PageHeader title={`Contacts (${contacts.length})`} />
+          <input
+            type="text"
+            placeholder="Search contacts..."
+            className="border rounded-lg px-3 py-2 text-sm outline-none"
+            style={{ borderColor: 'var(--border)', background: 'var(--input-bg)' }}
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+          />
       </div>
 
       <table className="w-full">

@@ -4,6 +4,7 @@ import { Provider, useSelector, useDispatch } from "react-redux";
 import { store } from "../redux/store";
 import { setTheme } from "../redux/themeSlice";
 import { useEffect } from "react";
+import { SidebarProvider } from "../components/SidebarContext";
 
 function ThemeWrapper({ children }) {
   const mode = useSelector((state) => state.theme.mode);
@@ -25,7 +26,9 @@ function ThemeWrapper({ children }) {
 export default function Providers({ children }) {
   return (
     <Provider store={store}>
-      <ThemeWrapper>{children}</ThemeWrapper>
+      <ThemeWrapper>
+        <SidebarProvider>{children}</SidebarProvider>
+      </ThemeWrapper>
     </Provider>
   );
 }

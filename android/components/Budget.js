@@ -11,7 +11,7 @@ const CATEGORIES = [
     { key: 'Other',           label: 'Other',           color: '#dc2626', bg: '#fef2f2' },
 ];
 
-const BudgetSummaryCard = () => {
+const Budget = () => {
     const { theme, isDark } = useTheme();
     const [entries, setEntries] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -94,4 +94,4 @@ const BudgetSummaryCard = () => {
     );
 };
 
-export default BudgetSummaryCard;
+export default Budget;
