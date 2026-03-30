@@ -68,8 +68,8 @@ const Budget = () => {
     const total = filteredEntries.reduce((sum, item) => sum + Number(item.amount), 0);
     const cats = Object.fromEntries(CATEGORIES.map(c => [c.key, 0]));
     filteredEntries.forEach(item => {
-      item.expenseCategories.forEach((cat, i) => {
-        if (cat in cats) cats[cat] += Number(item.expenses[i]) || 0;
+      item.expenses.forEach((exp) => {
+        if (exp.category in cats) cats[exp.category] += Number(exp.amount) || 0;
       });
     });
     const pct = (x) => total ? `${Math.floor((x / total) * 100)}%` : '0%';

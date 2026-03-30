@@ -1,15 +1,19 @@
 const mongoose = require("mongoose")
 
+const expenseSchema = new mongoose.Schema({
+    amount: { type: Number },
+    date: { type: Date },
+    type: { type: String },
+    category: { type: String }
+}, { _id: false })
+
 const entrySchema = new mongoose.Schema({
     amount: { type: Number },
     date: { type: Date },
     incomeSource: { type: String },
-    expenses: { type: Array },
-    expenseDates: { type: Array },
-    expenseTypes: { type: Array },
-    expenseCategories: { type: Array }
-})
+    expenses: [expenseSchema]
+}, { timestamps: true })
 
-const entryModel = new mongoose.model("entry", entrySchema);
+const entryModel = mongoose.model("entry", entrySchema);
 
 module.exports = entryModel;

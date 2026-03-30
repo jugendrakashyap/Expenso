@@ -17,7 +17,7 @@ export default function ViewEntry({ setPopup, entry, setId }) {
   });
 
   const totalExpense = useMemo(
-    () => entry.expenses.reduce((acc, item) => acc + (parseInt(item) || 0), 0),
+    () => entry.expenses.reduce((acc, item) => acc + (Number(item.amount) || 0), 0),
     [entry.expenses]
   );
 
@@ -98,19 +98,19 @@ export default function ViewEntry({ setPopup, entry, setId }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {entry.expenses.map((amt, i) => (
+                    {entry.expenses.map((exp, i) => (
                       <tr key={i} style={{ borderBottom: i < entry.expenses.length - 1 ? '1px solid var(--border)' : 'none' }}>
                         <td className="px-4 py-3 font-medium" style={{ color: 'var(--text-muted)' }}>{i + 1}</td>
-                        <td className="px-4 py-3 font-semibold">₹{amt}</td>
-                        <td className="px-4 py-3" style={{ color: 'var(--text-muted)' }}>{entry.expenseDates?.[i] || '—'}</td>
-                        <td className="px-4 py-3">{entry.expenseTypes?.[i] || '—'}</td>
+                        <td className="px-4 py-3 font-semibold">₹{exp.amount}</td>
+                        <td className="px-4 py-3" style={{ color: 'var(--text-muted)' }}>{exp.date ? new Date(exp.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}</td>
+                        <td className="px-4 py-3">{exp.type || '—'}</td>
                         <td className="px-4 py-3">
-                          {entry.expenseCategories?.[i] ? (
+                          {exp.category ? (
                             <span
                               className="px-2 py-0.5 rounded-full text-xs font-semibold text-white"
-                              style={{ background: categoryColor[entry.expenseCategories[i]] || '#6b7280' }}
+                              style={{ background: categoryColor[exp.category] || '#6b7280' }}
                             >
-                              {entry.expenseCategories[i]}
+                              {exp.category}
                             </span>
                           ) : '—'}
                         </td>

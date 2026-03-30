@@ -31,8 +31,8 @@ const Budget = () => {
         const totalIncome = entries.reduce((sum, e) => sum + Number(e.amount), 0);
         const cats = Object.fromEntries(CATEGORIES.map(c => [c.key, 0]));
         entries.forEach(e => {
-            (e.expenseCategories || []).forEach((cat, i) => {
-                if (cat in cats) cats[cat] += parseInt(e.expenses?.[i], 10) || 0;
+            (e.expenses || []).forEach((exp) => {
+                if (exp.category in cats) cats[exp.category] += Number(exp.amount) || 0;
             });
         });
         const totalSpent = Object.values(cats).reduce((s, v) => s + v, 0);

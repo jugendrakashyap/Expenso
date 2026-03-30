@@ -24,7 +24,7 @@ export default function ViewEntry({ setPopup, entry, visible, setVisible, onEdit
     }), [entry.date]);
 
     const totalExpense = useMemo(
-        () => entry.expenses.reduce((acc, item) => acc + (Number(item) || 0), 0),
+        () => entry.expenses.reduce((acc, exp) => acc + (Number(exp.amount) || 0), 0),
         [entry.expenses]
     );
 
@@ -147,16 +147,16 @@ export default function ViewEntry({ setPopup, entry, visible, setVisible, onEdit
                                         style={{ backgroundColor: i % 2 === 0 ? 'transparent' : rowAltBg }}
                                     >
                                         <Text style={{ color: labelColor }} className='text-xs w-4'>{i + 1}</Text>
-                                        <Text style={{ color: '#16a34a' }} className='text-sm font-bold w-14'>₹{Number(exp).toLocaleString('en-IN')}</Text>
-                                        <Text style={{ color: labelColor }} className='text-xs w-20'>{fmtExpDate(entry.expenseDates?.[i])}</Text>
-                                        <Text style={{ color: theme.text }} className='text-xs w-28'>{entry.expenseTypes?.[i] || '—'}</Text>
+                                        <Text style={{ color: '#16a34a' }} className='text-sm font-bold w-14'>₹{Number(exp.amount).toLocaleString('en-IN')}</Text>
+                                        <Text style={{ color: labelColor }} className='text-xs w-20'>{fmtExpDate(exp.date)}</Text>
+                                        <Text style={{ color: theme.text }} className='text-xs w-28'>{exp.type || '—'}</Text>
                                         <View className='w-14'>
-                                            {entry.expenseCategories?.[i] ? (
+                                            {exp.category ? (
                                                 <Text
                                                     className="px-2 py-0.5 rounded-full text-xs font-semibold text-center"
-                                                    style={{ backgroundColor: (categoryColor[entry.expenseCategories[i]] || '#6b7280') + '33', color: categoryColor[entry.expenseCategories[i]] || '#6b7280' }}
+                                                    style={{ backgroundColor: (categoryColor[exp.category] || '#6b7280') + '33', color: categoryColor[exp.category] || '#6b7280' }}
                                                 >
-                                                    {entry.expenseCategories[i]}
+                                                    {exp.category}
                                                 </Text>
                                             ) : <Text style={{ color: labelColor }} className='text-xs'>—</Text>}
                                         </View>

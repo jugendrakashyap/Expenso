@@ -18,7 +18,14 @@
       },
       "edgeToEdgeEnabled": true,
       "package": "com.jugendrakashyap.Expenso",
-      "permissions": ["READ_CALL_LOG", "INTERNET", "READ_CONTACTS", "WRITE_CONTACTS", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"]
+      "permissions": [
+        "READ_CALL_LOG",
+        "INTERNET",
+        "READ_CONTACTS",
+        "WRITE_CONTACTS",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -29,7 +36,12 @@
       "expo-router",
       "expo-local-authentication",
       "expo-contacts",
-      ["expo-image-picker", { "photosPermission": "Allow Expenso to access your photos to update contact pictures." }],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Expenso to access your photos to update contact pictures."
+        }
+      ],
       [
         "expo-splash-screen",
         {
@@ -38,7 +50,8 @@
           "resizeMode": "contain",
           "backgroundColor": "#000000"
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "experiments": {
       "typedRoutes": true

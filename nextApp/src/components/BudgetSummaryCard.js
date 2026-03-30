@@ -34,10 +34,8 @@ function BudgetSummaryCard() {
 
                     let petrolAmt = 0;
                     (res.data).map((item) => {
-                        (item.expenseCategories).map((exp, index) => {
-                            if (exp == "Petrol") {
-                                petrolAmt = petrolAmt + parseInt(item.expenses[index], 10);
-                            }
+                        (item.expenses).map((exp) => {
+                            if (exp.category === "Petrol") petrolAmt += Number(exp.amount) || 0;
                         })
                     })
                     setPercentPetrolAmt(`${parseInt(petrolAmt * 100 / totalAmt)}%`);
@@ -45,10 +43,8 @@ function BudgetSummaryCard() {
 
                     let rationAmt = 0;
                     (res.data).map((item) => {
-                        (item.expenseCategories).map((exp, index) => {
-                            if (exp == "Ration") {
-                                rationAmt = rationAmt + parseInt(item.expenses[index], 10);
-                            }
+                        (item.expenses).map((exp) => {
+                            if (exp.category === "Ration") rationAmt += Number(exp.amount) || 0;
                         })
                     })
                     setPercentRationAmt(`${parseInt(rationAmt * 100 / totalAmt)}%`);
@@ -56,10 +52,8 @@ function BudgetSummaryCard() {
 
                     let rentAmt = 0;
                     (res.data).map((item) => {
-                        (item.expenseCategories).map((exp, index) => {
-                            if (exp == "Home Rent") {
-                                rentAmt = rentAmt + parseInt(item.expenses[index], 10);
-                            }
+                        (item.expenses).map((exp) => {
+                            if (exp.category === "Home Rent") rentAmt += Number(exp.amount) || 0;
                         })
                     })
                     setPercentRentAmt(`${parseInt(rentAmt * 100 / totalAmt)}%`);
@@ -67,21 +61,17 @@ function BudgetSummaryCard() {
 
                     let essentialsAmt = 0;
                     (res.data).map((item) => {
-                        (item.expenseCategories).map((category, index) => {
-                            if (category == "Home Essentials") {
-                                essentialsAmt = essentialsAmt + parseInt(item.expenses[index], 10);
-                            }
+                        (item.expenses).map((exp) => {
+                            if (exp.category === "Home Essentials") essentialsAmt += Number(exp.amount) || 0;
                         })
                     })
                     setPercentEssentialsAmt(`${parseInt(essentialsAmt * 100 / totalAmt)}%`);
                     setEssentials(essentialsAmt);
 
                     let otherAmt = 0;
-                    (res.data).map(item => {
-                        (item.expenseCategories).map((category, index) => {
-                            if (category == "Other") {
-                                otherAmt = otherAmt + parseInt(item.expenses[index], 10) || 0;
-                            }
+                    (res.data).map((item) => {
+                        (item.expenses).map((exp) => {
+                            if (exp.category === "Other") otherAmt += Number(exp.amount) || 0;
                         })
                     })
                     setPercentOtherAmt(`${parseInt(otherAmt * 100 / totalAmt)}%`);

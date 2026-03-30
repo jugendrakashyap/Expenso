@@ -10,23 +10,17 @@ export default function AddEntry({ setPopup, onSuccess }) {
   const [date, setDate] = useState('');
   const [incomeSource, setIncomeSource] = useState('');
   const [expenses, setExpenses] = useState([]);
-  const [expenseDates, setExpenseDates] = useState([]);
-  const [expenseTypes, setExpenseTypes] = useState([]);
-  const [expenseCategories, setExpenseCategories] = useState([]);
   const [expense, setExpense] = useState('');
-  const [expenseDate, setExpenseDate] = useState('N/A');
+  const [expenseDate, setExpenseDate] = useState('');
   const [expenseType, setExpenseType] = useState('');
   const [expenseCategory, setExpenseCategory] = useState('');
-  const [totalExpense, setTotalExpense] = useState(0);
 
-  useEffect(() => {
-    setTotalExpense(expenses.reduce((sum, item) => sum + (parseInt(item) || 0), 0));
-  }, [expenses]);
+  const totalExpense = expenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
 
   const handlePostRequest = (e) => {
     e.preventDefault();
     if (!amount || !date || !incomeSource) return alert('Fill all required fields!');
-    axios.post(`${process.env.NEXT_PUBLIC_API_URL}/entry`, { amount, date, incomeSource, expenses, expenseDates, expenseTypes, expenseCategories })
+    axios.post(`${process.env.NEXT_PUBLIC_API_URL}/entry`, { amount, date, incomeSource, expenses })
       .then(res => onSuccess(res.data.message))
       .catch(err => onSuccess(err.message));
   };
@@ -34,23 +28,15 @@ export default function AddEntry({ setPopup, onSuccess }) {
   const addExpense = (e) => {
     e.preventDefault();
     if (!expense || !expenseType) return alert('Field should not be empty!');
-    setExpenses([...expenses, expense]);
-    setExpenseDates([...expenseDates, expenseDate]);
-    setExpenseTypes([...expenseTypes, expenseType]);
-    setExpenseCategories([...expenseCategories, expenseCategory]);
-    setExpense(''); setExpenseType(''); setExpenseDate('N/A'); setExpenseCategory('');
+    setExpenses([...expenses, { amount: Number(expense), date: expenseDate || null, type: expenseType, category: expenseCategory }]);
+    setExpense(''); setExpenseType(''); setExpenseDate(''); setExpenseCategory('');
   };
 
-  const removeExpense = (i) => {
-    setExpenses(expenses.filter((_, idx) => idx !== i));
-    setExpenseTypes(expenseTypes.filter((_, idx) => idx !== i));
-    setExpenseDates(expenseDates.filter((_, idx) => idx !== i));
-    setExpenseCategories(expenseCategories.filter((_, idx) => idx !== i));
-  };
+  const removeExpense = (i) => setExpenses(expenses.filter((_, idx) => idx !== i));
 
   const reset = (e) => {
     e.preventDefault();
-    setAmount(''); setDate(''); setIncomeSource(''); setExpenses([]); setExpense('');
+    setAmount(''); setDate(''); setIncomeSource(''); setExpenses([]); setExpense(''); setExpenseType(''); setExpenseDate(''); setExpenseCategory('');
   };
 
   return (
@@ -76,7 +62,7 @@ export default function AddEntry({ setPopup, onSuccess }) {
               <label className="text-sm font-medium">Expense Amount</label>
               {expenses.map((item, index) => (
                 <div key={index} className="flex gap-1 items-center">
-                  <span className="px-3 py-2 rounded-lg text-sm flex-1" style={fieldBg}>₹{item}</span>
+                  <span className="px-3 py-2 rounded-lg text-sm flex-1" style={fieldBg}>₹{item.amount}</span>
                   <button type="button" className="px-2 py-1 rounded-lg text-red-500 hover:opacity-70 cursor-pointer" onClick={() => removeExpense(index)}>×</button>
                 </div>
               ))}
@@ -84,12 +70,12 @@ export default function AddEntry({ setPopup, onSuccess }) {
             </div>
             <div className="flex flex-col gap-2">
               <label className="text-sm font-medium">Expense Date</label>
-              {expenseDates.map((item, index) => <span key={index} className="px-3 py-2 rounded-lg text-sm" style={fieldBg}>{item}</span>)}
+              {expenses.map((item, index) => <span key={index} className="px-3 py-2 rounded-lg text-sm" style={fieldBg}>{item.date || '—'}</span>)}
               <input className={inputCls} style={inputStyle} type="date" onChange={e => setExpenseDate(e.target.value)} value={expenseDate} />
             </div>
             <div className="flex flex-col gap-2">
               <label className="text-sm font-medium">Expense Type</label>
-              {expenseTypes.map((item, index) => <span key={index} className="px-3 py-2 rounded-lg text-sm" style={fieldBg}>{item}</span>)}
+              {expenses.map((item, index) => <span key={index} className="px-3 py-2 rounded-lg text-sm" style={fieldBg}>{item.type}</span>)}
               <input className={inputCls} style={inputStyle} type="text" placeholder="Enter expense type" onChange={e => setExpenseType(e.target.value)} value={expenseType} />
             </div>
             <div className="flex flex-col gap-2">
@@ -97,7 +83,7 @@ export default function AddEntry({ setPopup, onSuccess }) {
                 Total = ₹{totalExpense}
               </span>
               <label className="text-sm font-medium">Category</label>
-              {expenseCategories.map((item, index) => <span key={index} className="px-3 py-2 rounded-lg text-sm" style={fieldBg}>{item}</span>)}
+              {expenses.map((item, index) => <span key={index} className="px-3 py-2 rounded-lg text-sm" style={fieldBg}>{item.category}</span>)}
               <select className={inputCls} style={inputStyle} onChange={e => setExpenseCategory(e.target.value)} value={expenseCategory}>
                 <option value="">Select category</option>
                 {['Petrol', 'Ration', 'Home Essentials', 'Home Rent', 'Grocery', 'Other'].map(c => <option key={c} value={c}>{c}</option>)}

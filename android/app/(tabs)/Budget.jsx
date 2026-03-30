@@ -81,8 +81,8 @@ const Budget = () => {
         const total = filteredEntries.reduce((sum, item) => sum + Number(item.amount), 0);
         const cats = Object.fromEntries(CATEGORIES.map(c => [c.key, 0]));
         filteredEntries.forEach(item => {
-            (item.expenseCategories || []).forEach((cat, i) => {
-                if (cat in cats) cats[cat] += Number(item.expenses?.[i]) || 0;
+            (item.expenses || []).forEach((exp) => {
+                if (exp.category in cats) cats[exp.category] += Number(exp.amount) || 0;
             });
         });
         const pct = (x) => total ? Math.floor((x / total) * 100) : 0;
@@ -243,7 +243,7 @@ const Budget = () => {
                 entry={entry}
                 visible={visible}
                 setVisible={setVisible}
-                onEdit={(e) => { setEntry(e); setPopup('EditEntry'); setVisible(true); }}
+                onEdit={(e) => { setEntry(e); setId(e._id); setPopup('EditEntry'); setVisible(true); }}
                 onDelete={(eid) => { setId(eid); setPopup('DeleteEntry'); setVisible(true); }}
             />}
             {popup === 'EditEntry' && entry && <EditEntry setPopup={setPopup} id={id} setId={setId} setToastMsg={setToastMsg} entry={entry} visible={visible} setVisible={setVisible} onSuccess={onSuccess} />}

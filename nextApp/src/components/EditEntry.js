@@ -21,10 +21,7 @@ export default function EditEntry({ setPopup, onSuccess, id, setId, entry }) {
   const [date, setDate] = useState(formatDateForInput(entry.date));
   const [incomeSource, setIncomeSource] = useState(entry.incomeSource);
 
-  const [expenses, setExpenses] = useState(entry.expenses);
-  const [expenseDates, setExpenseDates] = useState(entry.expenseDates);
-  const [expenseTypes, setExpenseTypes] = useState(entry.expenseTypes);
-  const [expenseCategories, setExpenseCategories] = useState(entry.expenseCategories);
+  const [expenses, setExpenses] = useState(entry.expenses || []);
 
   const [newExpense, setNewExpense] = useState('');
   const [newExpenseDate, setNewExpenseDate] = useState('');
@@ -34,7 +31,7 @@ export default function EditEntry({ setPopup, onSuccess, id, setId, entry }) {
   const [submitting, setSubmitting] = useState(false);
 
   const totalExpense = useMemo(
-    () => expenses.reduce((sum, item) => sum + (parseInt(item) || 0), 0),
+    () => expenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0),
     [expenses]
   );
   const isBalanced = totalExpense === Number(amount);
@@ -51,7 +48,7 @@ export default function EditEntry({ setPopup, onSuccess, id, setId, entry }) {
     setSubmitting(true);
     try {
       const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/update-entry`, {
-        id, amount, date, incomeSource, expenses, expenseDates, expenseTypes, expenseCategories,
+        id, amount, date, incomeSource, expenses,
       });
       setId('');
       onSuccess(res.data.message);
@@ -68,19 +65,11 @@ export default function EditEntry({ setPopup, onSuccess, id, setId, entry }) {
     if (!newExpense) return setRowError('Amount is required');
     if (!newExpenseType) return setRowError('Type is required');
     setRowError('');
-    setExpenses([...expenses, newExpense]);
-    setExpenseDates([...expenseDates, newExpenseDate || 'N/A']);
-    setExpenseTypes([...expenseTypes, newExpenseType]);
-    setExpenseCategories([...expenseCategories, newExpenseCategory]);
+    setExpenses([...expenses, { amount: Number(newExpense), date: newExpenseDate || null, type: newExpenseType, category: newExpenseCategory }]);
     setNewExpense(''); setNewExpenseDate(''); setNewExpenseType(''); setNewExpenseCategory('');
   };
 
-  const removeExpenseRow = (i) => {
-    setExpenses(expenses.filter((_, idx) => idx !== i));
-    setExpenseDates(expenseDates.filter((_, idx) => idx !== i));
-    setExpenseTypes(expenseTypes.filter((_, idx) => idx !== i));
-    setExpenseCategories(expenseCategories.filter((_, idx) => idx !== i));
-  };
+  const removeExpenseRow = (i) => setExpenses(expenses.filter((_, idx) => idx !== i));
 
   return (
     <div
@@ -173,13 +162,13 @@ export default function EditEntry({ setPopup, onSuccess, id, setId, entry }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {expenses.map((amt, i) => (
+                    {expenses.map((exp, i) => (
                       <tr key={i} style={{ borderBottom: i < expenses.length - 1 ? '1px solid var(--border)' : 'none' }}>
                         <td className="px-3 py-2.5 text-xs" style={{ color: 'var(--text-muted)' }}>{i + 1}</td>
-                        <td className="px-3 py-2.5 font-semibold">₹{amt}</td>
-                        <td className="px-3 py-2.5 text-xs" style={{ color: 'var(--text-muted)' }}>{expenseDates[i] || '—'}</td>
-                        <td className="px-3 py-2.5 text-xs">{expenseTypes[i] || '—'}</td>
-                        <td className="px-3 py-2.5 text-xs">{expenseCategories[i] || '—'}</td>
+                        <td className="px-3 py-2.5 font-semibold">₹{exp.amount}</td>
+                        <td className="px-3 py-2.5 text-xs" style={{ color: 'var(--text-muted)' }}>{exp.date ? new Date(exp.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}</td>
+                        <td className="px-3 py-2.5 text-xs">{exp.type || '—'}</td>
+                        <td className="px-3 py-2.5 text-xs">{exp.category || '—'}</td>
                         <td className="px-3 py-2.5">
                           <button
                             type="button"

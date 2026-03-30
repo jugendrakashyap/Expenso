@@ -1,43 +1,56 @@
 import { View, Text, TextInput, TouchableOpacity, Modal, ScrollView, ActivityIndicator, Alert } from 'react-native';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Picker } from '@react-native-picker/picker';
 import { Ionicons } from '@expo/vector-icons';
 import useTheme from '../hooks/useTheme';
+import DatePickerField from './DatePickerField';
 
 const INCOME_SOURCES = ['Bhai', 'Papa', 'Renu', 'Sister', 'Other'];
 const EXPENSE_TYPES = ['Petrol', 'Ration', 'Vegetables', 'Home Rent', 'Home Essentials', 'Gas Cylinder', 'RO filter', 'Other'];
 const EXPENSE_CATEGORIES = ['Petrol', 'Ration', 'Home Rent', 'Home Essentials', 'Other'];
 
+const formatDate = (raw) => {
+    if (!raw) return '';
+    const d = new Date(raw);
+    return [d.getUTCFullYear(), String(d.getUTCMonth() + 1).padStart(2, '0'), String(d.getUTCDate()).padStart(2, '0')].join('-');
+};
+
 export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, id, setId, entry, onSuccess }) {
     const { theme, isDark } = useTheme();
     const [loading, setLoading] = useState(false);
-    const [amount, setAmount] = useState(String(entry.amount));
-    const [date, setDate] = useState(() => {
-        const d = new Date(entry.date);
-        return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
-    });
-    const [incomeSource, setIncomeSource] = useState(entry.incomeSource || '');
-
-    // Build expense rows from existing entry data
-    const [expenseRows, setExpenseRows] = useState(() =>
-        (entry.expenses || []).map((amt, i) => ({
-            amount: String(amt),
-            date: entry.expenseDates?.[i] || 'N/A',
-            type: entry.expensesType?.[i] || '',
-            category: entry.expenseCategories?.[i] || '',
-        }))
-    );
-
+    const [amount, setAmount] = useState('');
+    const [date, setDate] = useState('');
+    const [incomeSource, setIncomeSource] = useState('');
+    const [expenseRows, setExpenseRows] = useState([]);
     const [expense, setExpense] = useState('');
     const [expenseDate, setExpenseDate] = useState('');
     const [expenseType, setExpenseType] = useState('');
     const [expenseCategory, setExpenseCategory] = useState('');
+    const [incomeOpen, setIncomeOpen] = useState(false);
+    const [typeOpen, setTypeOpen] = useState(false);
+    const [categoryOpen, setCategoryOpen] = useState(false);
+
+    useEffect(() => {
+        if (!entry) return;
+        setAmount(String(entry.amount || ''));
+        setDate(formatDate(entry.date));
+        setIncomeSource(entry.incomeSource || '');
+        setExpenseRows(
+            (entry.expenses || []).map((exp) => ({
+                amount: String(exp.amount),
+                date: exp.date ? formatDate(exp.date) : '',
+                type: exp.type || '',
+                category: exp.category || '',
+            }))
+        );
+        setExpense(''); setExpenseDate(''); setExpenseType(''); setExpenseCategory('');
+        setIncomeOpen(false); setTypeOpen(false); setCategoryOpen(false);
+    }, [entry]);
 
     const labelColor = isDark ? '#9ca3af' : '#6b7280';
-    const inputStyle = { color: theme.text, borderColor: isDark ? '#444' : '#d1d5db' };
-    const pickerColor = isDark ? '#fff' : '#000';
+    const inputStyle = { color: theme.text, backgroundColor: theme.bg, borderColor: isDark ? '#444' : '#d1d5db' };
     const chipBg = isDark ? '#2e2e2e' : '#f3f4f6';
+    const dropdownBorder = { borderColor: isDark ? '#444' : '#d1d5db', backgroundColor: theme.bg };
 
     const addExpenseRow = () => {
         if (!expense || !expenseType) {
@@ -48,6 +61,7 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
             type: expenseType, category: expenseCategory || 'Other'
         }]);
         setExpense(''); setExpenseDate(''); setExpenseType(''); setExpenseCategory('');
+        setTypeOpen(false); setCategoryOpen(false);
     };
 
     const removeExpenseRow = (index) => {
@@ -65,10 +79,7 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
                 amount: Number(amount),
                 date,
                 incomeSource,
-                expenses: expenseRows.map(r => r.amount),
-                expenseDates: expenseRows.map(r => r.date),
-                expensesType: expenseRows.map(r => r.type),
-                expenseCategories: expenseRows.map(r => r.category),
+                expenses: expenseRows.map(r => ({ amount: Number(r.amount), date: r.date || null, type: r.type, category: r.category || 'Other' })),
             });
             setToastMsg(res.data.message);
             setPopup('Toast');
@@ -82,6 +93,35 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
         }
     };
 
+    const Dropdown = ({ open, onToggle, value, placeholder, options, onSelect }) => (
+        <View>
+            <TouchableOpacity
+                className='border rounded-lg px-3 py-2 flex-row justify-between items-center'
+                style={dropdownBorder}
+                onPress={onToggle}
+            >
+                <Text style={{ color: value ? theme.text : labelColor }} className='text-sm'>
+                    {value || placeholder}
+                </Text>
+                <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={14} color={labelColor} />
+            </TouchableOpacity>
+            {open && (
+                <View className='border rounded-lg mt-1 overflow-hidden' style={dropdownBorder}>
+                    {options.map(opt => (
+                        <TouchableOpacity
+                            key={opt}
+                            className='px-3 py-2 border-b border-gray-400/20'
+                            style={{ backgroundColor: value === opt ? '#3b82f620' : 'transparent' }}
+                            onPress={() => onSelect(opt)}
+                        >
+                            <Text style={{ color: value === opt ? '#3b82f6' : theme.text }} className='text-sm'>{opt}</Text>
+                        </TouchableOpacity>
+                    ))}
+                </View>
+            )}
+        </View>
+    );
+
     return (
         <Modal
             transparent
@@ -91,12 +131,10 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
         >
             <View className='flex-1 justify-end bg-black/50'>
                 <View className='rounded-t-2xl' style={{ backgroundColor: theme.bg }}>
-                    {/* Handle */}
                     <View className='items-center pt-3 pb-1'>
                         <View className='w-10 h-1 rounded-full bg-gray-400' />
                     </View>
 
-                    {/* Header */}
                     <View className='flex-row justify-between items-center px-5 py-3 border-b border-gray-400/30'>
                         <Text className='text-lg font-bold text-blue-500'>Edit Entry</Text>
                         <TouchableOpacity
@@ -108,7 +146,6 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
                     </View>
 
                     <ScrollView className='px-5 py-4' showsVerticalScrollIndicator={false} keyboardShouldPersistTaps='handled'>
-                        {/* Income section */}
                         <Text style={{ color: labelColor }} className='text-xs font-semibold uppercase tracking-wide mb-3'>Income</Text>
                         <View className='flex-row gap-3 mb-3'>
                             <View className='flex-1'>
@@ -123,34 +160,28 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
                                     onChangeText={setAmount}
                                 />
                             </View>
-                            <View className='flex-1'>
-                                <Text style={{ color: labelColor }} className='text-xs mb-1'>Date * (YYYY-MM-DD)</Text>
-                                <TextInput
-                                    className='border rounded-lg px-3 py-2.5'
-                                    style={inputStyle}
-                                    placeholder='2025-01-01'
-                                    placeholderTextColor={labelColor}
-                                    value={date}
-                                    onChangeText={setDate}
-                                />
-                            </View>
+                            <DatePickerField
+                                label='Date *'
+                                value={date}
+                                onChange={setDate}
+                                labelColor={labelColor}
+                                theme={theme}
+                                isDark={isDark}
+                                style={{ flex: 1 }}
+                            />
                         </View>
                         <View className='mb-4'>
                             <Text style={{ color: labelColor }} className='text-xs mb-1'>Income Source *</Text>
-                            <View className='border rounded-lg' style={{ borderColor: isDark ? '#444' : '#d1d5db' }}>
-                                <Picker
-                                    selectedValue={incomeSource}
-                                    onValueChange={setIncomeSource}
-                                    style={{ color: pickerColor }}
-                                    dropdownIconColor={pickerColor}
-                                >
-                                    <Picker.Item label='Select source...' value='' color={labelColor} />
-                                    {INCOME_SOURCES.map(s => <Picker.Item key={s} label={s} value={s} color={pickerColor} />)}
-                                </Picker>
-                            </View>
+                            <Dropdown
+                                open={incomeOpen}
+                                onToggle={() => setIncomeOpen(o => !o)}
+                                value={incomeSource}
+                                placeholder='Select source...'
+                                options={INCOME_SOURCES}
+                                onSelect={s => { setIncomeSource(s); setIncomeOpen(false); }}
+                            />
                         </View>
 
-                        {/* Expenses section */}
                         <Text style={{ color: labelColor }} className='text-xs font-semibold uppercase tracking-wide mb-3'>Expenses</Text>
 
                         {expenseRows.length > 0 && (
@@ -172,7 +203,6 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
                             </View>
                         )}
 
-                        {/* New expense input */}
                         <View className='border border-gray-400/30 rounded-xl p-3 mb-4' style={{ backgroundColor: chipBg }}>
                             <View className='flex-row gap-2 mb-2'>
                                 <View className='flex-1'>
@@ -181,42 +211,45 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
                                         className='border rounded-lg px-3 py-2'
                                         style={inputStyle}
                                         keyboardType='numeric'
-                                        placeholder='0'
+                                        placeholder='e.g. 500'
                                         placeholderTextColor={labelColor}
                                         value={expense}
                                         onChangeText={setExpense}
                                     />
                                 </View>
-                                <View className='flex-1'>
-                                    <Text style={{ color: labelColor }} className='text-xs mb-1'>Date</Text>
-                                    <TextInput
-                                        className='border rounded-lg px-3 py-2'
-                                        style={inputStyle}
-                                        placeholder='YYYY-MM-DD'
-                                        placeholderTextColor={labelColor}
-                                        value={expenseDate}
-                                        onChangeText={setExpenseDate}
-                                    />
-                                </View>
+                                <DatePickerField
+                                    label='Date'
+                                    value={expenseDate}
+                                    onChange={setExpenseDate}
+                                    labelColor={labelColor}
+                                    theme={theme}
+                                    isDark={isDark}
+                                    style={{ flex: 1 }}
+                                />
                             </View>
                             <View className='flex-row gap-2 mb-3'>
                                 <View className='flex-1'>
                                     <Text style={{ color: labelColor }} className='text-xs mb-1'>Type</Text>
-                                    <View className='border rounded-lg' style={{ borderColor: isDark ? '#444' : '#d1d5db', backgroundColor: theme.bg }}>
-                                        <Picker selectedValue={expenseType} onValueChange={setExpenseType} style={{ color: pickerColor }} dropdownIconColor={pickerColor}>
-                                            <Picker.Item label='Select...' value='' color={labelColor} />
-                                            {EXPENSE_TYPES.map(t => <Picker.Item key={t} label={t} value={t} color={pickerColor} />)}
-                                        </Picker>
-                                    </View>
+                                    <TextInput
+                                        className='border rounded-lg px-3 py-2'
+                                        style={inputStyle}
+                                        keyboardType='text'
+                                        placeholder='eg: Petrol'
+                                        placeholderTextColor={labelColor}
+                                        value={expenseType}
+                                        onChangeText={setExpenseType}
+                                    />
                                 </View>
                                 <View className='flex-1'>
                                     <Text style={{ color: labelColor }} className='text-xs mb-1'>Category</Text>
-                                    <View className='border rounded-lg' style={{ borderColor: isDark ? '#444' : '#d1d5db', backgroundColor: theme.bg }}>
-                                        <Picker selectedValue={expenseCategory} onValueChange={setExpenseCategory} style={{ color: pickerColor }} dropdownIconColor={pickerColor}>
-                                            <Picker.Item label='Select...' value='' color={labelColor} />
-                                            {EXPENSE_CATEGORIES.map(c => <Picker.Item key={c} label={c} value={c} color={pickerColor} />)}
-                                        </Picker>
-                                    </View>
+                                    <Dropdown
+                                        open={categoryOpen}
+                                        onToggle={() => setCategoryOpen(o => !o)}
+                                        value={expenseCategory}
+                                        placeholder='Select...'
+                                        options={EXPENSE_CATEGORIES}
+                                        onSelect={c => { setExpenseCategory(c); setCategoryOpen(false); }}
+                                    />
                                 </View>
                             </View>
                             <TouchableOpacity
@@ -228,7 +261,6 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
                             </TouchableOpacity>
                         </View>
 
-                        {/* Footer buttons */}
                         <View className='flex-row gap-3 mb-8'>
                             <TouchableOpacity
                                 className='flex-1 py-3 rounded-xl items-center border border-gray-400/40'
