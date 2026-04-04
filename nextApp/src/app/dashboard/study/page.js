@@ -5,6 +5,7 @@ import axios from 'axios';
 import SkillList from '../../../components/SkillList';
 import SkillChapters from '../../../components/SkillChapters';
 import PageHeader from '@/components/PageHeader';
+import { StudySkeleton } from '@/components/Skeleton';
 
 const Progress = () => {
   const [skills, setSkills] = useState([]);
@@ -36,14 +37,7 @@ const Progress = () => {
 
   }, [skills])
 
-  if (loading) return (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="text-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4" />
-        <p style={{ color: 'var(--text-muted)' }}>Loading...</p>
-      </div>
-    </div>
-  );
+  if (loading) return <StudySkeleton />;
 
   return (
     <div className="min-h-screen">

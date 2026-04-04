@@ -41,3 +41,20 @@ input, select, textarea {
 .modal-bg {
   background: var(--surface);
 }
+
+.profile-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.profile-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.profile-scroll::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+
+.profile-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}

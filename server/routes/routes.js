@@ -1,7 +1,7 @@
 const route = require("express").Router();
 const { signup, login } = require("../controller/authController");
 const { home, addEntry, updateEntry, deleteEntry, getEntries, getInstallments, addInstallment } = require("../controller/addEntry");
-const { addFood, updateFood, getFoods, getKitchenItems } = require("../controller/kitchen");
+const { addFood, updateFood, getFoods, getKitchenItems, toggleKitchenItem } = require("../controller/kitchen");
 const { learnings } = require("../controller/progress");
 const { addContact, getContacts } = require("../controller/contact");
 
@@ -20,6 +20,7 @@ route.post("/add-food", addFood);
 route.post("/update-food", updateFood);
 route.get("/foods", getFoods);
 route.get("/kitchen-items", getKitchenItems);
+route.patch("/kitchen-item/:id/toggle", toggleKitchenItem);
 
 route.post("/add-installment", addInstallment);
 route.get("/installments", getInstallments);

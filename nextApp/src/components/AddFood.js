@@ -10,7 +10,7 @@ export default function AddFood({ setPopup, setToastMsg, category }) {
     e.preventDefault();
     if (!foodName) return alert('Please enter food name!');
     try {
-      const res = await axios.post('https://expenso-zvdm.onrender.com/add-food', {
+      const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/add-food`, {
         category, foodName, ingredients, imgUrl: `/images/${foodName}.jpg`, recipe: [],
       });
       setToastMsg(res.data.message);
@@ -30,46 +30,103 @@ export default function AddFood({ setPopup, setToastMsg, category }) {
 
   const removeIngredient = (i) => setIngredients(ingredients.filter((_, idx) => idx !== i));
 
-  const inputCls = "border rounded-lg px-3 py-2 text-sm outline-none w-60";
-  const inputStyle = { borderColor: 'var(--border)', background: 'var(--input-bg)', color: 'var(--text)' };
+  const isItem = category === 'Item';
 
   return (
-    <div className="w-full h-full absolute z-50 top-0 left-0 flex justify-center items-center bg-black/40">
-      <div className="max-w-3/4 m-5 max-h-screen border-2 rounded-xl shadow-xl overflow-y-auto" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-        <div className="flex justify-between items-center px-5 py-3 border-b" style={{ borderColor: 'var(--border)' }}>
-          <h1 className="text-lg font-semibold text-blue-600">Add New {category}</h1>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
+      <div
+        className="w-full max-w-md rounded-2xl shadow-2xl border overflow-hidden"
+        style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+      >
+        {/* Header */}
+        <div
+          className="flex justify-between items-center px-6 py-4 border-b"
+          style={{ borderColor: 'var(--border)', background: 'var(--surface-muted)' }}
+        >
+          <div>
+            <h1 className="text-base font-bold">Add {category}</h1>
+            <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
+              Fill in the details below
+            </p>
+          </div>
           <button
-            className="w-9 h-9 border rounded-lg text-2xl cursor-pointer flex items-center justify-center hover:opacity-70"
-            style={{ borderColor: 'var(--border)' }}
             onClick={() => setPopup('')}
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-xl transition-colors cursor-pointer hover:opacity-60"
+            style={{ background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--border)' }}
           >×</button>
         </div>
-        <form className="flex flex-col px-10 py-6 gap-5">
-          <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium">{category} Name</label>
-            <input className={inputCls} style={inputStyle} type="text" placeholder={`Enter ${category} name`} onChange={e => setFoodName(e.target.value)} />
+
+        {/* Body */}
+        <form className="px-6 py-5 flex flex-col gap-5">
+
+          {/* Name field */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
+              {category} Name
+            </label>
+            <input
+              type="text"
+              placeholder={`Enter ${category.toLowerCase()} name`}
+              onChange={e => setFoodName(e.target.value)}
+              className="w-full rounded-lg px-3 py-2.5 text-sm border outline-none focus:ring-2 focus:ring-blue-500 transition"
+              style={{ borderColor: 'var(--border)', background: 'var(--input-bg)', color: 'var(--text)' }}
+            />
           </div>
 
-          <div className="border-t pt-4" style={{ borderColor: 'var(--border)' }}>
-            <label className="text-sm font-medium">Ingredients</label>
-            <div className="flex flex-wrap flex-col max-h-80 gap-2 mt-3">
-              {ingredients.map((item, index) => (
-                <div key={index} className="flex gap-1 items-center">
-                  <p className="px-3 py-2 rounded-lg text-sm flex-1" style={{ background: 'var(--surface-muted)' }}>{index + 1}. {item}</p>
-                  <button type="button" className="px-3 py-1.5 rounded-lg text-red-500 hover:opacity-70 cursor-pointer text-lg" onClick={() => removeIngredient(index)}>×</button>
-                </div>
-              ))}
+          {/* Ingredients — hidden for Item category */}
+          {!isItem && (
+            <div className="flex flex-col gap-2 border-t pt-4" style={{ borderColor: 'var(--border)' }}>
+              <label className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
+                Ingredients
+              </label>
+
+              {/* Added list */}
+              {ingredients.length > 0 && (
+                <ul className="flex flex-col gap-1 max-h-40 overflow-y-auto pr-1">
+                  {ingredients.map((item, index) => (
+                    <li key={index} className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm" style={{ background: 'var(--surface-muted)' }}>
+                      <span>{index + 1}. {item}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeIngredient(index)}
+                        className="text-base leading-none cursor-pointer hover:opacity-60 transition-opacity"
+                        style={{ color: 'var(--text-muted)' }}
+                      >×</button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {/* Add ingredient row */}
               <div className="flex gap-2">
-                <input className={inputCls} style={inputStyle} type="text" placeholder="Ingredient name" value={ingredient} onChange={e => setIngredient(e.target.value)} />
-                <button className="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm cursor-pointer transition-colors" onClick={addIngredient}>Add</button>
+                <input
+                  type="text"
+                  placeholder="Ingredient name"
+                  value={ingredient}
+                  onChange={e => setIngredient(e.target.value)}
+                  className="flex-1 rounded-lg px-3 py-2 text-sm border outline-none focus:ring-2 focus:ring-blue-500 transition"
+                  style={{ borderColor: 'var(--border)', background: 'var(--input-bg)', color: 'var(--text)' }}
+                />
+                <button
+                  onClick={addIngredient}
+                  className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 cursor-pointer transition-colors"
+                >+ Add</button>
               </div>
             </div>
-          </div>
+          )}
 
-          <div className="border-t pt-4" style={{ borderColor: 'var(--border)' }}>
-            <button className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm cursor-pointer transition-colors" onClick={handlePostRequest}>
-              Save
-            </button>
+          {/* Footer actions */}
+          <div className="flex justify-end gap-2 border-t pt-4" style={{ borderColor: 'var(--border)' }}>
+            <button
+              type="button"
+              onClick={() => setPopup('')}
+              className="px-4 py-2 rounded-lg text-sm font-medium cursor-pointer transition-colors"
+              style={{ background: 'var(--surface-muted)', color: 'var(--text)', border: '1px solid var(--border)' }}
+            >Cancel</button>
+            <button
+              onClick={handlePostRequest}
+              className="px-5 py-2 rounded-lg text-sm font-semibold text-white bg-green-600 hover:bg-green-700 cursor-pointer transition-colors"
+            >Save</button>
           </div>
         </form>
       </div>

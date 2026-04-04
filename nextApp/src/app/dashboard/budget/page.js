@@ -1,12 +1,15 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
-import Toast from '@/components/Toast';
+import dynamic from 'next/dynamic';
 import PageHeader from '@/components/PageHeader';
-import AddEntry from '@/components/AddEntry';
-import ViewEntry from '@/components/ViewEntry';
-import EditEntry from '@/components/EditEntry';
-import DeleteEntry from '@/components/DeleteEntry';
+import { BudgetSkeleton } from '@/components/Skeleton';
+
+const Toast = dynamic(() => import('@/components/Toast'));
+const AddEntry = dynamic(() => import('@/components/AddEntry'));
+const ViewEntry = dynamic(() => import('@/components/ViewEntry'));
+const EditEntry = dynamic(() => import('@/components/EditEntry'));
+const DeleteEntry = dynamic(() => import('@/components/DeleteEntry'));
 
 const CATEGORIES = [
   { key: 'Petrol', color: '#ca8a04' },
@@ -68,7 +71,7 @@ const Budget = () => {
     const total = filteredEntries.reduce((sum, item) => sum + Number(item.amount), 0);
     const cats = Object.fromEntries(CATEGORIES.map(c => [c.key, 0]));
     filteredEntries.forEach(item => {
-      item.expenses.forEach((exp) => {
+      item.expenses?.forEach((exp) => {
         if (exp.category in cats) cats[exp.category] += Number(exp.amount) || 0;
       });
     });
@@ -81,14 +84,7 @@ const Budget = () => {
 
   const inputCls = "border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500";
 
-  if (loading) return (
-    <div className="flex items-center justify-center min-h-screen">
-      <div className="text-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4" />
-        <p style={{ color: 'var(--text-muted)' }}>Loading...</p>
-      </div>
-    </div>
-  );
+  if (loading) return <BudgetSkeleton />;
 
   const popupComponents = {
     AddEntry: <AddEntry setPopup={setPopup} onSuccess={onSuccess} />,
@@ -135,7 +131,7 @@ const Budget = () => {
       </div>
 
       {/* Filters */}
-      <div className="p-4 rounded-xl border mb-5 flex gap-3 flex-wrap" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+      <div className="p-4 rounded-xl border mb-5 flex gap-3 flex-wrap items-center" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
         <input
           type="text"
           placeholder="Search by source or amount"
@@ -147,14 +143,23 @@ const Budget = () => {
           <option value="All">Year</option>
           {availableYears.map(y => <option key={y} value={y}>{y}</option>)}
         </select>
-        <select className={inputCls} onChange={(e) => { setMonthFilter(e.target.value); setPage(1); }}>
+        <select className={inputCls} onChange={(e) => { setMonthFilter(e.target.value); setPage(1); }} value={monthFilter}>
           <option value="All">Month</option>
           {MONTHS.map((m, i) => <option key={i} value={i}>{m}</option>)}
         </select>
-        <select className={inputCls} onChange={(e) => { setFilter(e.target.value); setPage(1); }}>
+        <select className={inputCls} onChange={(e) => { setFilter(e.target.value); setPage(1); }} value={filter}>
           <option value="All">Source</option>
           {['Bhai', 'Papa', 'Renu', 'Sister'].map(s => <option key={s} value={s}>{s}</option>)}
         </select>
+        {(search || filter !== 'All' || monthFilter !== 'All' || yearFilter !== 'All') && (
+          <button
+            className="px-3 py-2 rounded-lg text-sm transition-colors hover:opacity-70"
+            style={{ background: 'var(--surface-muted)', color: 'var(--text-muted)' }}
+            onClick={() => { setSearch(''); setFilter('All'); setMonthFilter('All'); setYearFilter('All'); setPage(1); }}
+          >
+            ✕ Clear
+          </button>
+        )}
       </div>
 
       {/* Table */}
@@ -185,12 +190,6 @@ const Budget = () => {
             )) : (
               <tr><td colSpan={4} className="px-6 py-8 text-center" style={{ color: 'var(--text-muted)' }}>No data found</td></tr>
             )}
-            <tr style={{ borderTop: `1px solid var(--border)`, background: 'var(--surface-muted)' }}>
-              <td className="px-6 py-3" />
-              <td className="py-3 text-right font-semibold text-sm pr-2">Total:</td>
-              <td className="px-6 py-3 font-bold text-green-600">₹{stats.total}</td>
-              <td />
-            </tr>
           </tbody>
         </table>
       </div>

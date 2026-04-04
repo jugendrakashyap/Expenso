@@ -5,6 +5,7 @@ import { store } from "../redux/store";
 import { setTheme } from "../redux/themeSlice";
 import { useEffect } from "react";
 import { SidebarProvider } from "../components/SidebarContext";
+import { SessionProvider } from "next-auth/react";
 
 function ThemeWrapper({ children }) {
   const mode = useSelector((state) => state.theme.mode);
@@ -25,10 +26,12 @@ function ThemeWrapper({ children }) {
 
 export default function Providers({ children }) {
   return (
-    <Provider store={store}>
-      <ThemeWrapper>
-        <SidebarProvider>{children}</SidebarProvider>
-      </ThemeWrapper>
-    </Provider>
+    <SessionProvider>
+      <Provider store={store}>
+        <ThemeWrapper>
+          <SidebarProvider>{children}</SidebarProvider>
+        </ThemeWrapper>
+      </Provider>
+    </SessionProvider>
   );
 }
