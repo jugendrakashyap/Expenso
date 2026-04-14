@@ -1,9 +1,11 @@
 "use client";
 import { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
-import { useSession, signIn, signOut } from 'next-auth/react';
+import { useSession, signOut } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 import PageHeader from '@/components/PageHeader';
 import { ContactsSkeleton } from '@/components/Skeleton';
+import { getToken, removeToken } from '../../lib/auth';
 
 const COLORS = ['#3b82f6','#8b5cf6','#ec4899','#f97316','#10b981','#06b6d4','#f59e0b','#6366f1'];
 const getColor = (name = '') => COLORS[name.charCodeAt(0) % COLORS.length];
@@ -276,16 +278,38 @@ export default function ContactsPage() {
   const [selected, setSelected] = useState(null);
   const [photosContact, setPhotosContact] = useState(null);
   const [syncMsg, setSyncMsg] = useState('');
-  const { status } = useSession();
+  const { data: session, status } = useSession();
+  const router = useRouter();
+  const isAuthed = status === 'authenticated' || !!getToken();
+
+  const handleDisconnect = async () => {
+    removeToken();
+    await signOut({ redirect: false });
+    router.replace('/login');
+  };
 
   const fetchContacts = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/contacts');
-      if (!res.ok) throw new Error((await res.json()).error);
+      const token = getToken();
+      if (!token && status !== 'authenticated') {
+        setLoading(false);
+        return;
+      }
+      const appToken = token || session?.appToken;
+      console.log('[contacts] token exists:', !!appToken, '| first 30 chars:', appToken?.slice(0, 30));
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+      const res = await fetch(`${apiUrl}/contacts`, {
+        headers: { Authorization: `Bearer ${appToken}` },
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        console.error('[contacts] server error:', err);
+        throw new Error(err.message || 'Failed');
+      }
       const data = await res.json();
       setContacts(data);
-      setSyncMsg(`✓ ${data.length} contacts synced`);
+      setSyncMsg(`✓ ${data.length} contacts loaded`);
     } catch (err) {
       setSyncMsg(`✗ ${err.message}`);
     } finally {
@@ -295,9 +319,10 @@ export default function ContactsPage() {
   };
 
   useEffect(() => {
-    if (status === 'authenticated') fetchContacts();
-    else if (status === 'unauthenticated') setLoading(false);
-  }, [status]);
+    if (status === 'loading') return;
+    if (isAuthed) fetchContacts();
+    else setLoading(false);
+  }, [status, session]);
 
   const filtered = useMemo(() =>
     contacts.filter(c => c.name?.toLowerCase().includes(search.toLowerCase())),
@@ -315,13 +340,11 @@ export default function ContactsPage() {
 
   if (loading) return <ContactsSkeleton />;
 
-  if (status === 'unauthenticated') return (
+  if (!isAuthed) return (
     <div className="flex flex-col items-center justify-center min-h-screen gap-4" style={{ color: 'var(--text-muted)' }}>
       <span className="text-5xl">👤</span>
-      <p className="text-lg font-semibold">Connect Google to view contacts</p>
-      <button onClick={() => signIn('google')} className="px-5 py-3 rounded-xl text-sm font-medium hover:opacity-90" style={{ background: '#4285F4', color: '#fff' }}>
-        Sign in with Google
-      </button>
+      <p className="text-lg font-semibold">Please login to view contacts</p>
+      <a href="/login" className="px-5 py-3 rounded-xl text-sm font-medium hover:opacity-90" style={{ background: '#00B359', color: '#fff' }}>Go to Login</a>
     </div>
   );
 
@@ -340,7 +363,6 @@ export default function ContactsPage() {
               onChange={e => setSearch(e.target.value)}
             />
             <button onClick={fetchContacts} className="px-3 py-2 rounded-lg text-sm font-medium hover:opacity-80" style={{ background: '#4285F4', color: '#fff' }}>Refresh</button>
-            <button onClick={() => signOut()} className="text-xs px-2 py-1 rounded-lg hover:opacity-70" style={{ color: 'var(--text-muted)', background: 'var(--surface-muted)' }}>Disconnect</button>
           </div>
         </div>
         {syncMsg && <p className={`text-xs px-6 pb-2 ${syncMsg.startsWith('✓') ? 'text-green-600' : 'text-red-500'}`}>{syncMsg}</p>}

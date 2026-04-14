@@ -1,9 +1,8 @@
-import { View, Text, FlatList, TouchableOpacity, StatusBar, TextInput, ActivityIndicator } from 'react-native'
+import { View, Text, ScrollView, TouchableOpacity, StatusBar, TextInput, ActivityIndicator, RefreshControl } from 'react-native'
 import { Ionicons } from '@expo/vector-icons';
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import useTheme from '../../hooks/useTheme';
 
-import allItems from '../../components/Items';
 import AddFood from '../../components/AddFood';
 import ViewIngredients from '../../components/ViewIngredients';
 import EditFood from '../../components/EditFood';
@@ -13,36 +12,48 @@ import Toast from '../../components/Toast';
 const Kitchen = () => {
     const { theme, isDark } = useTheme();
     const [loading, setLoading] = useState(true);
+    const [refreshing, setRefreshing] = useState(false);
     const [popup, setPopup] = useState('');
     const [toastMsg, setToastMsg] = useState('');
     const [visible, setVisible] = useState(false);
     const [breakfasts, setBreakfasts] = useState([]);
     const [foods, setFoods] = useState([]);
+    const [items, setItems] = useState([]);
     const [category, setCategory] = useState('');
     const [foodIndex, setFoodIndex] = useState(null);
     const [itemSearch, setItemSearch] = useState('');
-    const [availFilter, setAvailFilter] = useState('all');
 
     const borderColor = isDark ? '#333' : '#e5e7eb';
     const labelColor = isDark ? '#9ca3af' : '#6b7280';
     const surfaceBg = isDark ? '#272727' : '#f9fafb';
     const cardBg = isDark ? '#1e1e1e' : '#ffffff';
 
-    const fetchData = async () => {
+    const fetchData = useCallback(async () => {
         setLoading(true);
         try {
-            const res = await fetch('https://expenso-zvdm.onrender.com/foods');
-            const data = await res.json();
-            setBreakfasts(data.filter(i => i.category === 'Breakfast'));
-            setFoods(data.filter(i => i.category === 'Food'));
+            const [foodsRes, itemsRes] = await Promise.all([
+                fetch('https://expenso-zvdm.onrender.com/foods'),
+                fetch('https://expenso-zvdm.onrender.com/kitchen-items'),
+            ]);
+            const foodsData = await foodsRes.json();
+            const itemsData = await itemsRes.json();
+            setBreakfasts(foodsData.filter(i => i.category === 'Breakfast'));
+            setFoods(foodsData.filter(i => i.category === 'Food'));
+            setItems(itemsData);
         } catch (err) {
             console.log(err);
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
     useEffect(() => { fetchData(); }, []);
+
+    const onRefresh = useCallback(async () => {
+        setRefreshing(true);
+        await fetchData();
+        setRefreshing(false);
+    }, [fetchData]);
 
     const openPopup = (name, cat = '', idx = null) => {
         setCategory(cat);
@@ -58,17 +69,22 @@ const Kitchen = () => {
         fetchData();
     };
 
-    const filteredItems = useMemo(() => {
-        return allItems.filter(item => {
-            const matchSearch = item.name.toLowerCase().includes(itemSearch.toLowerCase());
-            const avail = item.availability.toLowerCase();
-            const matchFilter =
-                availFilter === 'all' ||
-                (availFilter === 'available' && avail === 'available') ||
-                (availFilter === 'unavailable' && avail !== 'available');
-            return matchSearch && matchFilter;
-        });
-    }, [itemSearch, availFilter]);
+    const filteredItems = useMemo(() =>
+        items.filter(item =>
+            (item.itemName || item.name || '').toLowerCase().includes(itemSearch.toLowerCase())
+        ), [items, itemSearch]);
+
+    const availableItems = filteredItems.filter(i => i.availability);
+    const unavailableItems = filteredItems.filter(i => !i.availability);
+
+    const toggleItem = async (item) => {
+        try {
+            const res = await fetch(`https://expenso-zvdm.onrender.com/kitchen-item/${item._id}/toggle`, { method: 'PATCH' });
+            if (!res.ok) return;
+            const updated = await res.json();
+            setItems(prev => prev.map(i => i._id === updated._id ? updated : i));
+        } catch (err) { console.log(err); }
+    };
 
     const SectionHeader = ({ title, onAdd, addLabel }) => (
         <View className="flex-row justify-between items-center pb-3 mb-1" style={{ borderBottomWidth: 1, borderColor }}>
@@ -120,18 +136,35 @@ const Kitchen = () => {
         </View>
     );
 
-    const FilterPill = ({ label, value }) => (
-        <TouchableOpacity
-            onPress={() => setAvailFilter(value)}
-            className="px-3 py-1.5 rounded-full border mr-2"
-            style={{
-                borderColor: availFilter === value ? '#16a34a' : borderColor,
-                backgroundColor: availFilter === value ? (isDark ? '#14532d' : '#dcfce7') : 'transparent',
-            }}
-        >
-            <Text style={{ color: availFilter === value ? '#16a34a' : labelColor }} className="text-xs font-medium">{label}</Text>
-        </TouchableOpacity>
-    );
+    const ItemChip = ({ item }) => {
+        const avail = item.availability;
+        return (
+            <TouchableOpacity
+                onPress={() => toggleItem(item)}
+                style={{
+                    flexDirection: 'row', alignItems: 'center', gap: 5,
+                    paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20, borderWidth: 1,
+                    marginRight: 8, marginBottom: 8,
+                    borderColor: avail ? '#16a34a' : borderColor,
+                    backgroundColor: avail
+                        ? (isDark ? '#14532d33' : '#f0fdf4')
+                        : (isDark ? '#1a1a1a' : '#f9fafb'),
+                }}
+            >
+                <View style={{
+                    width: 6, height: 6, borderRadius: 3,
+                    backgroundColor: avail ? '#16a34a' : (isDark ? '#555' : '#d1d5db'),
+                }} />
+                <Text style={{
+                    fontSize: 12, fontWeight: '500',
+                    color: avail ? (isDark ? '#4ade80' : '#15803d') : labelColor,
+                    textDecorationLine: avail ? 'none' : 'line-through',
+                }}>
+                    {item.itemName || item.name}
+                </Text>
+            </TouchableOpacity>
+        );
+    };
 
     return (
         <View style={{ flex: 1, backgroundColor: theme.bg }}>
@@ -160,103 +193,107 @@ const Kitchen = () => {
                     <Text style={{ color: labelColor }} className="text-sm mt-3">Loading kitchen...</Text>
                 </View>
             ) : (
-                <FlatList
-                    data={filteredItems}
-                    keyExtractor={(_, i) => String(i)}
+                <ScrollView
                     contentContainerStyle={{ padding: 12, paddingBottom: 80 }}
-                    ListHeaderComponent={
-                        <View className="gap-4">
-                            {/* Breakfast */}
-                            <View style={{ backgroundColor: cardBg, borderWidth: 1, borderColor, borderRadius: 12, padding: 16 }}>
-                                <SectionHeader
-                                    title="Breakfast 🍳"
-                                    addLabel="Add"
-                                    onAdd={() => openPopup('addFood', 'Breakfast')}
-                                />
-                                {breakfasts.length === 0
-                                    ? <EmptyState label="No breakfast items yet" />
-                                    : breakfasts.map((item, index) => (
-                                        <FoodRow key={item._id || index} item={item} index={index} cat="Breakfast" listData={breakfasts} />
-                                    ))
-                                }
-                            </View>
-
-                            {/* Food */}
-                            <View style={{ backgroundColor: cardBg, borderWidth: 1, borderColor, borderRadius: 12, padding: 16 }}>
-                                <SectionHeader
-                                    title="Food 🥘"
-                                    addLabel="Add"
-                                    onAdd={() => openPopup('addFood', 'Food')}
-                                />
-                                {foods.length === 0
-                                    ? <EmptyState label="No food items yet" />
-                                    : foods.map((item, index) => (
-                                        <FoodRow key={item._id || index} item={item} index={index} cat="Food" listData={foods} />
-                                    ))
-                                }
-                            </View>
-
-                            {/* Kitchen Items */}
-                            <View style={{ backgroundColor: cardBg, borderWidth: 1, borderColor, borderRadius: 12, padding: 16 }}>
-                                <SectionHeader title="Kitchen Items 🧂" addLabel="Add" onAdd={() => {}} />
-
-                                {/* Search + Filter */}
-                                <View className="gap-3 mt-3">
-                                    <View className="flex-row items-center gap-2 px-3 rounded-xl border" style={{ borderColor, backgroundColor: surfaceBg }}>
-                                        <Ionicons name="search-outline" size={16} color={labelColor} />
-                                        <TextInput
-                                            className="flex-1 py-2.5 text-sm"
-                                            style={{ color: theme.text }}
-                                            placeholder="Search items..."
-                                            placeholderTextColor={labelColor}
-                                            value={itemSearch}
-                                            onChangeText={setItemSearch}
-                                        />
-                                        {itemSearch ? (
-                                            <TouchableOpacity onPress={() => setItemSearch('')}>
-                                                <Ionicons name="close-circle" size={16} color={labelColor} />
-                                            </TouchableOpacity>
-                                        ) : null}
-                                    </View>
-                                    <View className="flex-row">
-                                        <FilterPill label="All" value="all" />
-                                        <FilterPill label="Available" value="available" />
-                                        <FilterPill label="Unavailable" value="unavailable" />
+                    refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+                >
+                    <View className="gap-4">
+                        {/* Kitchen Items */}
+                        <View style={{ backgroundColor: cardBg, borderWidth: 1, borderColor, borderRadius: 12, overflow: 'hidden' }}>
+                            {/* Card Header */}
+                            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderColor }}>
+                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                                    <Text style={{ color: theme.text, fontSize: 15, fontWeight: '700' }}>Kitchen Items 🧂</Text>
+                                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 20, backgroundColor: isDark ? '#1a2e1a' : '#f0fdf4', borderWidth: 1, borderColor: '#16a34a33' }}>
+                                        <Text style={{ color: '#16a34a', fontSize: 11, fontWeight: '600' }}>{availableItems.length}</Text>
+                                        <Text style={{ color: labelColor, fontSize: 11 }}>/ {filteredItems.length}</Text>
                                     </View>
                                 </View>
-
-                                {filteredItems.length === 0 && (
-                                    <EmptyState label="No items match your filter" />
-                                )}
-                            </View>
-                        </View>
-                    }
-                    renderItem={({ item }) => (
-                        <View
-                            className="flex-row items-center justify-between px-3 py-3 mt-2 mx-0 rounded-xl"
-                            style={{ backgroundColor: surfaceBg, borderWidth: 1, borderColor }}
-                        >
-                            <Text style={{ color: theme.text }} className="text-sm font-medium flex-1">{item.name}</Text>
-                            <View
-                                className="px-2.5 py-1 rounded-full"
-                                style={{
-                                    backgroundColor: item.availability.toLowerCase() === 'available'
-                                        ? (isDark ? '#14532d' : '#dcfce7')
-                                        : (isDark ? '#3b1a1a' : '#fee2e2'),
-                                }}
-                            >
-                                <Text
-                                    className="text-xs font-medium"
-                                    style={{
-                                        color: item.availability.toLowerCase() === 'available' ? '#16a34a' : '#dc2626'
-                                    }}
+                                <TouchableOpacity
+                                    onPress={() => openPopup('addFood', 'Item')}
+                                    style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8, backgroundColor: '#16a34a' }}
                                 >
-                                    {item.availability.toLowerCase() === 'available' ? 'Available' : 'Unavailable'}
-                                </Text>
+                                    <Ionicons name="add" size={15} color="#fff" />
+                                    <Text style={{ color: '#fff', fontSize: 12, fontWeight: '600' }}>Add</Text>
+                                </TouchableOpacity>
+                            </View>
+
+                            {/* Search */}
+                            <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 }}>
+                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor, backgroundColor: surfaceBg }}>
+                                    <Ionicons name="search-outline" size={15} color={labelColor} />
+                                    <TextInput
+                                        style={{ flex: 1, paddingVertical: 9, fontSize: 13, color: theme.text }}
+                                        placeholder="Search items..."
+                                        placeholderTextColor={labelColor}
+                                        value={itemSearch}
+                                        onChangeText={setItemSearch}
+                                    />
+                                    {itemSearch ? (
+                                        <TouchableOpacity onPress={() => setItemSearch('')}>
+                                            <Ionicons name="close-circle" size={15} color={labelColor} />
+                                        </TouchableOpacity>
+                                    ) : null}
+                                </View>
+                            </View>
+
+                            {/* Available */}
+                            <View style={{ padding: 16, paddingBottom: 8 }}>
+                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
+                                    <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#16a34a' }} />
+                                    <Text style={{ color: '#16a34a', fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 }}>Available</Text>
+                                    <Text style={{ color: labelColor, fontSize: 11 }}>({availableItems.length})</Text>
+                                </View>
+                                {availableItems.length === 0
+                                    ? <Text style={{ color: labelColor, fontSize: 12, paddingLeft: 14 }}>None available</Text>
+                                    : <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+                                        {availableItems.map(item => <ItemChip key={item._id} item={item} />)}
+                                      </View>
+                                }
+                            </View>
+
+                            {/* Divider */}
+                            <View style={{ height: 1, backgroundColor: borderColor, marginHorizontal: 16 }} />
+
+                            {/* Unavailable */}
+                            <View style={{ padding: 16, paddingTop: 12 }}>
+                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
+                                    <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: isDark ? '#555' : '#d1d5db' }} />
+                                    <Text style={{ color: labelColor, fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 }}>Unavailable</Text>
+                                    <Text style={{ color: labelColor, fontSize: 11 }}>({unavailableItems.length})</Text>
+                                </View>
+                                {unavailableItems.length === 0
+                                    ? <Text style={{ color: labelColor, fontSize: 12, paddingLeft: 14 }}>None</Text>
+                                    : <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+                                        {unavailableItems.map(item => <ItemChip key={item._id} item={item} />)}
+                                      </View>
+                                }
                             </View>
                         </View>
-                    )}
-                />
+
+                        {/* Breakfast */}
+                        <View style={{ backgroundColor: cardBg, borderWidth: 1, borderColor, borderRadius: 12, padding: 16 }}>
+                            <SectionHeader title="Breakfast 🍳" addLabel="Add" onAdd={() => openPopup('addFood', 'Breakfast')} />
+                            {breakfasts.length === 0
+                                ? <EmptyState label="No breakfast items yet" />
+                                : breakfasts.map((item, index) => (
+                                    <FoodRow key={item._id || index} item={item} index={index} cat="Breakfast" />
+                                ))
+                            }
+                        </View>
+
+                        {/* Food */}
+                        <View style={{ backgroundColor: cardBg, borderWidth: 1, borderColor, borderRadius: 12, padding: 16 }}>
+                            <SectionHeader title="Food 🥘" addLabel="Add" onAdd={() => openPopup('addFood', 'Food')} />
+                            {foods.length === 0
+                                ? <EmptyState label="No food items yet" />
+                                : foods.map((item, index) => (
+                                    <FoodRow key={item._id || index} item={item} index={index} cat="Food" />
+                                ))
+                            }
+                        </View>
+                    </View>
+                </ScrollView>
             )}
         </View>
     );

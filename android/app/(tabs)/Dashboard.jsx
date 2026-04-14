@@ -1,8 +1,8 @@
-import { View, Text, StatusBar, ScrollView, TouchableOpacity } from 'react-native'
+import { View, Text, StatusBar, ScrollView, TouchableOpacity, RefreshControl } from 'react-native'
 import { router } from 'expo-router';
 import Budget from '../../components/Budget';
 import TimeCard from '../../components/TimeCard';
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useCallback } from 'react';
 import axios from 'axios';
 import { Ionicons } from '@expo/vector-icons';
 import useTheme from '../../hooks/useTheme';
@@ -10,8 +10,8 @@ import useTheme from '../../hooks/useTheme';
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const appsData = [
-  { name: "Calendar", icon: "calendar-outline", path: "/Apps/Calender" },
   { name: "Contacts", icon: "person-outline", path: "/Apps/Contact" },
+  { name: "Calendar", icon: "calendar-outline", path: "/Apps/Calender" },
   { name: "Notes", icon: "create-outline", path: "/Apps/Note" },
   { name: "Calculator", icon: "calculator-outline", path: "/Apps/Calculator" },
 ];
@@ -19,19 +19,27 @@ const appsData = [
 const Dashboard = () => {
   const { theme, isDark } = useTheme();
   const [holidays, setHolidays] = useState({});
+  const [refreshing, setRefreshing] = useState(false);
 
   const borderColor = isDark ? '#333' : '#e5e7eb';
   const labelColor = isDark ? '#9ca3af' : '#6b7280';
   const surfaceBg = isDark ? '#272727' : '#f9fafb';
 
-  useEffect(() => {
-    axios.get("https://jayantur13.github.io/calendar-bharat/calendar/2025.json")
-      .then(res => {
-        const monthKey = new Date().toLocaleDateString("en-IN", { month: "long" }) + " 2025";
-        setHolidays(res.data[2025][monthKey] || {});
-      })
-      .catch(err => console.log(err));
+  const fetchHolidays = useCallback(async () => {
+    try {
+      const res = await axios.get("https://jayantur13.github.io/calendar-bharat/calendar/2025.json");
+      const monthKey = new Date().toLocaleDateString("en-IN", { month: "long" }) + " 2025";
+      setHolidays(res.data[2025][monthKey] || {});
+    } catch (err) { console.log(err); }
   }, []);
+
+  useEffect(() => { fetchHolidays(); }, []);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await fetchHolidays();
+    setRefreshing(false);
+  }, [fetchHolidays]);
 
   // Build full calendar grid for current month
   const calendarDays = useMemo(() => {
@@ -61,7 +69,9 @@ const Dashboard = () => {
   const holidayEntries = Object.entries(holidays);
 
   return (
-    <ScrollView className="px-3 pt-2" style={{ backgroundColor: theme.bg }}>
+    <ScrollView className="px-3 pt-2" style={{ backgroundColor: theme.bg }}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+    >
       <StatusBar barStyle={isDark ? "light-content" : "dark-content"} />
       <View className="flex gap-4 pb-20">
 

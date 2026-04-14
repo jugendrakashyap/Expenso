@@ -1,4 +1,4 @@
-import { View, Text } from 'react-native'
+import { View, Text, Animated } from 'react-native'
 import { useEffect, useState, useRef } from 'react'
 import * as Network from "expo-network"
 import * as Location from "expo-location"
@@ -10,6 +10,7 @@ const TimeCard = () => {
     const { theme, isDark } = useTheme();
     const [date, setDate] = useState(new Date());
     const [batteryLevel, setBatteryLevel] = useState(0);
+    const [isCharging, setIsCharging] = useState(false);
     const [localIp, setLocalIp] = useState('');
     const [info, setInfo] = useState({});
     const [speed, setSpeed] = useState(null);
@@ -17,6 +18,21 @@ const TimeCard = () => {
 
     const borderColor = isDark ? '#333' : '#e5e7eb';
     const labelColor = isDark ? '#9ca3af' : '#6b7280';
+    const shimmerColor = isDark ? '#333' : '#e5e7eb';
+    const shimmerHighlight = isDark ? '#444' : '#f3f4f6';
+
+    const pulse = useRef(new Animated.Value(0)).current;
+    useEffect(() => {
+        Animated.loop(
+            Animated.sequence([
+                Animated.timing(pulse, { toValue: 1, duration: 800, useNativeDriver: false }),
+                Animated.timing(pulse, { toValue: 0, duration: 800, useNativeDriver: false }),
+            ])
+        ).start();
+    }, []);
+    const shimmerBg = pulse.interpolate({ inputRange: [0, 1], outputRange: [shimmerColor, shimmerHighlight] });
+
+    const isLoaded = !!(info.city && localIp);
 
     // Clock
     useEffect(() => {
@@ -29,10 +45,15 @@ const TimeCard = () => {
         const fetchBattery = async () => {
             const level = await Battery.getBatteryLevelAsync();
             setBatteryLevel(Math.round(level * 100));
+            const state = await Battery.getBatteryStateAsync();
+            setIsCharging(state === Battery.BatteryState.CHARGING || state === Battery.BatteryState.FULL);
         };
         fetchBattery();
         const id = setInterval(fetchBattery, 30000);
-        return () => clearInterval(id);
+        const sub = Battery.addBatteryStateListener(({ batteryState }) => {
+            setIsCharging(batteryState === Battery.BatteryState.CHARGING || batteryState === Battery.BatteryState.FULL);
+        });
+        return () => { clearInterval(id); sub.remove(); };
     }, []);
 
     // Network speed
@@ -47,7 +68,7 @@ const TimeCard = () => {
             } catch { }
         };
         testSpeed();
-        const id = setInterval(testSpeed, 15000);
+        const id = setInterval(testSpeed, 2000);
         return () => clearInterval(id);
     }, []);
 
@@ -68,10 +89,15 @@ const TimeCard = () => {
     useEffect(() => {
         Network.getIpAddressAsync().then(setLocalIp).catch(() => {});
         (async () => {
-            const { status } = await Location.requestForegroundPermissionsAsync();
-            if (status !== 'granted') return;
-            const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-            setLocation(loc.coords);
+            try {
+                const { status } = await Location.requestForegroundPermissionsAsync();
+                if (status !== 'granted') return;
+                const loc = await Location.getCurrentPositionAsync({
+                    accuracy: Location.Accuracy.Low,
+                    mayShowUserSettingsDialog: false,
+                });
+                setLocation(loc.coords);
+            } catch { }
         })();
     }, []);
 
@@ -83,6 +109,10 @@ const TimeCard = () => {
     const dayStr = date.toLocaleDateString('en-IN', { weekday: 'long', day: '2-digit', month: 'short' });
 
     const batteryColor = batteryLevel > 50 ? '#22c55e' : batteryLevel > 20 ? '#f59e0b' : '#ef4444';
+
+    const Skeleton = ({ w, h = 10 }) => (
+        <Animated.View style={{ width: w, height: h, borderRadius: 4, backgroundColor: shimmerBg }} />
+    );
 
     return (
         <View style={{ borderColor, borderWidth: 1, borderRadius: 12, overflow: 'hidden' }}>
@@ -100,7 +130,7 @@ const TimeCard = () => {
 
             {/* Info grid */}
             <View className="flex-row flex-wrap px-4 py-3 gap-y-2">
-                {[
+                {isLoaded ? [
                     { label: 'City',      value: info.city },
                     { label: 'Country',   value: info.country },
                     { label: 'ISP',       value: info.isp },
@@ -112,7 +142,12 @@ const TimeCard = () => {
                         <Text style={{ color: labelColor }} className="text-xs">{label}</Text>
                         <Text style={{ color: theme.text }} className="text-xs font-medium" numberOfLines={1}>{value}</Text>
                     </View>
-                ) : null)}
+                ) : null) : [0,1,2,3,4,5].map(i => (
+                    <View key={i} style={{ width: '50%', gap: 4 }}>
+                        <Skeleton w={40} h={8} />
+                        <Skeleton w={80} h={10} />
+                    </View>
+                ))}
             </View>
 
             {/* Bottom bar: speed + battery */}
@@ -124,6 +159,7 @@ const TimeCard = () => {
                     </Text>
                 </View>
                 <View className="flex-row items-center gap-2">
+                    {isCharging && <Text style={{ color: '#22c55e' }} className="text-xs">⚡</Text>}
                     <Text style={{ color: labelColor }} className="text-xs">{batteryLevel}%</Text>
                     <AnimatedCircularProgress
                         size={18}

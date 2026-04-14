@@ -1,13 +1,17 @@
 const route = require("express").Router();
-const { signup, login } = require("../controller/authController");
+const { signup, login, googleAuth, forgotPassword, resetPassword } = require("../controller/authController");
 const { home, addEntry, updateEntry, deleteEntry, getEntries, getInstallments, addInstallment } = require("../controller/addEntry");
 const { addFood, updateFood, getFoods, getKitchenItems, toggleKitchenItem } = require("../controller/kitchen");
 const { learnings } = require("../controller/progress");
 const { addContact, getContacts } = require("../controller/contact");
+const authMiddleware = require("../middleware/auth");
 
 route.get("/", home);
 route.post("/auth/signup", signup);
 route.post("/auth/login", login);
+route.post("/auth/google", googleAuth);
+route.post("/auth/forgot-password", forgotPassword);
+route.post("/auth/reset-password", resetPassword);
 
 route.get('/learnings', learnings)
 
@@ -25,7 +29,7 @@ route.patch("/kitchen-item/:id/toggle", toggleKitchenItem);
 route.post("/add-installment", addInstallment);
 route.get("/installments", getInstallments);
 
-route.post("/contact", addContact);
-route.get("/contacts", getContacts);
+route.post("/contact", authMiddleware, addContact);
+route.get("/contacts", authMiddleware, getContacts);
 
 module.exports = route;

@@ -1,13 +1,16 @@
 const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema({
-    username : { type: String },
     name: { type: String },
-    email: { type: String },
-    mobile: { type: Number },
-    password: { type: String }
-});
+    email: { type: String, required: true, unique: true },
+    phone: { type: String },
+    password: { type: String },
+    googleId: { type: String },
+    avatar: { type: String },
+    resetToken: { type: String },
+    resetTokenExpiry: { type: Date },
+}, { timestamps: true });
 
-const User = new mongoose.model("user", userSchema);
+const User = mongoose.model("user", userSchema);
 
 module.exports = User;

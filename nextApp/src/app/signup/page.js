@@ -1,190 +1,131 @@
 'use client'
-import { useState } from 'react';
-import Link from 'next/link';
-import axios from 'axios';
-import ExpensoLogo from '@/components/ExpensoLogo';
+import { useState, useEffect } from 'react'
+import { signIn, useSession } from 'next-auth/react'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import axios from 'axios'
+import ExpensoLogo from '@/components/ExpensoLogo'
+import { setToken } from '../lib/auth'
 
 export default function SignupPage() {
-    const [formData, setFormData] = useState({
-        name: '',
-        email: '',
-        phone: '',
-        password: '',
-        confirmPassword: '',
-    });
+    const { data: session, status } = useSession()
+    const router = useRouter()
+    const [formData, setFormData] = useState({ name: '', email: '', phone: '', password: '', confirmPassword: '' })
+    const [errors, setErrors] = useState({})
+    const [serverError, setServerError] = useState('')
+    const [loading, setLoading] = useState(false)
+    const [googleLoading, setGoogleLoading] = useState(false)
 
-    const [errors, setErrors] = useState({});
-
-    const validateForm = () => {
-        const newErrors = {};
-
-        // Full Name validation
-        if (!formData.name.trim()) {
-            newErrors.name = "Full name is required";
+    useEffect(() => {
+        if (status === 'authenticated' && session?.appToken) {
+            setToken(session.appToken)
+            router.replace('/dashboard')
         }
+    }, [session, status])
 
-        // Email validation
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!formData.email.trim()) {
-            newErrors.email = "Email is required";
-        } else if (!emailRegex.test(formData.email)) {
-            newErrors.email = "Please enter a valid email address";
+    const validate = () => {
+        const e = {}
+        if (!formData.name.trim()) e.name = 'Full name is required'
+        if (!formData.email.trim()) e.email = 'Email is required'
+        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) e.email = 'Enter a valid email'
+        if (!formData.phone.trim()) e.phone = 'Phone number is required'
+        else if (!/^\+?[\d\s\-\(\)]{10,}$/.test(formData.phone)) e.phone = 'Enter a valid phone number'
+        if (!formData.password) e.password = 'Password is required'
+        else if (formData.password.length < 6) e.password = 'Password must be at least 6 characters'
+        if (!formData.confirmPassword) e.confirmPassword = 'Please confirm your password'
+        else if (formData.password !== formData.confirmPassword) e.confirmPassword = 'Passwords do not match'
+        setErrors(e)
+        return Object.keys(e).length === 0
+    }
+
+    const handleSubmit = async (e) => {
+        e.preventDefault()
+        setServerError('')
+        if (!validate()) return
+        setLoading(true)
+        try {
+            await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/auth/signup`, formData)
+            router.replace('/login')
+        } catch (err) {
+            setServerError(err.response?.data?.message || 'Signup failed')
+        } finally {
+            setLoading(false)
         }
+    }
 
-        // Phone number validation (basic)
-        if (!formData.phone.trim()) {
-            newErrors.phone = "Phone number is required";
-        } else if (!/^\+?[\d\s\-\(\)]{10,}$/.test(formData.phone)) {
-            newErrors.phone = "Please enter a valid phone number";
-        }
+    const handleGoogle = async () => {
+        setGoogleLoading(true)
+        await signIn('google', { callbackUrl: '/dashboard' })
+    }
 
-        // Password validation
-        if (!formData.password) {
-            newErrors.password = "Password is required";
-        } else if (formData.password.length < 6) {
-            newErrors.password = "Password must be at least 6 characters long";
-        }
-
-        // Confirm Password validation
-        if (!formData.confirmPassword) {
-            newErrors.confirmPassword = "Please confirm your password";
-        } else if (formData.password !== formData.confirmPassword) {
-            newErrors.confirmPassword = "Passwords do not match";
-        }
-
-        setErrors(newErrors);
-        return Object.keys(newErrors).length === 0;
-    };
-
-    const handleSubmit = (e) => {
-        e.preventDefault();
-
-        if (validateForm()) {
-            console.log('Form submitted:', formData);
-            axios.post(`${process.env.NEXT_PUBLIC_API_URL}/auth/signup`, formData)
-                .then(res => {
-                    if (res.status === 200)
-                        window.location.href = '/login'
-                })
-                .catch(err => {
-                    console.log(err)
-                })
-        }
-    };
+    const field = (key, label, type = 'text', placeholder = '') => (
+        <div>
+            <label className="block text-sm font-semibold mb-1" style={{ color: 'var(--text)' }}>{label}</label>
+            <input
+                type={type}
+                placeholder={placeholder}
+                value={formData[key]}
+                onChange={(e) => setFormData({ ...formData, [key]: e.target.value })}
+                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#00B359] focus:border-transparent outline-none transition placeholder:text-gray-400"
+            />
+            {errors[key] && <p className="text-red-500 text-xs mt-1">{errors[key]}</p>}
+        </div>
+    )
 
     return (
         <div className="w-full min-h-screen flex items-center justify-center p-6" style={{ background: 'var(--bg)' }}>
-            {/* The Main Card - Matching Expenso Dashboard Style */}
             <div className="max-w-md w-full rounded-[2rem] shadow-xl p-10 border" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-
                 <div className="flex flex-col items-center mb-8">
                     <ExpensoLogo size={56} />
                     <h1 className="text-2xl font-bold mt-3">Expenso</h1>
                     <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>Create your account to get started.</p>
                 </div>
 
-                {/* Signup Form */}
-                <form className="space-y-4">
+                {/* Google Sign-Up */}
+                <button
+                    onClick={handleGoogle}
+                    disabled={googleLoading}
+                    className="w-full flex items-center justify-center gap-3 py-3 rounded-lg border font-medium mb-6 hover:bg-gray-50 transition"
+                    style={{ borderColor: 'var(--border)', color: 'var(--text)' }}
+                >
+                    <svg width="20" height="20" viewBox="0 0 48 48">
+                        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+                    </svg>
+                    {googleLoading ? 'Redirecting...' : 'Continue with Google'}
+                </button>
 
-                    {/* Full Name */}
-                    <div>
-                        <label className="block text-sm font-semibold text-gray-700 ml-1 mb-1">Full Name</label>
-                        <input
-                            type="text"
-                            placeholder="John Doe"
-                            value={formData.name}
-                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                            className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#00B359] focus:bg-white focus:border-transparent outline-none transition-all placeholder:text-gray-400"
-                        />
-                    </div>
+                <div className="flex items-center gap-3 mb-6">
+                    <div className="flex-1 h-px" style={{ background: 'var(--border)' }} />
+                    <span className="text-xs" style={{ color: 'var(--text-muted)' }}>or sign up with email</span>
+                    <div className="flex-1 h-px" style={{ background: 'var(--border)' }} />
+                </div>
 
-                    {/* Email Address */}
-                    <div>
-                        <label className="block text-sm font-semibold text-gray-700 ml-1 mb-1">Email Address</label>
-                        <input
-                            type="email"
-                            placeholder="name@example.com"
-                            value={formData.email}
-                            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                            className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#00B359] focus:bg-white focus:border-transparent outline-none transition-all placeholder:text-gray-400"
-                        />
-                    </div>
+                <form className="space-y-4" onSubmit={handleSubmit}>
+                    {field('name', 'Full Name', 'text', 'John Doe')}
+                    {field('email', 'Email Address', 'email', 'name@example.com')}
+                    {field('phone', 'Phone Number', 'tel', '+91 9876543210')}
+                    {field('password', 'Password', 'password', '••••••••')}
+                    {field('confirmPassword', 'Confirm Password', 'password', '••••••••')}
 
-                    {/* Phone Number */}
-                    <div>
-                        <label className="block text-sm font-semibold text-gray-700 ml-1 mb-1">Phone Number</label>
-                        <input
-                            type="tel"
-                            placeholder="+1 (555) 000-0000"
-                            value={formData.phone}
-                            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                            className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#00B359] focus:bg-white focus:border-transparent outline-none transition-all placeholder:text-gray-400"
-                        />
-                    </div>
+                    {serverError && <p className="text-red-500 text-sm text-center">{serverError}</p>}
 
-                    {/* Password */}
-                    <div>
-                        <label className="block text-sm font-semibold text-gray-700 ml-1 mb-1">Password</label>
-                        <input
-                            type="password"
-                            placeholder="••••••••"
-                            value={formData.password}
-                            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                            className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#00B359] focus:bg-white focus:border-transparent outline-none transition-all placeholder:text-gray-400"
-                        />
-                    </div>
-
-                    {/* Confirm Password */}
-                    <div>
-                        <label className="block text-sm font-semibold text-gray-700 ml-1 mb-1">Confirm Password</label>
-                        <input
-                            type="password"
-                            placeholder="••••••••"
-                            value={formData.confirmPassword}
-                            onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                            className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#00B359] focus:bg-white focus:border-transparent outline-none transition-all placeholder:text-gray-400"
-                        />
-                    </div>
-
-                    {errors.confirmPassword && <p className="text-red-500 text-xs mt-1">{errors.confirmPassword}</p>}
-                    {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password}</p>}
-                    {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone}</p>}
-                    {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
-                    {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
-                    {/* Terms and Conditions Checkbox */}
-                    <div className="flex items-start mt-4">
-                        <div className="flex items-center h-5">
-                            <input
-                                id="terms"
-                                type="checkbox"
-                                className="w-4 h-4 border-gray-200 rounded focus:ring-[#00B359]"
-                            />
-                        </div>
-                        <div className="ml-3 text-sm">
-                            <label htmlFor="terms" className="font-medium text-gray-700">
-                                I agree to the <a href="#" className="text-[#7030A0] hover:underline">Terms of Service</a> and <a href="#" className="text-[#7030A0] hover:underline">Privacy Policy</a>
-                            </label>
-                        </div>
-                    </div>
-
-                    {/* Primary Action Button */}
                     <button
                         type="submit"
-                        onClick={handleSubmit}
-                        className="w-full bg-[#00B359] text-white font-bold py-4 rounded-xl hover:bg-green-600 transition-colors shadow-lg shadow-green-100 mt-4"
+                        disabled={loading}
+                        className="w-full bg-[#00B359] text-white font-bold py-4 rounded-xl hover:bg-green-600 transition shadow-lg shadow-green-100 mt-2 disabled:opacity-60"
                     >
-                        Create Account
+                        {loading ? 'Creating account...' : 'Create Account'}
                     </button>
                 </form>
 
-                {/* Footer Link */}
                 <div className="mt-8 text-center text-sm">
-                    <span className="text-gray-500 font-medium">Already have an account? </span>
-                    <Link href="/login" className="text-[#7030A0] font-bold hover:underline">
-                        Login
-                    </Link>
+                    <span style={{ color: 'var(--text-muted)' }}>Already have an account? </span>
+                    <Link href="/login" className="text-[#7030A0] font-bold hover:underline">Login</Link>
                 </div>
             </div>
         </div>
-    );
+    )
 }

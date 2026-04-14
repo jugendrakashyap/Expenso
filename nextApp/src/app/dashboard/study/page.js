@@ -46,7 +46,7 @@ const Progress = () => {
         <PageHeader title="My Learnings" />
       </div>
 
-      <ul className='flex flex-row py-3 px-4 gap-2 border-b' style={{ borderColor: 'var(--border)'}}>
+      <ul className='flex flex-row py-3 px-4 gap-2 border-b' style={{ borderColor: 'var(--border)' }}>
         {
           skills.map(skill =>
           (selectedSkill?.name === skill.name ?
@@ -72,12 +72,17 @@ const Progress = () => {
       <div className="px-8 py-4">
 
         {/* {activeTab === 'skills' && ( */}
-        <div className="grid grid-cols-1 xl:grid-cols-5 gap-8">
-          {/* <div className="xl:col-span-2">
-              <SkillList skills={skills} selectedSkill={selectedSkill} setSelectedSkill={setSelectedSkill} />
-            </div> */}
-          <div className="xl:col-span-3">
+        <div className="grid grid-cols-1 xl:grid-cols-5 gap-4">
+          <div className="xl:col-span-1">
             <SkillChapters skill={selectedSkill} />
+          </div>
+          <div className="xl:col-span-2 h-full">
+            {/* <SkillList skills={skills} selectedSkill={selectedSkill} setSelectedSkill={setSelectedSkill} /> */}
+            <textarea className='w-full h-full px-2 py-1' placeholder='Note here...'></textarea>
+          </div>
+          <div className="xl:col-span-2 h-full">
+            {/* <SkillChapters skill={selectedSkill} /> */}
+            <textarea className='w-full h-full px-2 py-1' placeholder='Code here...'></textarea>
           </div>
         </div>
         {/*  )} */}

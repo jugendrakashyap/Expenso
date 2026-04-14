@@ -1,5 +1,5 @@
-import { View, Text, ActivityIndicator } from 'react-native';
-import { useState, useEffect, useMemo } from 'react';
+import { View, Text, Animated } from 'react-native';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import axios from 'axios';
 import useTheme from '../hooks/useTheme';
 
@@ -19,6 +19,20 @@ const Budget = () => {
     const borderColor = isDark ? '#333' : '#e5e7eb';
     const labelColor = isDark ? '#9ca3af' : '#6b7280';
     const surfaceBg = isDark ? '#272727' : '#f9fafb';
+
+    const pulse = useRef(new Animated.Value(0)).current;
+    useEffect(() => {
+        Animated.loop(
+            Animated.sequence([
+                Animated.timing(pulse, { toValue: 1, duration: 800, useNativeDriver: false }),
+                Animated.timing(pulse, { toValue: 0, duration: 800, useNativeDriver: false }),
+            ])
+        ).start();
+    }, []);
+    const shimmerBg = pulse.interpolate({ inputRange: [0, 1], outputRange: [isDark ? '#333' : '#e5e7eb', isDark ? '#444' : '#f3f4f6'] });
+    const Skeleton = ({ w, h = 10 }) => (
+        <Animated.View style={{ width: w, height: h, borderRadius: 4, backgroundColor: shimmerBg }} />
+    );
 
     useEffect(() => {
         axios.get('https://expenso-zvdm.onrender.com/entries')
@@ -43,9 +57,25 @@ const Budget = () => {
 
     if (loading) {
         return (
-            <View style={{ borderColor, borderWidth: 1, borderRadius: 12, padding: 20, alignItems: 'center' }}>
-                <ActivityIndicator color="#3b82f6" />
-                <Text style={{ color: labelColor, marginTop: 8, fontSize: 12 }}>Loading budget...</Text>
+            <View style={{ borderColor, borderWidth: 1, borderRadius: 12, padding: 16, gap: 12 }}>
+                <Skeleton w={100} h={12} />
+                <View className="flex-row gap-2">
+                    {[0,1,2].map(i => (
+                        <View key={i} className="flex-1 rounded-xl p-3" style={{ gap: 6, backgroundColor: surfaceBg }}>
+                            <Skeleton w={40} h={8} />
+                            <Skeleton w={60} h={14} />
+                        </View>
+                    ))}
+                </View>
+                {[0,1,2,3,4].map(i => (
+                    <View key={i} style={{ gap: 6 }}>
+                        <View className="flex-row justify-between">
+                            <Skeleton w={80} h={9} />
+                            <Skeleton w={50} h={9} />
+                        </View>
+                        <Skeleton w='100%' h={6} />
+                    </View>
+                ))}
             </View>
         );
     }

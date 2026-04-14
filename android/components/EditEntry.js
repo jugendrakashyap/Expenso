@@ -4,6 +4,7 @@ import axios from 'axios';
 import { Ionicons } from '@expo/vector-icons';
 import useTheme from '../hooks/useTheme';
 import DatePickerField from './DatePickerField';
+import PaymentScreenshotReader from './PaymentScreenshotReader';
 
 const INCOME_SOURCES = ['Bhai', 'Papa', 'Renu', 'Sister', 'Other'];
 const EXPENSE_TYPES = ['Petrol', 'Ration', 'Vegetables', 'Home Rent', 'Home Essentials', 'Gas Cylinder', 'RO filter', 'Other'];
@@ -29,6 +30,7 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
     const [incomeOpen, setIncomeOpen] = useState(false);
     const [typeOpen, setTypeOpen] = useState(false);
     const [categoryOpen, setCategoryOpen] = useState(false);
+    const [scannerVisible, setScannerVisible] = useState(false);
 
     useEffect(() => {
         if (!entry) return;
@@ -62,6 +64,16 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
         }]);
         setExpense(''); setExpenseDate(''); setExpenseType(''); setExpenseCategory('');
         setTypeOpen(false); setCategoryOpen(false);
+    };
+
+    const handleScreenshotData = ({ amount: a, date: d, type: t, category: c }) => {
+        if (!a) return Alert.alert('Scan Result', 'Could not extract amount from screenshot.');
+        setExpenseRows(prev => [...prev, {
+            amount: a,
+            date: d || '',
+            type: t || 'Other',
+            category: c || 'Other',
+        }]);
     };
 
     const removeExpenseRow = (index) => {
@@ -123,6 +135,7 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
     );
 
     return (
+        <>
         <Modal
             transparent
             animationType='slide'
@@ -137,15 +150,29 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
 
                     <View className='flex-row justify-between items-center px-5 py-3 border-b border-gray-400/30'>
                         <Text className='text-lg font-bold text-blue-500'>Edit Entry</Text>
-                        <TouchableOpacity
-                            className='w-9 h-9 items-center justify-center rounded-full bg-gray-200/20'
-                            onPress={() => { setPopup(''); setVisible(false); }}
-                        >
-                            <Text className='text-2xl' style={{ color: theme.text }}>×</Text>
-                        </TouchableOpacity>
+                        <View className='flex-row items-center gap-2'>
+                            <TouchableOpacity
+                                className='flex-row items-center gap-1 px-3 py-1.5 rounded-lg'
+                                style={{ backgroundColor: isDark ? '#1e3a5f' : '#dbeafe' }}
+                                onPress={() => setScannerVisible(true)}
+                            >
+                                <Ionicons name='scan-outline' size={15} color='#3b82f6' />
+                                <Text className='text-blue-500 text-xs font-medium'>Scan</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                className='w-9 h-9 items-center justify-center rounded-full bg-gray-200/20'
+                                onPress={() => { setPopup(''); setVisible(false); }}
+                            >
+                                <Text className='text-2xl' style={{ color: theme.text }}>×</Text>
+                            </TouchableOpacity>
+                        </View>
                     </View>
 
-                    <ScrollView className='px-5 py-4' showsVerticalScrollIndicator={false} keyboardShouldPersistTaps='handled'>
+                    <ScrollView
+                        className='px-5 py-4'
+                        showsVerticalScrollIndicator={false}
+                        keyboardShouldPersistTaps='handled'
+                    >
                         <Text style={{ color: labelColor }} className='text-xs font-semibold uppercase tracking-wide mb-3'>Income</Text>
                         <View className='flex-row gap-3 mb-3'>
                             <View className='flex-1'>
@@ -283,5 +310,12 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
                 </View>
             </View>
         </Modal>
+
+        <PaymentScreenshotReader
+            visible={scannerVisible}
+            onClose={() => setScannerVisible(false)}
+            onDataExtracted={handleScreenshotData}
+        />
+        </>
     );
 }

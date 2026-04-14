@@ -1,4 +1,4 @@
-import { View, Text, FlatList, TouchableOpacity, StatusBar, ActivityIndicator, TextInput, ScrollView } from 'react-native'
+import { View, Text, FlatList, TouchableOpacity, StatusBar, Animated, TextInput, ScrollView, RefreshControl } from 'react-native'
 import { useEffect, useState, useMemo, useRef, useCallback } from 'react'
 import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios'
@@ -29,6 +29,7 @@ const Budget = () => {
     const [entry, setEntry] = useState(null);
     const [id, setId] = useState('');
     const [loading, setLoading] = useState(true);
+    const [refreshing, setRefreshing] = useState(false);
     const [popup, setPopup] = useState('');
     const [toastMsg, setToastMsg] = useState('');
     const [visible, setVisible] = useState(false);
@@ -43,6 +44,20 @@ const Budget = () => {
     const borderColor = isDark ? '#333' : '#e5e7eb';
     const surfaceBg = isDark ? '#272727' : '#f9fafb';
 
+    const pulse = useRef(new Animated.Value(0)).current;
+    useEffect(() => {
+        Animated.loop(
+            Animated.sequence([
+                Animated.timing(pulse, { toValue: 1, duration: 800, useNativeDriver: false }),
+                Animated.timing(pulse, { toValue: 0, duration: 800, useNativeDriver: false }),
+            ])
+        ).start();
+    }, []);
+    const shimmerBg = pulse.interpolate({ inputRange: [0, 1], outputRange: [isDark ? '#333' : '#e5e7eb', isDark ? '#444' : '#f3f4f6'] });
+    const Skeleton = ({ w, h = 10 }) => (
+        <Animated.View style={{ width: w, height: h, borderRadius: 4, backgroundColor: shimmerBg }} />
+    );
+
     const fetchEntries = useCallback(async () => {
         setLoading(true);
         try {
@@ -56,6 +71,12 @@ const Budget = () => {
     }, []);
 
     useEffect(() => { fetchEntries(); }, []);
+
+    const onRefresh = useCallback(async () => {
+        setRefreshing(true);
+        await fetchEntries();
+        setRefreshing(false);
+    }, [fetchEntries]);
 
     const onSuccess = useCallback((msg) => {
         setToastMsg(msg || 'Done!');
@@ -251,15 +272,44 @@ const Budget = () => {
             {popup === 'Toast' && <Toast setPopup={setPopup} toastMsg={toastMsg} visible={visible} />}
 
             {loading ? (
-                <View className='flex-1 items-center justify-center'>
-                    <ActivityIndicator size='large' color='#3b82f6' />
-                    <Text style={{ color: labelColor }} className='mt-3 text-sm'>Loading...</Text>
-                </View>
+                <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
+                    {/* Summary cards skeleton */}
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 4 }}>
+                        {[0,1,2,3,4,5].map(i => (
+                            <View key={i} style={{ width: 144, padding: 16, borderRadius: 12, borderWidth: 1, borderColor, marginRight: 12, gap: 8 }}>
+                                <Skeleton w={80} h={9} />
+                                <Skeleton w={100} h={20} />
+                                <Skeleton w='100%' h={4} />
+                            </View>
+                        ))}
+                    </ScrollView>
+                    {/* Filter box skeleton */}
+                    <View style={{ padding: 16, borderRadius: 12, borderWidth: 1, borderColor, backgroundColor: surfaceBg, gap: 12 }}>
+                        <Skeleton w='100%' h={36} />
+                        {[0,1,2].map(i => (
+                            <View key={i} style={{ flexDirection: 'row', gap: 8 }}>
+                                {[0,1,2,3].map(j => <Skeleton key={j} w={60} h={28} />)}
+                            </View>
+                        ))}
+                    </View>
+                    {/* Table rows skeleton */}
+                    <View style={{ borderRadius: 12, borderWidth: 1, borderColor, overflow: 'hidden' }}>
+                        <View style={{ flexDirection: 'row', padding: 12, backgroundColor: surfaceBg, gap: 8 }}>
+                            {[20, 80, 70, 60].map((w, i) => <Skeleton key={i} w={w} h={9} />)}
+                        </View>
+                        {[0,1,2,3,4,5,6,7].map(i => (
+                            <View key={i} style={{ flexDirection: 'row', padding: 14, gap: 8, borderTopWidth: 1, borderColor, backgroundColor: i % 2 === 0 ? theme.bg : surfaceBg }}>
+                                {[20, 80, 70, 60].map((w, j) => <Skeleton key={j} w={w} h={10} />)}
+                            </View>
+                        ))}
+                    </View>
+                </ScrollView>
             ) : (
                 <FlatList
                     data={pagedEntries}
                     keyExtractor={(item) => item._id}
                     contentContainerStyle={{ paddingBottom: 80 }}
+                    refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
                     ListHeaderComponent={
                         <View className='px-4 pt-4'>
                             {/* Summary cards */}

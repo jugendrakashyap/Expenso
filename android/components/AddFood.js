@@ -15,6 +15,8 @@ export default function AddFood({ setPopup, setToastMsg, visible, setVisible, ca
     const labelColor = isDark ? '#9ca3af' : '#6b7280';
     const surfaceBg = isDark ? '#2a2a2a' : '#f3f4f6';
 
+    const isItem = category === 'Item';
+
     const close = () => { setPopup(''); setVisible(false); };
 
     const addIngredient = () => {
@@ -76,6 +78,7 @@ export default function AddFood({ setPopup, setToastMsg, visible, setVisible, ca
                         />
 
                         {/* Ingredients */}
+                        {!isItem && (<>
                         <Text style={{ color: labelColor, fontSize: 11, fontWeight: '600', marginBottom: 8, textTransform: 'uppercase' }}>
                             Ingredients
                         </Text>
@@ -107,6 +110,7 @@ export default function AddFood({ setPopup, setToastMsg, visible, setVisible, ca
                                 <Ionicons name="add" size={20} color="#fff" />
                             </TouchableOpacity>
                         </View>
+                        </>)}
 
                         {/* Footer */}
                         <View style={{ flexDirection: 'row', gap: 12, marginBottom: 32 }}>

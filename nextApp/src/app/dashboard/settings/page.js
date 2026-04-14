@@ -2,7 +2,10 @@
 import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { toggleTheme } from '../../../redux/themeSlice';
+import { signOut } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 import PageHeader from '@/components/PageHeader';
+import { removeToken } from '../../lib/auth';
 
 const tabs = [
   { id: 'general', name: 'General', icon: '⚙️' },
@@ -17,6 +20,13 @@ const Settings = () => {
   const mode = useSelector((state) => state.theme.mode);
   const dispatch = useDispatch();
   const [activeTab, setActiveTab] = useState('general');
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    removeToken();
+    await signOut({ redirect: false });
+    router.replace('/login');
+  };
 
   const inputCls = { background: 'var(--input-bg)', color: 'var(--text)', borderColor: 'var(--border)' };
   const cardStyle = { background: 'var(--surface-muted)', borderColor: 'var(--border)' };
@@ -66,12 +76,24 @@ const Settings = () => {
           {activeTab === 'general' && (
             <div>
               <h2 className="text-xl font-semibold mb-5">General Settings</h2>
-              <div className="flex items-center justify-between p-4 border rounded-lg" style={cardStyle}>
+              <div className="flex items-center justify-between p-4 border rounded-lg mb-3" style={cardStyle}>
                 <h3 className="font-medium">Dark Mode</h3>
                 <div className="flex items-center gap-3">
                   <span className="text-sm" style={{ color: 'var(--text-muted)' }}>{mode === 'dark' ? 'On' : 'Off'}</span>
                   <Toggle checked={mode === 'dark'} onChange={() => dispatch(toggleTheme())} />
                 </div>
+              </div>
+              <div className="flex items-center justify-between p-4 border rounded-lg" style={{ ...cardStyle, borderColor: '#fca5a5' }}>
+                <div>
+                  <h3 className="font-medium text-red-500">Logout</h3>
+                  <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>Sign out from your account</p>
+                </div>
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-red-500 hover:bg-red-600 text-white text-sm font-medium transition-colors"
+                >
+                  <span>⎋</span> Logout
+                </button>
               </div>
             </div>
           )}
