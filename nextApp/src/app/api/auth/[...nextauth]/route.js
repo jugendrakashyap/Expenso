@@ -8,9 +8,9 @@ export const authOptions = {
             clientSecret: process.env.GOOGLE_CLIENT_SECRET,
             authorization: {
                 params: {
-                    scope: 'openid email profile https://www.googleapis.com/auth/contacts.readonly',
-                    access_type: 'offline',
                     prompt: 'consent',
+                    access_type: 'offline',
+                    response_type: 'code'
                 },
             },
         }),

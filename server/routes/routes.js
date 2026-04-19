@@ -4,6 +4,7 @@ const { home, addEntry, updateEntry, deleteEntry, getEntries, getInstallments, a
 const { addFood, updateFood, getFoods, getKitchenItems, toggleKitchenItem } = require("../controller/kitchen");
 const { learnings } = require("../controller/progress");
 const { addContact, getContacts } = require("../controller/contact");
+const { saveTimetable, getTimetables, fetchActivityLogs } = require("../controller/timetableController");
 const authMiddleware = require("../middleware/auth");
 
 route.get("/", home);
@@ -31,5 +32,9 @@ route.get("/installments", getInstallments);
 
 route.post("/contact", authMiddleware, addContact);
 route.get("/contacts", authMiddleware, getContacts);
+
+route.post("/timetable", saveTimetable);
+route.get("/timetables", getTimetables);
+route.get("/activity-logs", fetchActivityLogs);
 
 module.exports = route;
