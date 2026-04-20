@@ -4,11 +4,11 @@ import dynamic from 'next/dynamic';
 import PageHeader from '@/components/PageHeader';
 import { KitchenSkeleton } from '@/components/Skeleton';
 
-const EditFood = dynamic(() => import('@/components/EditFood'));
-const AddFood = dynamic(() => import('@/components/AddFood'));
+const EditFood = dynamic(() => import('@/components/kitchen/EditFood'));
+const AddFood = dynamic(() => import('@/components/kitchen/AddFood'));
 const Toast = dynamic(() => import('@/components/Toast'));
-const ViewIngredients = dynamic(() => import('@/components/ViewIngredients'));
-const Recipe = dynamic(() => import('@/components/Recipe'));
+const ViewIngredients = dynamic(() => import('@/components/kitchen/ViewIngredients'));
+const Recipe = dynamic(() => import('@/components/kitchen/Recipe'));
 
 const Kitchen = () => {
   const [loading, setLoading] = useState(true);

@@ -6,10 +6,10 @@ import PageHeader from '@/components/PageHeader';
 import { BudgetSkeleton } from '@/components/Skeleton';
 
 const Toast = dynamic(() => import('@/components/Toast'));
-const AddEntry = dynamic(() => import('@/components/AddEntry'));
-const ViewEntry = dynamic(() => import('@/components/ViewEntry'));
-const EditEntry = dynamic(() => import('@/components/EditEntry'));
-const DeleteEntry = dynamic(() => import('@/components/DeleteEntry'));
+const AddEntry = dynamic(() => import('@/components/budget/AddEntry'));
+const ViewEntry = dynamic(() => import('@/components/budget/ViewEntry'));
+const EditEntry = dynamic(() => import('@/components/budget/EditEntry'));
+const DeleteEntry = dynamic(() => import('@/components/budget/DeleteEntry'));
 
 const CATEGORIES = [
   { key: 'Petrol',         color: '#ca8a04' },

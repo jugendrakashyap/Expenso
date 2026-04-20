@@ -2,8 +2,8 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 
-import SkillList from '../../../components/SkillList';
-import SkillChapters from '../../../components/SkillChapters';
+import SkillList from '../../../components/study/SkillList';
+import SkillChapters from '../../../components/study/SkillChapters';
 import PageHeader from '@/components/PageHeader';
 import { StudySkeleton } from '@/components/Skeleton';
 
@@ -29,13 +29,6 @@ const Progress = () => {
     };
     fetchUsers();
   }, []);
-
-
-  console.log(skills)
-
-  useEffect(() => {
-
-  }, [skills])
 
   if (loading) return <StudySkeleton />;
 
