@@ -2,7 +2,7 @@
 
 const SkillChapters = ({ skill }) => {
   if (!skill) return (
-    <div className="rounded-xl shadow-sm border h-80 flex items-center justify-center" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+    <div className="h-full shadow-sm border flex items-center justify-center" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
       <div className="text-center">
         <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-3" style={{ background: 'var(--surface-muted)' }}>
           <svg className="w-7 h-7" style={{ color: 'var(--text-muted)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -15,7 +15,7 @@ const SkillChapters = ({ skill }) => {
   );
 
   return (
-    <div className="rounded-xl shadow-sm border px-8 py-6" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+    <div className="h-full overflow-y-auto shadow-sm border px-8 py-6" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
       <div className="flex items-center justify-between px-5 py-3 mb-4 rounded-lg" style={{ background: 'var(--surface-muted)' }}>
         <h2 className="text-xl font-bold">{skill.name}</h2>
         <span className="text-green-600 text-lg font-semibold">{skill.progress}%</span>
