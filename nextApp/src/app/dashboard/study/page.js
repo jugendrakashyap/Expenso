@@ -83,11 +83,10 @@ const Progress = () => {
             return (
               <li
                 key={skill._id}
-                className={`border rounded-full px-3 py-2 text-xs text-center cursor-pointer transition-colors ${
-                  isActive
+                className={`border rounded-full px-3 py-2 text-xs text-center cursor-pointer transition-colors ${isActive
                     ? 'bg-black/10 dark:bg-white/20'
                     : 'hover:bg-black/10 dark:hover:bg-white/10'
-                }`}
+                  }`}
                 style={{ borderColor: 'var(--border)' }}
                 onClick={() => !isActive && setSelectedSkill(skill)}
               >
@@ -99,8 +98,8 @@ const Progress = () => {
       </ul>
 
       <div className="flex-1 flex flex-row overflow-hidden">
-        <div 
-          className="flex flex-row border-r shrink-0" 
+        <div
+          className="flex flex-row border-r shrink-0"
           style={{ borderColor: 'var(--border)', width: sidebarVisible ? sidebarWidth : 0 }}
         >
           <div className="flex-1 overflow-hidden">

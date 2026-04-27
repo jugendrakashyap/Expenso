@@ -112,83 +112,85 @@ const Kitchen = () => {
   );
 
   return (
-    <div className="p-6">
+    <div className="">
       <PageHeader title="My Kitchen" />
 
-      {/* Kitchen Items */}
-      <div className={cardCls} style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-        <div className="flex justify-between items-center mb-4 pb-4 border-b" style={{ borderColor: 'var(--border)' }}>
-          <h3 className="text-lg font-semibold">Kitchen Items</h3>
-          <button
-            className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm transition-colors cursor-pointer"
-            onClick={() => { setPopup('addFood'); setCategory('Item'); }}
-          >
-            + Add Item
-          </button>
-        </div>
-
-        {/* Search */}
-        <div className="mb-5">
-          <input
-            type="text"
-            placeholder="Search items..."
-            className="border rounded-lg px-3 py-2 text-sm outline-none"
-            style={{ borderColor: 'var(--border)', background: 'var(--surface-muted)' }}
-            value={itemSearch}
-            onChange={e => setItemSearch(e.target.value)}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Available */}
-          <div className="rounded-lg border p-4" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
-            <h4 className="text-sm font-semibold mb-3" style={{ color: 'var(--text)' }}>✅ Available ({availableItems.length})</h4>
-            {availableItems.length ? (
-              <ul className="flex flex-wrap gap-2">
-                {availableItems.map(item => (
-                  <li
-                    key={item._id}
-                    onClick={() => toggleItem(item)}
-                    title="Click to mark unavailable"
-                    className="rounded-lg px-3 py-1.5 text-sm font-medium cursor-pointer transition-all"
-                    style={{ background: 'var(--surface-muted)', color: 'var(--text)', border: '1px solid var(--border)' }}
-                    onMouseEnter={e => { e.currentTarget.style.opacity = '0.6'; e.currentTarget.style.textDecoration = 'line-through'; }}
-                    onMouseLeave={e => { e.currentTarget.style.opacity = '1'; e.currentTarget.style.textDecoration = 'none'; }}
-                  >
-                    {item.itemName || item.name}
-                  </li>
-                ))}
-              </ul>
-            ) : <p className="text-xs" style={{ color: 'var(--text-muted)' }}>No available items</p>}
+      <div className="p-6">
+        {/* Kitchen Items */}
+        <div className={cardCls} style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+          <div className="flex justify-between items-center mb-4 pb-4 border-b" style={{ borderColor: 'var(--border)' }}>
+            <h3 className="text-lg font-semibold">Kitchen Items</h3>
+            <button
+              className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm transition-colors cursor-pointer"
+              onClick={() => { setPopup('addFood'); setCategory('Item'); }}
+            >
+              + Add Item
+            </button>
           </div>
 
-          {/* Unavailable */}
-          <div className="rounded-lg border p-4" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
-            <h4 className="text-sm font-semibold mb-3" style={{ color: 'var(--text-muted)' }}>❌ Unavailable ({unavailableItems.length})</h4>
-            {unavailableItems.length ? (
-              <ul className="flex flex-wrap gap-2">
-                {unavailableItems.map(item => (
-                  <li
-                    key={item._id}
-                    onClick={() => toggleItem(item)}
-                    title="Click to mark available"
-                    className="rounded-lg px-3 py-1.5 text-sm font-medium cursor-pointer transition-all"
-                    style={{ background: 'var(--surface-muted)', color: 'var(--text-muted)', border: '1px solid var(--border)', textDecoration: 'line-through' }}
-                    onMouseEnter={e => { e.currentTarget.style.color = 'var(--text)'; e.currentTarget.style.textDecoration = 'none'; e.currentTarget.style.borderColor = 'var(--text-muted)'; }}
-                    onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.textDecoration = 'line-through'; e.currentTarget.style.borderColor = 'var(--border)'; }}
-                  >
-                    {item.itemName || item.name}
-                  </li>
-                ))}
-              </ul>
-            ) : <p className="text-xs" style={{ color: 'var(--text-muted)' }}>No unavailable items</p>}
+          {/* Search */}
+          <div className="mb-5">
+            <input
+              type="text"
+              placeholder="Search items..."
+              className="border rounded-lg px-3 py-2 text-sm outline-none"
+              style={{ borderColor: 'var(--border)', background: 'var(--surface-muted)' }}
+              value={itemSearch}
+              onChange={e => setItemSearch(e.target.value)}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Available */}
+            <div className="rounded-lg border p-4" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
+              <h4 className="text-sm font-semibold mb-3" style={{ color: 'var(--text)' }}>✅ Available ({availableItems.length})</h4>
+              {availableItems.length ? (
+                <ul className="flex flex-wrap gap-2">
+                  {availableItems.map(item => (
+                    <li
+                      key={item._id}
+                      onClick={() => toggleItem(item)}
+                      title="Click to mark unavailable"
+                      className="rounded-lg px-3 py-1.5 text-sm font-medium cursor-pointer transition-all"
+                      style={{ background: 'var(--surface-muted)', color: 'var(--text)', border: '1px solid var(--border)' }}
+                      onMouseEnter={e => { e.currentTarget.style.opacity = '0.6'; e.currentTarget.style.textDecoration = 'line-through'; }}
+                      onMouseLeave={e => { e.currentTarget.style.opacity = '1'; e.currentTarget.style.textDecoration = 'none'; }}
+                    >
+                      {item.itemName || item.name}
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className="text-xs" style={{ color: 'var(--text-muted)' }}>No available items</p>}
+            </div>
+
+            {/* Unavailable */}
+            <div className="rounded-lg border p-4" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
+              <h4 className="text-sm font-semibold mb-3" style={{ color: 'var(--text-muted)' }}>❌ Unavailable ({unavailableItems.length})</h4>
+              {unavailableItems.length ? (
+                <ul className="flex flex-wrap gap-2">
+                  {unavailableItems.map(item => (
+                    <li
+                      key={item._id}
+                      onClick={() => toggleItem(item)}
+                      title="Click to mark available"
+                      className="rounded-lg px-3 py-1.5 text-sm font-medium cursor-pointer transition-all"
+                      style={{ background: 'var(--surface-muted)', color: 'var(--text-muted)', border: '1px solid var(--border)', textDecoration: 'line-through' }}
+                      onMouseEnter={e => { e.currentTarget.style.color = 'var(--text)'; e.currentTarget.style.textDecoration = 'none'; e.currentTarget.style.borderColor = 'var(--text-muted)'; }}
+                      onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.textDecoration = 'line-through'; e.currentTarget.style.borderColor = 'var(--border)'; }}
+                    >
+                      {item.itemName || item.name}
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className="text-xs" style={{ color: 'var(--text-muted)' }}>No unavailable items</p>}
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="flex gap-6 mb-6 mt-6">
-        <FoodSection title="Breakfast 🍳" list={breakfasts} cat="Breakfast" />
-        <FoodSection title="Food 🥞" list={foods} cat="Food" />
+        <div className="flex gap-6 mb-6 mt-6">
+          <FoodSection title="Breakfast 🍳" list={breakfasts} cat="Breakfast" />
+          <FoodSection title="Food 🥞" list={foods} cat="Food" />
+        </div>
       </div>
     </div>
   );

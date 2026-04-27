@@ -3,7 +3,6 @@ import { useState, useEffect } from 'react';
 import { signOut, useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
-import Image from 'next/image';
 import PageHeader from '../../components/PageHeader';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -95,16 +94,10 @@ const Dashboard = () => {
   const currentDay = new Date().toLocaleDateString('en-US', { weekday: 'long' });
   const initialDay = DAYS.includes(currentDay) ? currentDay : 'Monday';
   const [selectedDay, setSelectedDay] = useState(initialDay);
-  
+
   const [timetable, setTimetable] = useState(DEFAULT_TIMETABLE);
   const [isEditing, setIsEditing] = useState(false);
-  const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [activityLogs, setActivityLogs] = useState([]);
-  
-  const [userName, setUserName] = useState('Loading...');
-  const [userEmail, setUserEmail] = useState('');
-  const [userAvatar, setUserAvatar] = useState('https://ui-avatars.com/api/?name=User&background=random');
-  const { data: session } = useSession();
 
   const currentYear = new Date().getFullYear();
   const router = useRouter();
@@ -113,31 +106,6 @@ const Dashboard = () => {
     fetchTimetable();
     fetchLogs();
   }, []);
-
-  useEffect(() => {
-    if (session?.user) {
-      setUserName(session.user.name || 'User');
-      setUserEmail(session.user.email || '');
-      setUserAvatar(session.user.avatar || session.user.image || `https://ui-avatars.com/api/?name=${encodeURIComponent(session.user.name || 'User')}&background=random`);
-    } else {
-      const token = localStorage.getItem('token');
-      if (token) {
-        try {
-          const payloadBase64 = token.split('.')[1];
-          const payload = JSON.parse(atob(payloadBase64));
-          const name = payload.name || 'User';
-          if (payload.name) setUserName(name);
-          if (payload.email) setUserEmail(payload.email);
-          setUserAvatar(`https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random`);
-        } catch (e) {
-          console.error("Token decoding failed", e);
-        }
-      } else {
-        setUserName('Guest');
-        setUserAvatar(`https://ui-avatars.com/api/?name=Guest`);
-      }
-    }
-  }, [session]);
 
   const fetchTimetable = async () => {
     try {
@@ -160,7 +128,7 @@ const Dashboard = () => {
   const fallbackLocal = () => {
     const saved = localStorage.getItem('myTimetable');
     if (saved) {
-      try { setTimetable(JSON.parse(saved)); } catch (e) {}
+      try { setTimetable(JSON.parse(saved)); } catch (e) { }
     }
   };
 
@@ -186,7 +154,7 @@ const Dashboard = () => {
         day: selectedDay,
         slots: timetable[selectedDay]
       });
-      
+
       fetchLogs(); // refresh logs
     } catch (e) {
       console.error("Failed to save to database", e);
@@ -214,67 +182,7 @@ const Dashboard = () => {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <div className="border-b px-4 md:px-8 py-4 flex items-center" style={{ borderColor: 'var(--border)' }}>
-        <div className="flex justify-between items-center w-full">
-          <PageHeader title="Dashboard" />
-          <div className="flex items-center gap-3">
-            <button className="p-2 text-xl rounded-lg transition-colors hover:opacity-70">🔔</button>
-            <div className="relative">
-              <Image 
-                unoptimized
-                className="rounded-full border-2 cursor-pointer hover:opacity-80 transition-opacity object-cover" 
-                style={{ borderColor: 'var(--border)' }} 
-                src={userAvatar} 
-                width={40} height={40} alt="profile" 
-                onClick={() => setShowProfileMenu(!showProfileMenu)}
-              />
-              
-              {showProfileMenu && (
-                <>
-                  {/* Invisible overlay to catch clicks outside */}
-                  <div className="fixed inset-0 z-40" onClick={() => setShowProfileMenu(false)}></div>
-                  
-                  <div className="absolute right-0 mt-2 w-56 rounded-xl border shadow-xl z-50 overflow-hidden" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-                    <div className="px-4 py-3 border-b" style={{ borderColor: 'var(--border)' }}>
-                      <p className="text-sm font-bold text-gray-800 dark:text-gray-100">{userName}</p>
-                      <p className="text-xs text-gray-500 truncate">{userEmail}</p>
-                    </div>
-                    
-                    <div className="py-1">
-                      <a href="#" className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
-                        👤 My Profile
-                      </a>
-                      <a href="/dashboard/settings" className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
-                        ⚙️ Settings
-                      </a>
-                    </div>
-                    
-                    <div className="py-1 border-t" style={{ borderColor: 'var(--border)' }}>
-                      <button 
-                        onClick={() => {
-                          setShowProfileMenu(false);
-                          
-                          // If local token storage is used alongside next-auth, clear it just in case
-                          if (typeof window !== 'undefined') {
-                            localStorage.removeItem('token');
-                            localStorage.removeItem('user');
-                          }
-                          
-                          // Properly destroy the NextAuth session and redirect to login
-                          signOut({ callbackUrl: '/login' });
-                        }}
-                        className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
-                      >
-                        🚪 Logout
-                      </button>
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
+      <PageHeader title="Dashboard" />
 
       <div className="p-4 md:p-8">
         {/* Welcome */}
@@ -282,7 +190,7 @@ const Dashboard = () => {
           <h2 className="text-lg md:text-xl font-semibold mb-1">Welcome back 👋</h2>
           <p className="text-sm md:text-base" style={{ color: 'var(--text-muted)' }}>Here's what's happening with your finances today.</p>
         </div>
-        
+
         {/* Weekly Timetable */}
         <div className="mt-8 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
           <div className="flex items-center justify-between mb-4">
@@ -290,14 +198,14 @@ const Dashboard = () => {
               <span className="text-2xl">📅</span> Daily Timetable
             </h2>
             {isEditing ? (
-              <button 
+              <button
                 onClick={handleSave}
                 className="px-4 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:opacity-80 transition-opacity"
               >
                 Save Changes
               </button>
             ) : (
-              <button 
+              <button
                 onClick={() => setIsEditing(true)}
                 className="px-4 py-1.5 border rounded-lg text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
                 style={{ borderColor: 'var(--border)' }}
@@ -306,9 +214,9 @@ const Dashboard = () => {
               </button>
             )}
           </div>
-          
+
           <div className="border rounded-2xl overflow-hidden" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-            
+
             {/* Days Tabs (Scrollable on mobile) */}
             <div className="flex overflow-x-auto hide-scrollbar border-b" style={{ borderColor: 'var(--border)' }}>
               {DAYS.map(day => (
@@ -329,37 +237,37 @@ const Dashboard = () => {
                   <div key={idx} className="flex items-center gap-4 p-4 rounded-xl border hover:shadow-md transition-shadow relative overflow-hidden group" style={{ borderColor: 'var(--border)' }}>
                     {/* Color indicator strip */}
                     <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${item.color}`}></div>
-                    
+
                     {isEditing ? (
                       <div className="flex flex-1 flex-col md:flex-row gap-3">
                         <div className="flex items-center gap-2">
-                          <input 
-                            type="time" 
-                            value={item.startTime || ''} 
+                          <input
+                            type="time"
+                            value={item.startTime || ''}
                             onChange={(e) => updateItem(selectedDay, idx, 'startTime', e.target.value)}
                             className="bg-transparent border-b outline-none text-sm md:text-base font-bold focus:border-blue-500 transition-colors"
                             style={{ borderColor: 'var(--border)' }}
                           />
                           <span className="text-gray-400">to</span>
-                          <input 
-                            type="time" 
-                            value={item.endTime || ''} 
+                          <input
+                            type="time"
+                            value={item.endTime || ''}
                             onChange={(e) => updateItem(selectedDay, idx, 'endTime', e.target.value)}
                             className="bg-transparent border-b outline-none text-sm md:text-base font-bold focus:border-blue-500 transition-colors"
                             style={{ borderColor: 'var(--border)' }}
                           />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <input 
-                            type="text" 
-                            value={item.task} 
+                          <input
+                            type="text"
+                            value={item.task}
                             onChange={(e) => updateItem(selectedDay, idx, 'task', e.target.value)}
                             className="font-semibold text-sm md:text-base text-gray-800 dark:text-gray-100 bg-transparent border-b outline-none w-full pb-1 focus:border-blue-500 transition-colors"
                             style={{ borderColor: 'var(--border)' }}
                             placeholder="Task Description"
                           />
                         </div>
-                        <button 
+                        <button
                           onClick={() => deleteItem(selectedDay, idx)}
                           className="w-8 h-8 flex items-center justify-center rounded-full bg-red-100 text-red-600 hover:bg-red-200 transition-colors flex-shrink-0 self-end md:self-auto"
                           title="Delete slot"
@@ -371,7 +279,7 @@ const Dashboard = () => {
                       <div className="flex flex-col md:flex-row md:items-center gap-1 md:gap-4 w-full">
                         <div className="min-w-[170px] flex items-center gap-2">
                           <p className="font-bold text-sm md:text-base" style={{ color: 'var(--text)' }}>
-                            {item.startTime ? formatTime12h(item.startTime) : item.time} 
+                            {item.startTime ? formatTime12h(item.startTime) : item.time}
                             {item.endTime && <span className="text-gray-400 font-medium"> - {formatTime12h(item.endTime)}</span>}
                           </p>
                           {item.startTime && item.endTime && (
@@ -388,7 +296,7 @@ const Dashboard = () => {
                   </div>
                 ))}
               </div>
-              
+
               {isEditing && (
                 <button
                   onClick={() => addItem(selectedDay)}
@@ -399,37 +307,37 @@ const Dashboard = () => {
                 </button>
               )}
             </div>
-            
+
           </div>
         </div>
 
         {/* Activity Logs Widget */}
         <div className="mt-8 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
           <div className="flex items-center gap-2 mb-4">
-             <h2 className="text-xl font-bold flex items-center gap-2">
-               <span className="text-2xl">⚡</span> Recent Activity
-             </h2>
+            <h2 className="text-xl font-bold flex items-center gap-2">
+              <span className="text-2xl">⚡</span> Recent Activity
+            </h2>
           </div>
           <div className="border rounded-2xl overflow-hidden p-4 md:p-6" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-             {activityLogs.length > 0 ? (
-                <div className="space-y-4 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
-                   {activityLogs.map((log) => (
-                      <div key={log._id || Math.random()} className="flex gap-4 pb-4 border-b last:border-0 last:pb-0" style={{ borderColor: 'var(--border)' }}>
-                        <div className="mt-1.5 w-2.5 h-2.5 rounded-full bg-blue-500 flex-shrink-0 shadow-[0_0_8px_rgba(59,130,246,0.5)]"></div>
-                        <div className="flex-1">
-                          <div className="flex justify-between items-start">
-                            <p className="font-semibold text-sm text-gray-800 dark:text-gray-100">{log.action}</p>
-                            <p className="text-xs font-mono bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded text-gray-500">{log.module}</p>
-                          </div>
-                          {log.description && <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{log.description}</p>}
-                          <p className="text-xs text-gray-400 mt-2">{new Date(log.date).toLocaleString()}</p>
-                        </div>
+            {activityLogs.length > 0 ? (
+              <div className="space-y-4 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+                {activityLogs.map((log) => (
+                  <div key={log._id || Math.random()} className="flex gap-4 pb-4 border-b last:border-0 last:pb-0" style={{ borderColor: 'var(--border)' }}>
+                    <div className="mt-1.5 w-2.5 h-2.5 rounded-full bg-blue-500 flex-shrink-0 shadow-[0_0_8px_rgba(59,130,246,0.5)]"></div>
+                    <div className="flex-1">
+                      <div className="flex justify-between items-start">
+                        <p className="font-semibold text-sm text-gray-800 dark:text-gray-100">{log.action}</p>
+                        <p className="text-xs font-mono bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded text-gray-500">{log.module}</p>
                       </div>
-                   ))}
-                </div>
-             ) : (
-                <p className="text-center text-gray-500 py-8">Waiting for your first action...</p>
-             )}
+                      {log.description && <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{log.description}</p>}
+                      <p className="text-xs text-gray-400 mt-2">{new Date(log.date).toLocaleString()}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-center text-gray-500 py-8">Waiting for your first action...</p>
+            )}
           </div>
         </div>
 

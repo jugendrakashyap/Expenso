@@ -193,19 +193,20 @@ export default function FileManager() {
     return (
         <div className="flex flex-col h-screen" style={{ background: 'var(--bg)' }}>
             {/* Header */}
-            <div className="border-b h-16 px-6 flex items-center justify-between shrink-0" style={{ borderColor: 'var(--border)' }}>
-                <PageHeader title="File Manager 📂" />
-                <div className="flex gap-2">
-                    <button
-                        onClick={() => { setShowNewFolder(true); setShowNewFile(false); }}
-                        className="px-3 py-1.5 text-sm rounded-lg border transition-colors hover:bg-black/5 dark:hover:bg-white/10"
-                        style={{ borderColor: 'var(--border)' }}
-                    >+ Folder</button>
-                    <button
-                        onClick={() => { setShowNewFile(true); setShowNewFolder(false); }}
-                        className="px-3 py-1.5 text-sm rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors"
-                    >+ New File</button>
-                </div>
+            <div className="">
+                <PageHeader title="File Manager 📂">
+                    <div className="flex gap-2">
+                        <button
+                            onClick={() => { setShowNewFolder(true); setShowNewFile(false); }}
+                            className="px-3 py-1.5 text-sm rounded-lg border transition-colors hover:bg-black/5 dark:hover:bg-white/10"
+                            style={{ borderColor: 'var(--border)' }}
+                        >+ Folder</button>
+                        <button
+                            onClick={() => { setShowNewFile(true); setShowNewFolder(false); }}
+                            className="px-3 py-1.5 text-sm rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+                        >+ New File</button>
+                    </div>
+                </PageHeader>
             </div>
 
             <div className="flex flex-1 overflow-hidden">

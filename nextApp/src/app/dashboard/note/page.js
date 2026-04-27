@@ -1,8 +1,11 @@
 import React from 'react'
+import PageHeader from '@/components/PageHeader'
 
 function page() {
   return (
-    <div>Notes</div>
+    <div className="" >
+      <PageHeader title="Notes" />
+    </div>
   )
 }
 

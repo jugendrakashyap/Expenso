@@ -48,9 +48,10 @@ const Settings = () => {
   );
 
   return (
-    <div className="p-6 min-h-screen">
+    <div className="min-h-screen">
+      {/* header */}
       <PageHeader title="Settings" />
-      <div className="flex gap-6 mt-6">
+      <div className="flex px-6 gap-6 mt-6">
         {/* Tab nav */}
         <div className="w-56 shrink-0 rounded-xl border shadow-sm p-2" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
           {tabs.map(tab => (
