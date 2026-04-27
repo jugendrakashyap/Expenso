@@ -33,7 +33,6 @@ const updateEntry = async (req, res) => {
 const deleteEntry = async (req, res) => {
   try {
     const { id } = req.body;
-    console.log(id)
     await entryModel.findOneAndDelete({ _id: id });
     res.status(200).json({ message: "Entry deleted successfully!" });
   }
