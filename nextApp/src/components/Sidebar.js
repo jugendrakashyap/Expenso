@@ -2,10 +2,11 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import ExpensoLogo from './ExpensoLogo';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { toggleTheme } from '../redux/themeSlice';
 import { useSidebar } from './SidebarContext';
+import { Maximize, Minimize, Moon, Sun } from 'lucide-react';
 
 const menuItems = [
   { name: 'Dashboard', icon: '📊', path: '/dashboard' },
@@ -24,7 +25,22 @@ const Sidebar = () => {
   const dispatch = useDispatch();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isFullScreen, setIsFullScreen] = useState(false);
   const { width, collapsed, toggle, onDragStart } = useSidebar();
+
+useEffect(() => {
+  setIsFullScreen(!!document.fullscreenElement)
+}, [isFullScreen])
+
+  function fullScreenHandle(current) {
+    const next = !current;
+    setIsFullScreen(next);
+    if (next) {
+      document.documentElement.requestFullscreen();
+    } else {
+      document.exitFullscreen();
+    }
+  }
 
   const SidebarContent = ({ onLinkClick }) => (
     <div className="flex flex-col h-full overflow-hidden">
@@ -58,11 +74,10 @@ const Sidebar = () => {
                 href={item.path}
                 onClick={onLinkClick}
                 title={item.name}
-                className={`flex items-center px-3 py-2.5 text-sm rounded-xl transition-all duration-200 ${
-                  pathname === item.path
-                    ? 'bg-black/10 dark:bg-white/10 font-semibold border-l-4'
-                    : 'hover:bg-black/10 dark:hover:bg-white/10'
-                }`}
+                className={`flex items-center px-3 py-2.5 text-sm rounded-xl transition-all duration-200 ${pathname === item.path
+                  ? 'bg-black/10 dark:bg-white/10 font-semibold border-l-4'
+                  : 'hover:bg-black/10 dark:hover:bg-white/10'
+                  }`}
               >
                 <span className="text-lg shrink-0">{item.icon}</span>
                 <span className="ml-3 truncate">{item.name}</span>
@@ -72,13 +87,23 @@ const Sidebar = () => {
         </ul>
       </nav>
 
-      {/* Dark mode toggle */}
-      <div className="flex justify-between items-center px-4 py-4 shrink-0">
-        <p className="text-sm truncate">Dark Mode</p>
-        <label className="relative inline-flex items-center cursor-pointer shrink-0">
-          <input type="checkbox" className="sr-only peer" checked={mode === 'dark'} onChange={() => dispatch(toggleTheme())} />
-          <div className="w-10 h-5 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600" />
-        </label>
+      {/* Bottom Actions */}
+      <div className="flex justify-center items-center gap-6 px-4 py-4 shrink-0">
+        <button
+          onClick={() => fullScreenHandle(isFullScreen)}
+          title={isFullScreen ? "Exit Full Screen" : "Full Screen"}
+          className="p-2.5 rounded-xl hover:bg-black/10 dark:hover:bg-white/10 transition-all duration-200"
+        >
+          {isFullScreen ? <Minimize size={22} className="shrink-0" /> : <Maximize size={22} className="shrink-0" />}
+        </button>
+
+        <button
+          onClick={() => dispatch(toggleTheme())}
+          title={mode === 'dark' ? "Switch to Light Mode" : "Switch to Dark Mode"}
+          className="p-2.5 rounded-xl hover:bg-black/10 dark:hover:bg-white/10 transition-all duration-200"
+        >
+          {mode === 'dark' ? <Sun size={22} className="shrink-0" /> : <Moon size={22} className="shrink-0" />}
+        </button>
       </div>
     </div>
   );
@@ -124,7 +149,7 @@ const Sidebar = () => {
         }}
       >
         <div style={{ width, minWidth: width }} className="h-full">
-          <SidebarContent onLinkClick={() => {}} />
+          <SidebarContent onLinkClick={() => { }} />
         </div>
       </div>
 

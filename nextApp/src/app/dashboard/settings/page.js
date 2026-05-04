@@ -11,8 +11,6 @@ const tabs = [
   { id: 'general', name: 'General', icon: '⚙️' },
   { id: 'profile', name: 'Profile', icon: '👤' },
   { id: 'security', name: 'Security', icon: '🔒' },
-  { id: 'roles', name: 'Roles & Permissions', icon: '👥' },
-  { id: 'api', name: 'API Keys', icon: '🔑' },
   { id: 'notifications', name: 'Notifications', icon: '🔔' },
 ];
 
@@ -78,7 +76,10 @@ const Settings = () => {
             <div>
               <h2 className="text-xl font-semibold mb-5">General Settings</h2>
               <div className="flex items-center justify-between p-4 border rounded-lg mb-3" style={cardStyle}>
-                <h3 className="font-medium">Dark Mode</h3>
+                <div>
+                  <h3 className="font-medium">Dark Mode</h3>
+                  <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>Set your theme preference</p>
+                </div>
                 <div className="flex items-center gap-3">
                   <span className="text-sm" style={{ color: 'var(--text-muted)' }}>{mode === 'dark' ? 'On' : 'Off'}</span>
                   <Toggle checked={mode === 'dark'} onChange={() => dispatch(toggleTheme())} />
@@ -132,7 +133,7 @@ const Settings = () => {
                     <h3 className="font-medium">Two-Factor Authentication</h3>
                     <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Require TFA for admin access</p>
                   </div>
-                  <Toggle checked={true} onChange={() => {}} />
+                  <Toggle checked={true} onChange={() => { }} />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1.5">Session Timeout (minutes)</label>
@@ -164,72 +165,22 @@ const Settings = () => {
             </div>
           )}
 
-          {activeTab === 'roles' && (
-            <div>
-              <h2 className="text-xl font-semibold mb-5">Roles & Permissions</h2>
-              <div className="space-y-4">
-                {['Super Admin', 'Admin'].map(role => (
-                  <div key={role} className="border rounded-lg p-4" style={cardStyle}>
-                    <h3 className="font-medium mb-3">{role}</h3>
-                    <div className="grid grid-cols-2 gap-2 text-sm">
-                      {['Dashboard', 'Users', 'Rides', 'Payments', 'Reports', 'Settings'].map(perm => (
-                        <label key={perm} className="flex items-center gap-2 cursor-pointer">
-                          <input type="checkbox" className="accent-blue-600" defaultChecked={role === 'Super Admin' || ['Dashboard', 'Users', 'Rides', 'Payments'].includes(perm)} />
-                          {perm}
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'api' && (
-            <div>
-              <h2 className="text-xl font-semibold mb-5">API Keys</h2>
-              <div className="space-y-4">
-                <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm transition-colors">Generate New Key</button>
-                <div className="border rounded-lg overflow-hidden" style={{ borderColor: 'var(--border)' }}>
-                  <table className="w-full">
-                    <thead style={{ background: 'var(--surface-muted)', borderBottom: '1px solid var(--border)' }}>
-                      <tr>
-                        {['Key Name', 'Last Used', 'Actions'].map(h => (
-                          <th key={h} className="px-4 py-3 text-left text-xs font-semibold uppercase" style={{ color: 'var(--text-muted)' }}>{h}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td className="px-4 py-3 text-sm">Mobile App API</td>
-                        <td className="px-4 py-3 text-sm" style={{ color: 'var(--text-muted)' }}>2024-01-15 10:30</td>
-                        <td className="px-4 py-3">
-                          <button className="text-red-500 hover:underline text-sm">Revoke</button>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          )}
-
           {activeTab === 'notifications' && (
             <div>
               <h2 className="text-xl font-semibold mb-5">Notifications</h2>
               <div className="space-y-3">
-                {['New User Registration', 'Emergency/SOS Alerts', 'Payment Failures', 'Driver Verification', 'System Maintenance'].map((n, i) => (
+                {['Login Alert', 'New User Registration',].map((n, i) => (
                   <div key={i} className="flex items-center justify-between p-4 border rounded-lg" style={cardStyle}>
                     <div>
                       <h3 className="font-medium text-sm">{n}</h3>
-                      <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Email and SMS notifications</p>
+                      <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Email and Whatsapp message notifications</p>
                     </div>
                     <div className="flex gap-4 text-sm">
                       <label className="flex items-center gap-1.5 cursor-pointer">
                         <input type="checkbox" className="accent-blue-600" defaultChecked /> Email
                       </label>
                       <label className="flex items-center gap-1.5 cursor-pointer">
-                        <input type="checkbox" className="accent-blue-600" /> SMS
+                        <input type="checkbox" className="accent-blue-600" /> Whatsapp
                       </label>
                     </div>
                   </div>

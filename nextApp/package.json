@@ -2,8 +2,11 @@
   "name": "Expenso",
   "version": "0.1.0",
   "private": true,
+  "main": "electron/main.js",
   "scripts": {
-    "dev": "next dev --turbopack",
+    "web": "next dev",
+    "desktop": "wait-on http://localhost:3000 && electron .",
+    "dev": "concurrently \"npm run web\" \"npm run desktop\"",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"

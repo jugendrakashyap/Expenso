@@ -6,6 +6,7 @@ const { learnings } = require("../controller/progress");
 const { addContact, getContacts } = require("../controller/contact");
 const { saveTimetable, getTimetables, fetchActivityLogs } = require("../controller/timetableController");
 const authMiddleware = require("../middleware/auth");
+const { getNotes, addNote, updateNote, deleteNote } = require("../controller/addNote");
 
 route.get("/", home);
 route.post("/auth/signup", signup);
@@ -36,5 +37,10 @@ route.get("/contacts", authMiddleware, getContacts);
 route.post("/timetable", saveTimetable);
 route.get("/timetables", getTimetables);
 route.get("/activity-logs", fetchActivityLogs);
+
+route.get("/notes", getNotes);
+route.post("/note", addNote);
+route.put("/note/:id", updateNote);
+route.delete("/note/:id", deleteNote);
 
 module.exports = route;
