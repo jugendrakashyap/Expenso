@@ -11,8 +11,6 @@ export default function ForgotPasswordPage() {
     const [error, setError] = useState('')
     const [sent, setSent] = useState(false)
 
-    const [sent, setSent] = useState(false)
-
     const handleSubmit = async (e) => {
         e.preventDefault()
         setError('')
