@@ -47,13 +47,13 @@ useEffect(() => {
     <div className="flex flex-col h-full overflow-hidden">
       {/* Logo + toggle */}
       <div className="flex items-center justify-between px-4 py-4 shrink-0">
-        <div className="flex items-center gap-3 min-w-0">
+        <Link href="/" className="flex items-center gap-3 min-w-0 hover:opacity-80 transition-opacity">
           <ExpensoLogo size={36} />
           <div className="min-w-0">
             <span className="text-base font-bold tracking-tight truncate block">Expenso</span>
             <p className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>Personal Space</p>
           </div>
-        </div>
+        </Link>
         <button
           onClick={toggle}
           className="shrink-0 p-1.5 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition-colors"

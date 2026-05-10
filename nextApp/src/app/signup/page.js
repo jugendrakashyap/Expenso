@@ -59,25 +59,27 @@ export default function SignupPage() {
     }
 
     const field = (key, label, type = 'text', placeholder = '') => (
-        <div>
+        <div className="w-full">
             <label className="block text-sm font-semibold mb-1" style={{ color: 'var(--text)' }}>{label}</label>
             <input
                 type={type}
                 placeholder={placeholder}
                 value={formData[key]}
                 onChange={(e) => setFormData({ ...formData, [key]: e.target.value })}
-                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#00B359] focus:border-transparent outline-none transition placeholder:text-gray-400"
+                className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#00B359] focus:border-transparent outline-none transition placeholder:text-gray-400"
             />
             {errors[key] && <p className="text-red-500 text-xs mt-1">{errors[key]}</p>}
         </div>
     )
 
     return (
-        <div className="w-full min-h-screen flex items-center justify-center p-6" style={{ background: 'var(--bg)' }}>
-            <div className="max-w-md w-full rounded-[2rem] shadow-xl p-10 border" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-                <div className="flex flex-col items-center mb-8">
-                    <ExpensoLogo size={56} />
-                    <h1 className="text-2xl font-bold mt-3">Expenso</h1>
+        <div className="w-full min-h-screen flex flex-col items-center justify-center py-6 px-4 sm:px-6 overflow-y-auto" style={{ background: 'var(--bg)' }}>
+            <div className="max-w-lg w-full rounded-[2rem] shadow-xl p-6 sm:p-8 border my-auto" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+                <div className="flex flex-col items-center mb-6">
+                    <Link href="/" className="flex flex-col items-center hover:opacity-80 transition-opacity">
+                        <ExpensoLogo size={44} />
+                        <h1 className="text-2xl font-bold mt-2 text-[color:var(--text)]">Expenso</h1>
+                    </Link>
                     <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>Create your account to get started.</p>
                 </div>
 
@@ -85,7 +87,7 @@ export default function SignupPage() {
                 <button
                     onClick={handleGoogle}
                     disabled={googleLoading}
-                    className="w-full flex items-center justify-center gap-3 py-3 rounded-lg border font-medium mb-6 hover:bg-gray-50 transition"
+                    className="w-full flex items-center cursor-pointer justify-center gap-3 py-2.5 rounded-xl border font-medium mb-5 hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.98] transition-all"
                     style={{ borderColor: 'var(--border)', color: 'var(--text)' }}
                 >
                     <svg width="20" height="20" viewBox="0 0 48 48">
@@ -97,31 +99,35 @@ export default function SignupPage() {
                     {googleLoading ? 'Redirecting...' : 'Continue with Google'}
                 </button>
 
-                <div className="flex items-center gap-3 mb-6">
+                <div className="flex items-center gap-3 mb-5">
                     <div className="flex-1 h-px" style={{ background: 'var(--border)' }} />
                     <span className="text-xs" style={{ color: 'var(--text-muted)' }}>or sign up with email</span>
                     <div className="flex-1 h-px" style={{ background: 'var(--border)' }} />
                 </div>
 
                 <form className="space-y-4" onSubmit={handleSubmit}>
-                    {field('name', 'Full Name', 'text', 'John Doe')}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {field('name', 'Full Name', 'text', 'John Doe')}
+                        {field('phone', 'Phone Number', 'tel', '+91 9876543210')}
+                    </div>
                     {field('email', 'Email Address', 'email', 'name@example.com')}
-                    {field('phone', 'Phone Number', 'tel', '+91 9876543210')}
-                    {field('password', 'Password', 'password', '••••••••')}
-                    {field('confirmPassword', 'Confirm Password', 'password', '••••••••')}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {field('password', 'Password', 'password', '••••••••')}
+                        {field('confirmPassword', 'Confirm Password', 'password', '••••••••')}
+                    </div>
 
                     {serverError && <p className="text-red-500 text-sm text-center">{serverError}</p>}
 
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full bg-[#00B359] text-white font-bold py-4 rounded-xl hover:bg-green-600 transition shadow-lg shadow-green-100 mt-2 disabled:opacity-60"
+                        className="w-full bg-[#00B359] text-white font-bold py-3.5 rounded-xl hover:bg-green-600 transition shadow-[0_4px_14px_0_rgba(0,179,89,0.39)] hover:shadow-[0_6px_20px_rgba(0,179,89,0.23)] mt-2 disabled:opacity-60"
                     >
                         {loading ? 'Creating account...' : 'Create Account'}
                     </button>
                 </form>
 
-                <div className="mt-8 text-center text-sm">
+                <div className="mt-6 text-center text-sm">
                     <span style={{ color: 'var(--text-muted)' }}>Already have an account? </span>
                     <Link href="/login" className="text-[#7030A0] font-bold hover:underline">Login</Link>
                 </div>

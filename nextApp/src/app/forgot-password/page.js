@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import axios from 'axios'
+import Link from 'next/link'
 import ExpensoLogo from '@/components/ExpensoLogo'
 
 export default function ForgotPasswordPage() {
@@ -10,11 +11,7 @@ export default function ForgotPasswordPage() {
     const [error, setError] = useState('')
     const [sent, setSent] = useState(false)
 
-    const inputStyle = {
-        width: '100%', padding: '12px 16px', borderRadius: '10px',
-        border: '1px solid var(--border)', background: 'var(--input-bg)',
-        color: 'var(--text)', fontSize: '14px', outline: 'none',
-    }
+    const [sent, setSent] = useState(false)
 
     const handleSubmit = async (e) => {
         e.preventDefault()
@@ -33,54 +30,56 @@ export default function ForgotPasswordPage() {
     }
 
     return (
-        <div style={{ flex: 1, minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', background: 'var(--bg)' }}>
-            <div style={{ width: '100%', maxWidth: '420px', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '20px', padding: '40px 36px', boxShadow: '0 8px 32px rgba(0,0,0,0.08)' }}>
+        <div className="w-full min-h-screen flex items-center justify-center p-4 py-12 sm:p-6" style={{ background: 'var(--bg)' }}>
+            <div className="max-w-md w-full rounded-[2rem] shadow-xl p-8 sm:p-10 border my-auto" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
 
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '28px' }}>
-                    <ExpensoLogo size={52} />
-                    <h1 style={{ fontSize: '20px', fontWeight: 700, marginTop: '12px', color: 'var(--text)' }}>Forgot Password</h1>
-                    <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '4px', textAlign: 'center' }}>
+                <div className="flex flex-col items-center mb-8">
+                    <Link href="/" className="flex flex-col items-center hover:opacity-80 transition-opacity">
+                        <ExpensoLogo size={52} />
+                        <h1 className="text-2xl font-bold mt-3 text-[color:var(--text)]">Forgot Password</h1>
+                    </Link>
+                    <p className="text-sm mt-1 text-center" style={{ color: 'var(--text-muted)' }}>
                         Enter your email and we'll send you a reset link.
                     </p>
                 </div>
 
                 {sent ? (
-                    <div style={{ textAlign: 'center' }}>
-                        <div style={{ fontSize: '40px', marginBottom: '12px' }}>📧</div>
-                        <p style={{ color: '#00B359', fontWeight: 600, marginBottom: '8px' }}>{message}</p>
-                        <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Check your inbox and click the link to reset your password.</p>
-                        <a href="/login" style={{ display: 'inline-block', marginTop: '24px', color: '#7030A0', fontWeight: 700, fontSize: '14px', textDecoration: 'none' }}>
+                    <div className="text-center">
+                        <div className="text-5xl mb-4">📧</div>
+                        <p className="text-[#00B359] font-bold mb-2">{message}</p>
+                        <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Check your inbox and click the link to reset your password.</p>
+                        <Link href="/login" className="inline-block mt-6 text-[#7030A0] font-bold text-sm hover:underline">
                             ← Back to Login
-                        </a>
+                        </Link>
                     </div>
                 ) : (
-                    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                        <div>
-                            <label style={{ display: 'block', fontSize: '13px', fontWeight: 500, color: 'var(--text)', marginBottom: '6px' }}>Email Address</label>
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                        <div className="w-full">
+                            <label className="block text-sm font-semibold mb-1" style={{ color: 'var(--text)' }}>Email Address</label>
                             <input
                                 type="email"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 placeholder="name@example.com"
-                                style={inputStyle}
-                                onFocus={e => e.target.style.borderColor = '#00B359'}
-                                onBlur={e => e.target.style.borderColor = 'var(--border)'}
+                                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#00B359] focus:border-transparent outline-none transition placeholder:text-gray-400"
                             />
                         </div>
 
-                        {error && <p style={{ color: '#ef4444', fontSize: '13px', textAlign: 'center' }}>{error}</p>}
+                        {error && <p className="text-red-500 text-sm text-center">{error}</p>}
 
                         <button
                             type="submit"
                             disabled={loading}
-                            style={{ width: '100%', padding: '12px', borderRadius: '10px', background: '#00B359', color: '#fff', fontWeight: 600, fontSize: '15px', border: 'none', cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1 }}
+                            className="w-full bg-[#00B359] text-white font-bold py-3.5 rounded-xl hover:bg-green-600 transition shadow-[0_4px_14px_0_rgba(0,179,89,0.39)] hover:shadow-[0_6px_20px_rgba(0,179,89,0.23)] mt-2 disabled:opacity-60"
                         >
                             {loading ? 'Sending...' : 'Send Reset Link'}
                         </button>
 
-                        <a href="/login" style={{ textAlign: 'center', fontSize: '13px', color: 'var(--text-muted)', textDecoration: 'none' }}>
-                            ← Back to Login
-                        </a>
+                        <div className="mt-6 text-center text-sm">
+                            <Link href="/login" className="text-sm hover:underline" style={{ color: 'var(--text-muted)' }}>
+                                ← Back to Login
+                            </Link>
+                        </div>
                     </form>
                 )}
             </div>
