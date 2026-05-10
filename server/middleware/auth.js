@@ -10,6 +10,7 @@ const authMiddleware = (req, res, next) => {
     try {
         const decoded = jwt.verify(token, process.env.SECRET_KEY);
         req.userId = decoded.id || decoded._id;
+        req.user = decoded;
         if (!req.userId)
             return res.status(401).json({ message: 'Invalid token: missing user id. Please login again.' });
         next();

@@ -8,7 +8,8 @@ const home = (req, res) => {
 const addEntry = async (req, res) => {
   try {
     const { amount, date, incomeSource, expenses } = req.body;
-    const entry = new entryModel({ amount, date, incomeSource, expenses });
+    const userEmail = req.user.email;
+    const entry = new entryModel({ amount, date, incomeSource, expenses, userEmail });
     await entry.save();
     res.status(201).json({ message: "Entry added successfuly!" });
   }
@@ -21,7 +22,7 @@ const addEntry = async (req, res) => {
 const updateEntry = async (req, res) => {
   try {
     const { id, amount, date, incomeSource, expenses } = req.body;
-    await entryModel.findOneAndUpdate({ _id: id }, { $set: { amount, date, incomeSource, expenses } });
+    await entryModel.findOneAndUpdate({ _id: id, userEmail: req.user.email }, { $set: { amount, date, incomeSource, expenses } });
     res.status(200).json({ message: "Entry updated successfully!" });
   }
   catch (err) {
@@ -33,7 +34,7 @@ const updateEntry = async (req, res) => {
 const deleteEntry = async (req, res) => {
   try {
     const { id } = req.body;
-    await entryModel.findOneAndDelete({ _id: id });
+    await entryModel.findOneAndDelete({ _id: id, userEmail: req.user.email });
     res.status(200).json({ message: "Entry deleted successfully!" });
   }
   catch (err) {
@@ -44,7 +45,7 @@ const deleteEntry = async (req, res) => {
 
 const getEntries = async (req, res) => {
   try {
-    const entries = await entryModel.find().sort({ date: -1 });
+    const entries = await entryModel.find({ userEmail: req.user.email }).sort({ date: -1 });
     res.status(200).json(entries);
   } catch (err) {
     console.log(err);

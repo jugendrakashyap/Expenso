@@ -107,3 +107,64 @@ export const ContactsSkeleton = () => (
     </table>
   </div>
 );
+
+export const MoneySplitSkeleton = () => (
+  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {Array(6).fill(0).map((_, i) => (
+      <div key={i} className="p-5 rounded-2xl border" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+        <div className="flex items-start justify-between mb-4">
+          <div className="flex items-center gap-3">
+            <S className="w-12 h-12 rounded-full" />
+            <div>
+              <S className="h-6 w-32 mb-1" />
+              <S className="h-3 w-16" />
+            </div>
+          </div>
+        </div>
+        <div className="pt-4 mt-4 border-t" style={{ borderColor: 'var(--border)' }}>
+          <div className="flex justify-between items-center">
+            <S className="h-4 w-32" />
+            <S className="h-5 w-16" />
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+export const MoneySplitGroupSkeleton = () => (
+  <div className="p-2 lg:p-6">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+      <div className="lg:col-span-2 space-y-4">
+        <S className="h-7 w-32 mb-4" />
+        {Array(4).fill(0).map((_, i) => (
+          <div key={i} className="flex items-center justify-between p-4 rounded-xl border" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+             <div className="flex items-center gap-4">
+               <S className="w-10 h-10 rounded-full" />
+               <div>
+                 <S className="h-5 w-40 mb-1" />
+                 <S className="h-3 w-48" />
+               </div>
+             </div>
+             <div className="flex flex-col items-end gap-1">
+                <S className="h-3 w-20" />
+                <S className="h-5 w-16" />
+             </div>
+          </div>
+        ))}
+      </div>
+      <div className="space-y-4">
+        <S className="h-7 w-48 mb-4" />
+        <div className="p-5 rounded-2xl border" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+           <S className="h-5 w-3/4 mb-4" />
+           {Array(3).fill(0).map((_, i) => (
+             <div key={i} className="flex justify-between p-3 rounded-lg border mb-2" style={{ borderColor: 'var(--border)' }}>
+                <S className="h-4 w-1/2" />
+                <S className="h-4 w-16" />
+             </div>
+           ))}
+        </div>
+      </div>
+    </div>
+  </div>
+);

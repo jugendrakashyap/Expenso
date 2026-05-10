@@ -16,7 +16,7 @@ function formatDateForInput(dateStr) {
   ].join('-');
 }
 
-export default function EditEntry({ setPopup, onSuccess, id, setId, entry }) {
+export default function EditEntry({ setPopup, onSuccess, id, setId, entry, getHeaders }) {
   const [amount, setAmount] = useState(entry.amount);
   const [date, setDate] = useState(formatDateForInput(entry.date));
   const [incomeSource, setIncomeSource] = useState(entry.incomeSource);
@@ -49,7 +49,7 @@ export default function EditEntry({ setPopup, onSuccess, id, setId, entry }) {
     try {
       const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/update-entry`, {
         id, amount, date, incomeSource, expenses,
-      });
+      }, getHeaders ? getHeaders() : {});
       setId('');
       onSuccess(res.data.message);
     } catch (err) {

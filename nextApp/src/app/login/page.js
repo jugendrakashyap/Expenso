@@ -16,11 +16,17 @@ export default function LoginPage() {
     const [googleLoading, setGoogleLoading] = useState(false)
 
     useEffect(() => {
-        if (status === 'authenticated' && session?.appToken) {
+        // If we have an appToken from NextAuth, use it
+        if (session?.appToken) {
             setToken(session.appToken)
             router.replace('/dashboard')
         }
-    }, [session, status])
+        // If we are authenticated but have no appToken, it means Google login failed
+        else if (status === 'authenticated' && !session?.appToken) {
+            setError('Google login failed. Please try again or use email login.');
+            setGoogleLoading(false);
+        }
+    }, [session, status, router])
 
     const handleSubmit = async (e) => {
         e.preventDefault()

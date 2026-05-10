@@ -278,6 +278,7 @@ export default function ContactsPage() {
   const [selected, setSelected] = useState(null);
   const [photosContact, setPhotosContact] = useState(null);
   const [syncMsg, setSyncMsg] = useState('');
+  const [needsReauth, setNeedsReauth] = useState(false);
   const { data: session, status } = useSession();
   const router = useRouter();
   const isAuthed = status === 'authenticated' || !!getToken();
@@ -290,31 +291,31 @@ export default function ContactsPage() {
 
   const fetchContacts = async () => {
     setLoading(true);
+    setNeedsReauth(false);
     try {
-      const token = getToken();
-      if (!token && status !== 'authenticated') {
+      if (status !== 'authenticated' && !getToken()) {
         setLoading(false);
         return;
       }
-      const appToken = token || session?.appToken;
-      console.log('[contacts] token exists:', !!appToken, '| first 30 chars:', appToken?.slice(0, 30));
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-      const res = await fetch(`${apiUrl}/contacts`, {
-        headers: { Authorization: `Bearer ${appToken}` },
-      });
-      if (!res.ok) {
-        const err = await res.json();
-        console.error('[contacts] server error:', err);
-        throw new Error(err.message || 'Failed');
-      }
+      // Call the Next.js API route — it fetches live from Google People API
+      const res = await fetch('/api/contacts');
       const data = await res.json();
+
+      if (!res.ok) {
+        if (data.error === 'REAUTH_REQUIRED') {
+          setNeedsReauth(true);
+          return;
+        }
+        throw new Error(data.error || 'Failed to load contacts');
+      }
+
       setContacts(data);
       setSyncMsg(`✓ ${data.length} contacts loaded`);
     } catch (err) {
       setSyncMsg(`✗ ${err.message}`);
     } finally {
       setLoading(false);
-      setTimeout(() => setSyncMsg(''), 3000);
+      setTimeout(() => setSyncMsg(''), 4000);
     }
   };
 
@@ -348,6 +349,25 @@ export default function ContactsPage() {
     </div>
   );
 
+  if (needsReauth) return (
+    <div className="flex flex-col items-center justify-center min-h-screen gap-5 px-6 text-center">
+      <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ background: 'rgba(66,133,244,0.12)' }}>
+        <svg viewBox="0 0 48 48" width="36" height="36"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.29-8.16 2.29-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      </div>
+      <div>
+        <p className="text-lg font-bold mb-1">Google Contacts Permission Required</p>
+        <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Sign out and sign back in with Google to grant access to your contacts.</p>
+      </div>
+      <button
+        onClick={() => signOut({ callbackUrl: '/login' })}
+        className="px-6 py-2.5 rounded-xl text-sm font-semibold hover:opacity-90 transition-opacity"
+        style={{ background: '#4285F4', color: '#fff' }}
+      >
+        Sign out &amp; Reconnect with Google
+      </button>
+    </div>
+  );
+
   return (
     <div className="min-h-screen">
       <div className="">
@@ -361,7 +381,7 @@ export default function ContactsPage() {
                 value={search}
                 onChange={e => setSearch(e.target.value)}
               />
-              <button onClick={fetchContacts} className="px-3 py-2 rounded-lg text-sm font-medium hover:opacity-80" style={{ background: '#4285F4', color: '#fff' }}>Refresh</button>
+
             </div>
           </PageHeader>
         {syncMsg && <p className={`text-xs px-6 pb-2 ${syncMsg.startsWith('✓') ? 'text-green-600' : 'text-red-500'}`}>{syncMsg}</p>}

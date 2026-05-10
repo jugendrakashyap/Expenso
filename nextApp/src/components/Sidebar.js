@@ -14,6 +14,7 @@ const menuItems = [
   { name: 'My Budget', icon: '💰', path: '/dashboard/budget' },
   { name: 'My Kitchen', icon: '👨‍🍳', path: '/dashboard/kitchen' },
   { name: 'Contacts', icon: '👤', path: '/dashboard/contacts' },
+  { name: 'Money Split', icon: '💱', path: '/dashboard/moneySplit' },
   { name: 'Calendar', icon: '📆', path: '/dashboard/calender' },
   { name: 'Note', icon: '📝', path: '/dashboard/note' },
   { name: 'File Manager', icon: '📂', path: '/dashboard/files' },

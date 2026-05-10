@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 
 const kitchenItemSchema = new mongoose.Schema({
+    userEmail: { type: String, index: true },
     itemName: { type: String },
     availability: { type: Boolean }
 })

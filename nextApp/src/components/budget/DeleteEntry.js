@@ -1,8 +1,8 @@
 import axios from 'axios';
 
-export default function DeleteEntry({ setPopup, id, setId, onSuccess }) {
+export default function DeleteEntry({ setPopup, id, setId, onSuccess, getHeaders }) {
   const deleteEntry = async () => {
-    await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/delete`, { id })
+    await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/delete`, { id }, getHeaders ? getHeaders() : {})
       .then(res => { setId(''); onSuccess(res.data.message); })
       .catch(err => { setId(''); onSuccess(err.message); });
   };

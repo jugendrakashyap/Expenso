@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { useSession } from 'next-auth/react';
 import PageHeader from '@/components/PageHeader';
 import { KitchenSkeleton } from '@/components/Skeleton';
 
@@ -21,26 +22,39 @@ const Kitchen = () => {
   const [items, setItems] = useState([]);
   const [itemSearch, setItemSearch] = useState('');
 
-  useEffect(() => {
-    const fetchData = async () => {
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/foods`)
-        .then(async (res) => {
-          const data = await res.json();
-          setBreakfasts(data.filter(item => item.category === 'Breakfast'));
-          setFoods(data.filter(item => item.category === 'Food'));
-        })
-        .catch(err => console.error(err));
+  const { data: session } = useSession();
 
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/kitchen-items`)
-        .then(async (res) => {
-          const data = await res.json();
-          setItems(data);
-        })
-        .catch(err => console.error(err))
-        .finally(() => setTimeout(() => setLoading(false), 200));
-    };
-    fetchData();
-  }, []);
+  const getHeaders = () => {
+    let token = session?.appToken || session?.accessToken || null;
+    if (!token && typeof window !== 'undefined') {
+      token = localStorage.getItem('token');
+    }
+    return { Authorization: `Bearer ${token}` };
+  };
+
+  const fetchData = async () => {
+    setLoading(true);
+    const headers = getHeaders();
+    try {
+      const [foodsRes, itemsRes] = await Promise.all([
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/foods`, { headers }),
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/kitchen-items`, { headers }),
+      ]);
+      const foodsData = await foodsRes.json();
+      const itemsData = await itemsRes.json();
+      setBreakfasts(foodsData.filter(item => item.category === 'Breakfast'));
+      setFoods(foodsData.filter(item => item.category === 'Food'));
+      setItems(itemsData);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setTimeout(() => setLoading(false), 200);
+    }
+  };
+
+  useEffect(() => {
+    if (session !== undefined) fetchData();
+  }, [session]);
 
   const filteredItems = items.filter(item =>
     (item.itemName || item.name || '').toLowerCase().includes(itemSearch.toLowerCase())
@@ -50,7 +64,10 @@ const Kitchen = () => {
   const unavailableItems = filteredItems.filter(i => !i.availability);
 
   const toggleItem = async (item) => {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/kitchen-item/${item._id}/toggle`, { method: 'PATCH' });
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/kitchen-item/${item._id}/toggle`, {
+      method: 'PATCH',
+      headers: getHeaders(),
+    });
     if (!res.ok) return;
     const updated = await res.json();
     setItems(prev => prev.map(i => i._id === updated._id ? updated : i));
@@ -62,8 +79,8 @@ const Kitchen = () => {
     switch (popup) {
       case 'ViewIngredients': return <ViewIngredients setPopup={setPopup} items={items} breakfast={breakfasts[foodIndex]} food={foods[foodIndex]} category={category} />;
       case 'Recipe': return <Recipe setPopup={setPopup} recipe={breakfasts[foodIndex].recipe} />;
-      case 'EditFood': return <EditFood setPopup={setPopup} setToastMsg={setToastMsg} category={category} breakfasts={breakfasts} foods={foods} foodIndex={foodIndex} />;
-      case 'addFood': return <AddFood setPopup={setPopup} setToastMsg={setToastMsg} category={category} />;
+      case 'EditFood': return <EditFood setPopup={setPopup} setToastMsg={setToastMsg} category={category} breakfasts={breakfasts} foods={foods} foodIndex={foodIndex} getHeaders={getHeaders} />;
+      case 'addFood': return <AddFood setPopup={setPopup} setToastMsg={setToastMsg} category={category} getHeaders={getHeaders} onSuccess={fetchData} />;
       case 'Toast': return <Toast setPopup={setPopup} toastMsg={toastMsg} />;
       default: return null;
     }
@@ -192,6 +209,8 @@ const Kitchen = () => {
           <FoodSection title="Food 🥞" list={foods} cat="Food" />
         </div>
       </div>
+
+      {popup === 'Toast' && <Toast setPopup={setPopup} toastMsg={toastMsg} />}
     </div>
   );
 };

@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 
 const foodSchema = new mongoose.Schema({
+    userEmail: { type: String, index: true },
     category: {type: String},
     foodName: { type: String },
     ingredients: { type: Array },

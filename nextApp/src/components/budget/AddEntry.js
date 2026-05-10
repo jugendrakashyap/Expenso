@@ -5,7 +5,7 @@ const inputCls = "border rounded-lg px-3 py-2 text-sm outline-none w-60";
 const inputStyle = { borderColor: 'var(--border)', background: 'var(--input-bg)', color: 'var(--text)' };
 const fieldBg = { background: 'var(--surface-muted)' };
 
-export default function AddEntry({ setPopup, onSuccess }) {
+export default function AddEntry({ setPopup, onSuccess, getHeaders }) {
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState('');
   const [incomeSource, setIncomeSource] = useState('');
@@ -20,7 +20,7 @@ export default function AddEntry({ setPopup, onSuccess }) {
   const handlePostRequest = (e) => {
     e.preventDefault();
     if (!amount || !date || !incomeSource) return alert('Fill all required fields!');
-    axios.post(`${process.env.NEXT_PUBLIC_API_URL}/entry`, { amount, date, incomeSource, expenses })
+    axios.post(`${process.env.NEXT_PUBLIC_API_URL}/entry`, { amount, date, incomeSource, expenses }, getHeaders ? getHeaders() : {})
       .then(res => onSuccess(res.data.message))
       .catch(err => onSuccess(err.message));
   };

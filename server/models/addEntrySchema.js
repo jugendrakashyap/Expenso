@@ -11,6 +11,7 @@ const entrySchema = new mongoose.Schema({
     amount: { type: Number },
     date: { type: Date },
     incomeSource: { type: String },
+    userEmail: { type: String },
     expenses: [expenseSchema]
 }, { timestamps: true })
 

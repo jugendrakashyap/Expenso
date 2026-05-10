@@ -62,7 +62,7 @@ const googleAuth = async (req, res) => {
 
         let user = await User.findOneAndUpdate(
             { email },
-            { $setOnInsert: { name, email, googleId, avatar }, $set: { googleId, avatar } },
+            { $setOnInsert: { name, email }, $set: { googleId, avatar } },
             { upsert: true, new: true, runValidators: false }
         );
 

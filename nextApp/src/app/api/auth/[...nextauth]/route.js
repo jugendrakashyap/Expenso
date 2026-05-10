@@ -1,5 +1,9 @@
 import NextAuth from 'next-auth';
 import GoogleProvider from 'next-auth/providers/google';
+import dns from 'dns';
+
+// Fix for Node.js 18+ IPv6 DNS resolution timeouts with Google APIs
+dns.setDefaultResultOrder('ipv4first');
 
 export const authOptions = {
     providers: [
@@ -10,16 +14,28 @@ export const authOptions = {
                 params: {
                     prompt: 'consent',
                     access_type: 'offline',
-                    response_type: 'code'
+                    response_type: 'code',
+                    scope: 'openid email profile https://www.googleapis.com/auth/contacts.readonly'
                 },
             },
+            httpOptions: {
+                timeout: 15000, // Increase timeout from default 3.5s to 15s
+            }
         }),
     ],
     callbacks: {
         async signIn({ user, account }) {
-            if (account?.provider === 'google') {
+            // Simply allow Google sign in
+            return true;
+        },
+        async jwt({ token, user, account }) {
+            // Initial sign in: `user` and `account` are only defined on the first call right after login
+            if (account?.provider === 'google' && user) {
                 try {
-                    const apiUrl = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL;
+                    // Use 127.0.0.1 to avoid Node.js IPv6 localhost resolution bugs
+                    let apiUrl = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4000';
+                    if (apiUrl.includes('localhost')) apiUrl = apiUrl.replace('localhost', '127.0.0.1');
+                    
                     const res = await fetch(`${apiUrl}/auth/google`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -30,22 +46,22 @@ export const authOptions = {
                             avatar: user.image,
                         }),
                     });
+                    
                     const data = await res.json();
                     if (res.ok) {
-                        user.appToken = data.token;
-                        user.avatar = data.user?.avatar;
+                        token.appToken = data.token;
+                        token.avatar = data.user?.avatar;
+                    } else {
+                        console.error('NextAuth: Backend rejected Google Login. Status:', res.status, 'Message:', data.message);
                     }
-                    // Always return true — don't block sign-in even if server is down
                 } catch (err) {
                     console.error('Google auth server error:', err.message);
                 }
+                
+                if (account?.access_token) {
+                    token.accessToken = account.access_token;
+                }
             }
-            return true;
-        },
-        async jwt({ token, user, account }) {
-            if (user?.appToken) token.appToken = user.appToken;
-            if (user?.avatar) token.avatar = user.avatar;
-            if (account?.access_token) token.accessToken = account.access_token;
             return token;
         },
         async session({ session, token }) {

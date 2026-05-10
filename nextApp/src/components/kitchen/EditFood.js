@@ -2,7 +2,7 @@ import axios from 'axios';
 import Image from 'next/image';
 import { useState } from 'react';
 
-export default function EditFood({ setPopup, setToastMsg, category, breakfasts, foods, foodIndex }) {
+export default function EditFood({ setPopup, setToastMsg, category, breakfasts, foods, foodIndex, getHeaders }) {
   const object = category === 'Breakfast' ? breakfasts : foods;
   const [id] = useState(object[foodIndex]._id);
   const [foodName, setFoodName] = useState(object[foodIndex].foodName);
@@ -13,9 +13,9 @@ export default function EditFood({ setPopup, setToastMsg, category, breakfasts, 
     e.preventDefault();
     if (!foodName) return alert('Please enter food name!');
     try {
-      const res = await axios.post('https://expenso-zvdm.onrender.com/update-food', {
+      const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/update-food`, {
         id, category, foodName, ingredients, imgUrl: `/images/${foodName}.jpg`,
-      });
+      }, { headers: getHeaders ? getHeaders() : {} });
       setToastMsg(res.data.message);
     } catch (err) {
       setToastMsg(err.message);

@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { useState } from 'react';
 
-export default function AddFood({ setPopup, setToastMsg, category }) {
+export default function AddFood({ setPopup, setToastMsg, category, getHeaders, onSuccess }) {
   const [foodName, setFoodName] = useState('');
   const [ingredients, setIngredients] = useState([]);
   const [ingredient, setIngredient] = useState('');
@@ -12,13 +12,13 @@ export default function AddFood({ setPopup, setToastMsg, category }) {
     try {
       const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/add-food`, {
         category, foodName, ingredients, imgUrl: `/images/${foodName}.jpg`, recipe: [],
-      });
+      }, { headers: getHeaders() });
       setToastMsg(res.data.message);
     } catch (err) {
       setToastMsg(err.message);
     }
     setPopup('Toast');
-    setTimeout(() => window.location.reload(), 2000);
+    if (onSuccess) onSuccess();
   };
 
   const addIngredient = (e) => {

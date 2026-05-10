@@ -7,6 +7,7 @@ import { BudgetSkeleton } from '@/components/Skeleton';
 import { exportPDF } from '@/utils/budget/pdfExport';
 import { exportDetailedPDF } from '@/utils/budget/detailedPdfExport';
 import { exportCSV } from '@/utils/budget/csvExport';
+import { useSession } from 'next-auth/react';
 
 const Toast = dynamic(() => import('@/components/Toast'));
 const AddEntry = dynamic(() => import('@/components/budget/AddEntry'));
@@ -327,9 +328,23 @@ const Budget = () => {
   });
   const printRef = useRef(null);
 
+  const { data: session } = useSession();
+
+  const getHeaders = () => {
+    let token = session?.appToken || session?.accessToken || null;
+    if (!token && typeof window !== 'undefined') {
+        token = localStorage.getItem('token');
+    }
+    return {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    };
+  };
+
   const fetchEntries = async () => {
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/entries`);
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/entries`, getHeaders());
       setAllEntries(res.data);
     } catch (error) {
       console.error('Error fetching entries:', error);
@@ -338,7 +353,7 @@ const Budget = () => {
     }
   };
 
-  useEffect(() => { fetchEntries(); }, []);
+  useEffect(() => { fetchEntries(); }, [session]);
 
   const onSuccess = (msg) => {
     setToastMsg(msg);
@@ -401,10 +416,10 @@ const Budget = () => {
   if (loading) return <BudgetSkeleton />;
 
   const popupComponents = {
-    AddEntry: <AddEntry setPopup={setPopup} onSuccess={onSuccess} />,
+    AddEntry: <AddEntry setPopup={setPopup} onSuccess={onSuccess} getHeaders={getHeaders} />,
     View: <ViewEntry setPopup={setPopup} entry={entry} setId={setId} />,
-    EditEntry: <EditEntry setPopup={setPopup} id={id} setId={setId} onSuccess={onSuccess} entry={entry} />,
-    DeleteEntry: <DeleteEntry setPopup={setPopup} id={id} setId={setId} onSuccess={onSuccess} />,
+    EditEntry: <EditEntry setPopup={setPopup} id={id} setId={setId} onSuccess={onSuccess} entry={entry} getHeaders={getHeaders} />,
+    DeleteEntry: <DeleteEntry setPopup={setPopup} id={id} setId={setId} onSuccess={onSuccess} getHeaders={getHeaders} />,
     Toast: <Toast setPopup={setPopup} toastMsg={toastMsg} />,
   };
 
