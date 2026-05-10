@@ -78,14 +78,16 @@ export default function PageHeader({ title, children }) {
                     onClick={() => {
                       setShowProfileMenu(false);
 
-                      // If local token storage is used alongside next-auth, clear it just in case
                       if (typeof window !== 'undefined') {
                         localStorage.removeItem('token');
                         localStorage.removeItem('user');
+                        document.cookie = 'token=; path=/; max-age=0';
                       }
 
-                      // Properly destroy the NextAuth session and redirect to login
-                      signOut({ callbackUrl: '/login' });
+                      // Properly destroy the NextAuth session and forcefully redirect
+                      signOut({ redirect: false }).finally(() => {
+                        window.location.href = '/login';
+                      });
                     }}
                     className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                   >

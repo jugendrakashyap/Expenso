@@ -3,6 +3,7 @@ import { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useSession, signOut } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import { Search } from 'lucide-react';
 import PageHeader from '@/components/PageHeader';
 import { ContactsSkeleton } from '@/components/Skeleton';
 import { getToken, removeToken } from '../../lib/auth';
@@ -372,16 +373,16 @@ export default function ContactsPage() {
     <div className="min-h-screen">
       <div className="">
           <PageHeader title={`Contacts (${contacts.length})`}>
-            <div className="flex items-center gap-3">
+            <div className="relative flex items-center">
+              <Search className="absolute left-3 w-4 h-4" style={{ color: 'var(--text-muted)' }} />
               <input
                 type="text"
-                placeholder="Search..."
-                className="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500 w-44"
-                style={{ borderColor: 'var(--border)', background: 'var(--input-bg)' }}
+                placeholder="Search contacts..."
+                className="border rounded-xl pl-9 pr-4 py-2 text-sm outline-none focus:ring-2 focus:ring-[#00B359] focus:border-transparent w-full sm:w-64 transition-all"
+                style={{ borderColor: 'var(--border)', background: 'var(--input-bg)', color: 'var(--text)' }}
                 value={search}
                 onChange={e => setSearch(e.target.value)}
               />
-
             </div>
           </PageHeader>
         {syncMsg && <p className={`text-xs px-6 pb-2 ${syncMsg.startsWith('✓') ? 'text-green-600' : 'text-red-500'}`}>{syncMsg}</p>}
@@ -404,8 +405,8 @@ export default function ContactsPage() {
             {shuffled.map((contact, i) => (
               <div
                 key={contact._id || i}
-                className="w-full grid items-center px-3 py-2.5 rounded-lg cursor-pointer"
-                style={{ gridTemplateColumns: '2fr 1.5fr 2fr auto', background: i % 2 === 0 ? 'var(--surface-muted)' : 'transparent', marginBottom: '2px' }}
+                className="w-full grid items-center px-3 py-2.5 rounded-lg cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 border-b border-black/10 dark:border-white/10"
+                style={{ gridTemplateColumns: '2fr 1.5fr 2fr auto', marginBottom: '2px' }}
                 onClick={() => setSelected(contact)}
               >
                 <div className="flex items-center gap-3 min-w-0">

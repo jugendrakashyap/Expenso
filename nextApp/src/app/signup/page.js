@@ -13,6 +13,7 @@ export default function SignupPage() {
     const [formData, setFormData] = useState({ name: '', email: '', phone: '', password: '', confirmPassword: '' })
     const [errors, setErrors] = useState({})
     const [serverError, setServerError] = useState('')
+    const [success, setSuccess] = useState(false)
     const [loading, setLoading] = useState(false)
     const [googleLoading, setGoogleLoading] = useState(false)
 
@@ -45,7 +46,10 @@ export default function SignupPage() {
         setLoading(true)
         try {
             await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/auth/signup`, formData)
-            router.replace('/login')
+            setSuccess(true)
+            setTimeout(() => {
+                router.replace('/login')
+            }, 3000)
         } catch (err) {
             setServerError(err.response?.data?.message || 'Signup failed')
         } finally {
@@ -83,54 +87,69 @@ export default function SignupPage() {
                     <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>Create your account to get started.</p>
                 </div>
 
-                {/* Google Sign-Up */}
-                <button
-                    onClick={handleGoogle}
-                    disabled={googleLoading}
-                    className="w-full flex items-center cursor-pointer justify-center gap-3 py-2.5 rounded-xl border font-medium mb-5 hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.98] transition-all"
-                    style={{ borderColor: 'var(--border)', color: 'var(--text)' }}
-                >
-                    <svg width="20" height="20" viewBox="0 0 48 48">
-                        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
-                        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
-                        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
-                        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
-                    </svg>
-                    {googleLoading ? 'Redirecting...' : 'Continue with Google'}
-                </button>
-
-                <div className="flex items-center gap-3 mb-5">
-                    <div className="flex-1 h-px" style={{ background: 'var(--border)' }} />
-                    <span className="text-xs" style={{ color: 'var(--text-muted)' }}>or sign up with email</span>
-                    <div className="flex-1 h-px" style={{ background: 'var(--border)' }} />
-                </div>
-
-                <form className="space-y-4" onSubmit={handleSubmit}>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        {field('name', 'Full Name', 'text', 'John Doe')}
-                        {field('phone', 'Phone Number', 'tel', '+91 9876543210')}
+                {success ? (
+                    <div className="text-center py-8">
+                        <div className="text-6xl mb-4">🎉</div>
+                        <h2 className="text-2xl font-bold text-[#00B359] mb-2">Registration Successful!</h2>
+                        <p className="text-sm mb-6" style={{ color: 'var(--text-muted)' }}>
+                            Your account has been created. Redirecting you to login...
+                        </p>
+                        <Link href="/login" className="inline-block px-8 py-3 bg-[#00B359] text-white font-bold rounded-xl hover:bg-green-600 transition shadow-[0_4px_14px_0_rgba(0,179,89,0.39)] hover:shadow-[0_6px_20px_rgba(0,179,89,0.23)]">
+                            Go to Login
+                        </Link>
                     </div>
-                    {field('email', 'Email Address', 'email', 'name@example.com')}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        {field('password', 'Password', 'password', '••••••••')}
-                        {field('confirmPassword', 'Confirm Password', 'password', '••••••••')}
-                    </div>
+                ) : (
+                    <>
+                        {/* Google Sign-Up */}
+                        <button
+                            onClick={handleGoogle}
+                            disabled={googleLoading}
+                            className="w-full flex items-center cursor-pointer justify-center gap-3 py-2.5 rounded-xl border font-medium mb-5 hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.98] transition-all"
+                            style={{ borderColor: 'var(--border)', color: 'var(--text)' }}
+                        >
+                            <svg width="20" height="20" viewBox="0 0 48 48">
+                                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+                            </svg>
+                            {googleLoading ? 'Redirecting...' : 'Continue with Google'}
+                        </button>
 
-                    {serverError && <p className="text-red-500 text-sm text-center">{serverError}</p>}
+                        <div className="flex items-center gap-3 mb-5">
+                            <div className="flex-1 h-px" style={{ background: 'var(--border)' }} />
+                            <span className="text-xs" style={{ color: 'var(--text-muted)' }}>or sign up with email</span>
+                            <div className="flex-1 h-px" style={{ background: 'var(--border)' }} />
+                        </div>
 
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full bg-[#00B359] text-white font-bold py-3.5 rounded-xl hover:bg-green-600 transition shadow-[0_4px_14px_0_rgba(0,179,89,0.39)] hover:shadow-[0_6px_20px_rgba(0,179,89,0.23)] mt-2 disabled:opacity-60"
-                    >
-                        {loading ? 'Creating account...' : 'Create Account'}
-                    </button>
-                </form>
+                        <form className="space-y-4" onSubmit={handleSubmit}>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                {field('name', 'Full Name', 'text', 'John Doe')}
+                                {field('phone', 'Phone Number', 'tel', '+91 9876543210')}
+                            </div>
+                            {field('email', 'Email Address', 'email', 'name@example.com')}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                {field('password', 'Password', 'password', '••••••••')}
+                                {field('confirmPassword', 'Confirm Password', 'password', '••••••••')}
+                            </div>
 
-                <div className="mt-6 text-center text-sm">
-                    <span style={{ color: 'var(--text-muted)' }}>Already have an account? </span>
-                    <Link href="/login" className="text-[#7030A0] font-bold hover:underline">Login</Link>
-                </div>
+                            {serverError && <p className="text-red-500 text-sm text-center">{serverError}</p>}
+
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                className="w-full bg-[#00B359] text-white font-bold py-3.5 rounded-xl hover:bg-green-600 transition shadow-[0_4px_14px_0_rgba(0,179,89,0.39)] hover:shadow-[0_6px_20px_rgba(0,179,89,0.23)] mt-2 disabled:opacity-60"
+                            >
+                                {loading ? 'Creating account...' : 'Create Account'}
+                            </button>
+                        </form>
+
+                        <div className="mt-6 text-center text-sm">
+                            <span style={{ color: 'var(--text-muted)' }}>Already have an account? </span>
+                            <Link href="/login" className="text-[#7030A0] font-bold hover:underline">Login</Link>
+                        </div>
+                    </>
+                )}
             </div>
         </div>
     )
