@@ -77,7 +77,6 @@ const Dashboard = () => {
       <View className="flex gap-4 pb-20">
 
         <TimeCard />
-        <Budget />
 
         {/* Apps Grid */}
         <View style={{ borderColor, borderWidth: 1, borderRadius: 12, padding: 16 }}>
@@ -101,6 +100,8 @@ const Dashboard = () => {
             ))}
           </View>
         </View>
+        
+        <Budget />
 
         {/* Calendar */}
         <View style={{ borderColor, borderWidth: 1, borderRadius: 12, padding: 16 }}>
