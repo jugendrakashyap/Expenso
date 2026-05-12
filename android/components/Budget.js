@@ -2,6 +2,7 @@ import { View, Text, Animated } from 'react-native';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import axios from 'axios';
 import useTheme from '../hooks/useTheme';
+import { useSelector } from 'react-redux';
 
 const CATEGORIES = [
     { key: 'Petrol',          label: 'Petrol',          color: '#ca8a04', bg: '#fef9c3' },
@@ -15,6 +16,7 @@ const Budget = () => {
     const { theme, isDark } = useTheme();
     const [entries, setEntries] = useState([]);
     const [loading, setLoading] = useState(true);
+    const { token } = useSelector((state) => state.auth);
 
     const borderColor = isDark ? '#333' : '#e5e7eb';
     const labelColor = isDark ? '#9ca3af' : '#6b7280';
@@ -35,11 +37,13 @@ const Budget = () => {
     );
 
     useEffect(() => {
-        axios.get('https://expenso-zvdm.onrender.com/entries')
+        axios.get('https://expenso-zvdm.onrender.com/entries', {
+            headers: { Authorization: `Bearer ${token}` }
+        })
             .then(res => setEntries(res.data))
             .catch(err => console.error(err))
             .finally(() => setTimeout(() => setLoading(false), 200));
-    }, []);
+    }, [token]);
 
     const stats = useMemo(() => {
         const totalIncome = entries.reduce((sum, e) => sum + Number(e.amount), 0);

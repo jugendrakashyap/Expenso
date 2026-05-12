@@ -1,12 +1,16 @@
 import { View, Text, TouchableOpacity, Modal } from 'react-native';
 import axios from 'axios';
 import useTheme from '../hooks/useTheme';
+import { useSelector } from 'react-redux';
 
 export default function DeleteEntry({ setPopup, id, setId, setToastMsg, visible, setVisible, onSuccess }) {
     const { theme } = useTheme();
+    const { token } = useSelector((state) => state.auth);
 
     const deleteEntry = async () => {
-        await axios.post("https://expenso-zvdm.onrender.com/delete", { id })
+        await axios.post("https://expenso-zvdm.onrender.com/delete", { id }, {
+            headers: { Authorization: `Bearer ${token}` }
+        })
             .then(res => {
                 setToastMsg(res.data.message);
                 setPopup("Toast");

@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Ionicons } from '@expo/vector-icons';
 import useTheme from '../hooks/useTheme';
+import { useSelector } from 'react-redux';
 import DatePickerField from './DatePickerField';
 import PaymentScreenshotReader from './PaymentScreenshotReader';
 
@@ -18,6 +19,7 @@ const formatDate = (raw) => {
 
 export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, id, setId, entry, onSuccess }) {
     const { theme, isDark } = useTheme();
+    const { token } = useSelector((state) => state.auth);
     const [loading, setLoading] = useState(false);
     const [amount, setAmount] = useState('');
     const [date, setDate] = useState('');
@@ -92,6 +94,8 @@ export default function EditEntry({ setPopup, setToastMsg, visible, setVisible, 
                 date,
                 incomeSource,
                 expenses: expenseRows.map(r => ({ amount: Number(r.amount), date: r.date || null, type: r.type, category: r.category || 'Other' })),
+            }, {
+                headers: { Authorization: `Bearer ${token}` }
             });
             setToastMsg(res.data.message);
             setPopup('Toast');

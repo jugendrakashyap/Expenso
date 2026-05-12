@@ -14,6 +14,7 @@ const appsData = [
   { name: "Calendar", icon: "calendar-outline", path: "/Apps/Calender" },
   { name: "Notes", icon: "create-outline", path: "/Apps/Note" },
   { name: "Calculator", icon: "calculator-outline", path: "/Apps/Calculator" },
+  { name: "Money Split", icon: "cash-outline", path: "/Apps/MoneySplit" },
 ];
 
 const Dashboard = () => {
@@ -81,11 +82,12 @@ const Dashboard = () => {
         {/* Apps Grid */}
         <View style={{ borderColor, borderWidth: 1, borderRadius: 12, padding: 16 }}>
           <Text style={{ color: labelColor }} className="text-xs font-semibold uppercase mb-3">Quick Apps</Text>
-          <View className="flex flex-row justify-between">
+          <View className="flex flex-row flex-wrap justify-between gap-y-4">
             {appsData.map((app) => (
               <TouchableOpacity
                 key={app.name}
                 className="items-center gap-2"
+                style={{ width: '22%' }}
                 onPress={() => router.push(app.path)}
               >
                 <View

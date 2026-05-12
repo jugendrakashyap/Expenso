@@ -1,11 +1,22 @@
 import "./global.css";
-import { View, Text, TouchableOpacity, StatusBar, ActivityIndicator } from "react-native";
+import {
+    View,
+    Text,
+    TouchableOpacity,
+    StatusBar,
+    ActivityIndicator,
+} from "react-native";
+
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import * as LocalAuthentication from "expo-local-authentication";
 import { Ionicons } from "@expo/vector-icons";
+import { useDispatch, useSelector } from "react-redux";
+import { loadAuth } from "../redux/authSlice";
 
 const STATUS = {
+    LOADING: "loading",       // checking persisted session
+    NEEDS_LOGIN: "needs_login", // no session → send to Login
     IDLE: "idle",
     AUTHENTICATING: "authenticating",
     SUCCESS: "success",
@@ -15,15 +26,37 @@ const STATUS = {
 
 export default function Index() {
     const router = useRouter();
-    const [status, setStatus] = useState(STATUS.IDLE);
-    const [authType, setAuthType] = useState(null); // "fingerprint" | "face" | "iris"
+    const dispatch = useDispatch();
+    const authToken = useSelector((state) => state.auth.token);
+
+    const [status, setStatus] = useState(STATUS.LOADING);
+    const [authType, setAuthType] = useState(null);
     const [errorMsg, setErrorMsg] = useState("");
 
+    // ── Step 1: restore persisted auth ────────────────────────────────────────
     useEffect(() => {
-        const timer = setTimeout(() => checkAndAuthenticate(), 300);
-        return () => clearTimeout(timer);
+        dispatch(loadAuth());
     }, []);
 
+    // ── Step 2: once token resolves, decide flow ───────────────────────────────
+    useEffect(() => {
+        if (status !== STATUS.LOADING) return;
+
+        // Give loadAuth a tick to settle
+        const timer = setTimeout(() => {
+            if (authToken) {
+                // Already logged in → biometric gate
+                checkAndAuthenticate();
+            } else {
+                // No session → go to Login
+                setStatus(STATUS.NEEDS_LOGIN);
+                router.replace("/Login");
+            }
+        }, 400);
+        return () => clearTimeout(timer);
+    }, [authToken, status]);
+
+    // ── Biometric helpers ─────────────────────────────────────────────────────
     const checkAndAuthenticate = async () => {
         const hasHardware = await LocalAuthentication.hasHardwareAsync();
         const isEnrolled = await LocalAuthentication.isEnrolledAsync();
@@ -38,12 +71,9 @@ export default function Index() {
             return;
         }
 
-        // Detect supported auth type for icon
         const types = await LocalAuthentication.supportedAuthenticationTypesAsync();
         if (types.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION)) {
             setAuthType("face");
-        } else if (types.includes(LocalAuthentication.AuthenticationType.FINGERPRINT)) {
-            setAuthType("fingerprint");
         } else {
             setAuthType("fingerprint");
         }
@@ -77,6 +107,16 @@ export default function Index() {
         }
     };
 
+    // ── Render ────────────────────────────────────────────────────────────────
+    if (status === STATUS.LOADING || status === STATUS.NEEDS_LOGIN) {
+        return (
+            <View style={{ flex: 1, backgroundColor: "#0f172a", alignItems: "center", justifyContent: "center" }}>
+                <StatusBar barStyle="light-content" backgroundColor="#0f172a" />
+                <ActivityIndicator size="large" color="#4ade80" />
+            </View>
+        );
+    }
+
     const icon = authType === "face" ? "scan-outline" : "finger-print-outline";
     const isAuthenticating = status === STATUS.AUTHENTICATING;
 
@@ -84,11 +124,9 @@ export default function Index() {
         <View className="flex-1 bg-[#0f172a] items-center justify-center px-8">
             <StatusBar barStyle="light-content" backgroundColor="#0f172a" />
 
-            {/* App name */}
             <Text className="text-white text-3xl font-bold mb-1 tracking-wide">Expenso</Text>
             <Text className="text-slate-400 text-sm mb-16">Your personal finance manager</Text>
 
-            {/* Biometric icon */}
             <TouchableOpacity
                 onPress={status !== STATUS.UNAVAILABLE ? authenticate : undefined}
                 activeOpacity={0.7}
@@ -99,16 +137,14 @@ export default function Index() {
                     className="w-32 h-32 rounded-full items-center justify-center"
                     style={{
                         backgroundColor:
-                            status === STATUS.SUCCESS ? '#14532d' :
-                            status === STATUS.FAILED ? '#3b1a1a' :
-                            isAuthenticating ? '#1e3a5f' :
-                            '#1e293b',
+                            status === STATUS.SUCCESS ? "#14532d" :
+                            status === STATUS.FAILED ? "#3b1a1a" :
+                            isAuthenticating ? "#1e3a5f" : "#1e293b",
                         borderWidth: 2,
                         borderColor:
-                            status === STATUS.SUCCESS ? '#22c55e' :
-                            status === STATUS.FAILED ? '#ef4444' :
-                            isAuthenticating ? '#3b82f6' :
-                            '#334155',
+                            status === STATUS.SUCCESS ? "#22c55e" :
+                            status === STATUS.FAILED ? "#ef4444" :
+                            isAuthenticating ? "#3b82f6" : "#334155",
                     }}
                 >
                     {isAuthenticating ? (
@@ -124,16 +160,14 @@ export default function Index() {
                     )}
                 </View>
 
-                {/* Pulse ring when authenticating */}
                 {isAuthenticating && (
                     <View
                         className="absolute w-36 h-36 rounded-full"
-                        style={{ borderWidth: 1, borderColor: '#3b82f680' }}
+                        style={{ borderWidth: 1, borderColor: "#3b82f680" }}
                     />
                 )}
             </TouchableOpacity>
 
-            {/* Status text */}
             <Text className="text-white text-lg font-semibold mb-2">
                 {status === STATUS.IDLE || status === STATUS.AUTHENTICATING
                     ? authType === "face" ? "Face Recognition" : "Fingerprint"
@@ -142,13 +176,15 @@ export default function Index() {
                     : "Try Again"}
             </Text>
 
-            <Text className="text-slate-400 text-sm text-center mb-10" style={{ minHeight: 20 }}>
+            <Text
+                className="text-slate-400 text-sm text-center mb-10"
+                style={{ minHeight: 20 }}
+            >
                 {status === STATUS.IDLE || status === STATUS.AUTHENTICATING
                     ? isAuthenticating ? "Verifying..." : "Tap to authenticate"
                     : errorMsg}
             </Text>
 
-            {/* Retry / Skip buttons */}
             {status === STATUS.FAILED && (
                 <TouchableOpacity
                     onPress={authenticate}

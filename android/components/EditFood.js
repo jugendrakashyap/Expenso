@@ -3,9 +3,11 @@ import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
 import { useState } from 'react';
 import useTheme from '../hooks/useTheme';
+import { useSelector } from 'react-redux';
 
 export default function EditFood({ setPopup, setToastMsg, category, breakfasts, foods, foodIndex, onSuccess }) {
     const { theme, isDark } = useTheme();
+    const { token } = useSelector((state) => state.auth);
     const object = category === 'Breakfast' ? breakfasts : foods;
     const food = object[foodIndex];
 
@@ -32,6 +34,8 @@ export default function EditFood({ setPopup, setToastMsg, category, breakfasts, 
         try {
             const res = await axios.post('https://expenso-zvdm.onrender.com/update-food', {
                 id: food._id, category, foodName, ingredients,
+            }, {
+                headers: { Authorization: `Bearer ${token}` }
             });
             onSuccess?.(res.data.message);
             setPopup('');

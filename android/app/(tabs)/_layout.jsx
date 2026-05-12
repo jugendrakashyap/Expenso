@@ -1,8 +1,9 @@
-import { Tabs } from "expo-router";
+import { Tabs, useRouter } from "expo-router";
 import { Ionicons } from '@expo/vector-icons';
-import { TouchableOpacity, View, Text, Platform } from "react-native";
+import { TouchableOpacity, View, Text, Platform, Alert } from "react-native";
 import { useDispatch } from "react-redux";
 import { toggleTheme } from "../../redux/themeSlice";
+import { logout } from "../../redux/authSlice";
 import useTheme from "../../hooks/useTheme";
 
 const TABS = [
@@ -50,7 +51,22 @@ const TabIcon = ({ icon, iconOutline, label, focused, isDark }) => {
 
 const _layout = () => {
     const dispatch = useDispatch();
+    const router = useRouter();
     const { theme, isDark } = useTheme();
+
+    const handleLogout = () => {
+        Alert.alert("Sign Out", "Are you sure you want to sign out?", [
+            { text: "Cancel", style: "cancel" },
+            {
+                text: "Sign Out",
+                style: "destructive",
+                onPress: async () => {
+                    dispatch(logout());
+                    router.replace("/Login");
+                },
+            },
+        ]);
+    };
 
     const tabBarStyle = {
         backgroundColor: theme.bg,
@@ -76,24 +92,42 @@ const _layout = () => {
     };
 
     const ThemeToggle = () => (
-        <TouchableOpacity
-            onPress={() => dispatch(toggleTheme())}
-            style={{
-                marginRight: 14,
-                width: 34,
-                height: 34,
-                borderRadius: 17,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: isDark ? '#2a2a2a' : '#f3f4f6',
-            }}
-        >
-            <Ionicons
-                name={isDark ? 'sunny' : 'moon'}
-                size={17}
-                color={isDark ? '#fbbf24' : '#6366f1'}
-            />
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: 10, gap: 8 }}>
+            <TouchableOpacity
+                onPress={() => dispatch(toggleTheme())}
+                style={{
+                    width: 34,
+                    height: 34,
+                    borderRadius: 17,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: isDark ? '#2a2a2a' : '#f3f4f6',
+                }}
+            >
+                <Ionicons
+                    name={isDark ? 'sunny' : 'moon'}
+                    size={17}
+                    color={isDark ? '#fbbf24' : '#6366f1'}
+                />
+            </TouchableOpacity>
+            <TouchableOpacity
+                onPress={handleLogout}
+                style={{
+                    width: 34,
+                    height: 34,
+                    borderRadius: 17,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: isDark ? '#2a2a2a' : '#f3f4f6',
+                }}
+            >
+                <Ionicons
+                    name="log-out-outline"
+                    size={18}
+                    color={isDark ? '#f87171' : '#ef4444'}
+                />
+            </TouchableOpacity>
+        </View>
     );
 
     const commonOptions = {

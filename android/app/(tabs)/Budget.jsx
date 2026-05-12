@@ -3,6 +3,7 @@ import { useEffect, useState, useMemo, useRef, useCallback } from 'react'
 import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios'
 import useTheme from '../../hooks/useTheme';
+import { useSelector } from 'react-redux';
 import '../global.css'
 
 import AddEntry from '../../components/AddEntry';
@@ -25,6 +26,7 @@ const PAGE_SIZE = 10;
 
 const Budget = () => {
     const { theme, isDark } = useTheme();
+    const { token } = useSelector((state) => state.auth);
     const [allEntries, setAllEntries] = useState([]);
     const [entry, setEntry] = useState(null);
     const [id, setId] = useState('');
@@ -61,14 +63,16 @@ const Budget = () => {
     const fetchEntries = useCallback(async () => {
         setLoading(true);
         try {
-            const res = await axios.get('https://expenso-zvdm.onrender.com/entries');
+            const res = await axios.get('https://expenso-zvdm.onrender.com/entries', {
+                headers: { Authorization: `Bearer ${token}` }
+            });
             setAllEntries(res.data);
         } catch (err) {
             console.error('Error fetching entries:', err);
         } finally {
             setTimeout(() => setLoading(false), 200);
         }
-    }, []);
+    }, [token]);
 
     useEffect(() => { fetchEntries(); }, []);
 

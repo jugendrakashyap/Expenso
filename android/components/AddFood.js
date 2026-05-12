@@ -3,9 +3,11 @@ import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
 import { useState } from 'react';
 import useTheme from '../hooks/useTheme';
+import { useSelector } from 'react-redux';
 
 export default function AddFood({ setPopup, setToastMsg, visible, setVisible, category, onSuccess }) {
     const { theme, isDark } = useTheme();
+    const { token } = useSelector((state) => state.auth);
     const [foodName, setFoodName] = useState('');
     const [ingredients, setIngredients] = useState([]);
     const [ingredient, setIngredient] = useState('');
@@ -33,6 +35,8 @@ export default function AddFood({ setPopup, setToastMsg, visible, setVisible, ca
         try {
             const res = await axios.post('https://expenso-zvdm.onrender.com/add-food', {
                 category, foodName, ingredients,
+            }, {
+                headers: { Authorization: `Bearer ${token}` }
             });
             onSuccess?.(res.data.message);
             close();

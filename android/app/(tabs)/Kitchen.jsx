@@ -2,6 +2,7 @@ import { View, Text, ScrollView, TouchableOpacity, StatusBar, TextInput, Activit
 import { Ionicons } from '@expo/vector-icons';
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import useTheme from '../../hooks/useTheme';
+import { useSelector } from 'react-redux';
 
 import AddFood from '../../components/AddFood';
 import ViewIngredients from '../../components/ViewIngredients';
@@ -11,6 +12,7 @@ import Toast from '../../components/Toast';
 
 const Kitchen = () => {
     const { theme, isDark } = useTheme();
+    const { token } = useSelector((state) => state.auth);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [popup, setPopup] = useState('');
@@ -32,8 +34,12 @@ const Kitchen = () => {
         setLoading(true);
         try {
             const [foodsRes, itemsRes] = await Promise.all([
-                fetch('https://expenso-zvdm.onrender.com/foods'),
-                fetch('https://expenso-zvdm.onrender.com/kitchen-items'),
+                fetch('https://expenso-zvdm.onrender.com/foods', {
+                    headers: { Authorization: `Bearer ${token}` }
+                }),
+                fetch('https://expenso-zvdm.onrender.com/kitchen-items', {
+                    headers: { Authorization: `Bearer ${token}` }
+                }),
             ]);
             const foodsData = await foodsRes.json();
             const itemsData = await itemsRes.json();
@@ -45,9 +51,9 @@ const Kitchen = () => {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [token]);
 
-    useEffect(() => { fetchData(); }, []);
+    useEffect(() => { fetchData(); }, [fetchData]);
 
     const onRefresh = useCallback(async () => {
         setRefreshing(true);
@@ -79,7 +85,10 @@ const Kitchen = () => {
 
     const toggleItem = async (item) => {
         try {
-            const res = await fetch(`https://expenso-zvdm.onrender.com/kitchen-item/${item._id}/toggle`, { method: 'PATCH' });
+            const res = await fetch(`https://expenso-zvdm.onrender.com/kitchen-item/${item._id}/toggle`, { 
+                method: 'PATCH',
+                headers: { Authorization: `Bearer ${token}` }
+            });
             if (!res.ok) return;
             const updated = await res.json();
             setItems(prev => prev.map(i => i._id === updated._id ? updated : i));
