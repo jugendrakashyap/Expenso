@@ -49,7 +49,7 @@ const Progress = () => {
   useEffect(() => {
     const fetchSkills = async () => {
       try {
-        const res = await axios.get('http://localhost:4000/learnings');
+        const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/learnings`);
         setSkills(res.data);
         setSelectedSkill(res.data[0]);
       } catch (err) {

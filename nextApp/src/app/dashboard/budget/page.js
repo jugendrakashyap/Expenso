@@ -10,10 +10,13 @@ import { exportCSV } from '@/utils/budget/csvExport';
 import { useSession } from 'next-auth/react';
 
 const Toast = dynamic(() => import('@/components/Toast'));
-const AddEntry = dynamic(() => import('@/components/budget/AddEntry'));
-const ViewEntry = dynamic(() => import('@/components/budget/ViewEntry'));
-const EditEntry = dynamic(() => import('@/components/budget/EditEntry'));
-const DeleteEntry = dynamic(() => import('@/components/budget/DeleteEntry'));
+const AddEntry = dynamic(() => import('@/app/dashboard/budget/actions/AddEntry'));
+const ViewEntry = dynamic(() => import('@/app/dashboard/budget/actions/ViewEntry'));
+const EditEntry = dynamic(() => import('@/app/dashboard/budget/actions/EditEntry'));
+const DeleteEntry = dynamic(() => import('@/app/dashboard/budget/actions/DeleteEntry'));
+
+const MonthlyTrendChart = dynamic(() => import('@/app/dashboard/budget/modals/MonthlyTrendChart'));
+const BudgetLimits = dynamic(() => import('@/app/dashboard/budget/modals/BudgetLimits'));
 
 const CATEGORIES = [
   { key: 'Petrol', color: '#ca8a04' },
@@ -41,188 +44,6 @@ const getSessionRange = (label) => {
     end: new Date(session.endYear, 5, 30),
   };
 };
-
-// ─── Monthly Trend Chart (pure SVG) ──────────────────────────────────────────
-function MonthlyTrendChart({ entries, monthFilter }) {
-  const W = 700, H = 220, PL = 56, PR = 16, PT = 20, PB = 36;
-  const cW = W - PL - PR, cH = H - PT - PB;
-
-  // ⚠ All hooks must be declared before any conditional returns
-  const [hovered, setHovered] = useState(null);
-
-  const data = useMemo(() => {
-    const map = {};
-    const isDaily = monthFilter !== 'All';
-    entries.forEach(item => {
-      const d = new Date(item.date);
-      const key = isDaily
-        ? `${d.getFullYear()}-${String(d.getMonth()).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-        : `${d.getFullYear()}-${String(d.getMonth()).padStart(2, '0')}`;
-
-      if (!map[key]) {
-        map[key] = {
-          income: 0,
-          expense: 0,
-          label: isDaily ? `${d.getDate()} ${MONTHS[d.getMonth()]}` : `${MONTHS[d.getMonth()]} ${d.getFullYear()}`
-        };
-      }
-      map[key].income += Number(item.amount) || 0;
-      item.expenses?.forEach(exp => { map[key].expense += Number(exp.amount) || 0; });
-    });
-    return Object.entries(map).sort(([a], [b]) => a.localeCompare(b)).map(([, v]) => v);
-  }, [entries, monthFilter]);
-
-  if (data.length === 0) return (
-    <div className="flex items-center justify-center h-40 text-sm" style={{ color: 'var(--text-muted)' }}>
-      No data for selected filters
-    </div>
-  );
-
-  const maxVal = Math.max(...data.flatMap(d => [d.income, d.expense]), 1);
-  const xStep = data.length > 1 ? cW / (data.length - 1) : cW;
-  const yScale = v => PT + cH - (v / maxVal) * cH;
-  const xPos = i => PL + (data.length > 1 ? i * xStep : cW / 2);
-
-  const toPath = (key) => data.map((d, i) => `${i === 0 ? 'M' : 'L'} ${xPos(i)} ${yScale(d[key])}`).join(' ');
-  const toArea = (key) => {
-    const last = data.length - 1;
-    return `${toPath(key)} L ${xPos(last)} ${H - PB} L ${xPos(0)} ${H - PB} Z`;
-  };
-
-  const gridVals = [0, 0.25, 0.5, 0.75, 1].map(f => Math.round(maxVal * f));
-
-  return (
-    <div className="relative w-full overflow-x-auto">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ minWidth: 320 }}>
-        <defs>
-          <linearGradient id="incGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#22c55e" stopOpacity="0.25" />
-            <stop offset="100%" stopColor="#22c55e" stopOpacity="0" />
-          </linearGradient>
-          <linearGradient id="expGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#ef4444" stopOpacity="0.2" />
-            <stop offset="100%" stopColor="#ef4444" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-
-        {/* Grid */}
-        {gridVals.map((v, i) => {
-          const y = yScale(v);
-          return (
-            <g key={i}>
-              <line x1={PL} y1={y} x2={W - PR} y2={y} stroke="var(--border)" strokeWidth="1" strokeDasharray="4 3" />
-              <text x={PL - 6} y={y + 4} textAnchor="end" fontSize="10" fill="var(--text-muted)">
-                {v >= 1000 ? `${Math.round(v / 1000)}k` : v}
-              </text>
-            </g>
-          );
-        })}
-
-        {/* Areas */}
-        <path d={toArea('income')} fill="url(#incGrad)" />
-        <path d={toArea('expense')} fill="url(#expGrad)" />
-
-        {/* Lines */}
-        <path d={toPath('income')} stroke="#22c55e" strokeWidth="1" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        <path d={toPath('expense')} stroke="#ef4444" strokeWidth="1" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-
-        {/* Points + hover */}
-        {data.map((d, i) => {
-          const x = xPos(i);
-          const isH = hovered === i;
-          return (
-            <g key={i} onMouseEnter={() => setHovered(i)} onMouseLeave={() => setHovered(null)} style={{ cursor: 'pointer' }}>
-              <rect x={x - 20} y={PT} width={40} height={cH} fill="transparent" />
-              {isH && <line x1={x} y1={PT} x2={x} y2={H - PB} stroke="var(--border)" strokeWidth="1" strokeDasharray="3 2" />}
-              <circle cx={x} cy={yScale(d.income)} r={isH ? 5 : 4} fill="#22c55e" stroke="#fff" strokeWidth="2" />
-              <circle cx={x} cy={yScale(d.expense)} r={isH ? 5 : 4} fill="#ef4444" stroke="#fff" strokeWidth="2" />
-              {isH && (
-                <g>
-                  <rect x={Math.min(x - 4, W - 130)} y={PT} width={120} height={52} rx="6" fill="var(--surface)" stroke="var(--border)" strokeWidth="1" />
-                  <text x={Math.min(x - 4, W - 130) + 8} y={PT + 16} fontSize="10" fontWeight="600" fill="var(--text)">{d.label}</text>
-                  <text x={Math.min(x - 4, W - 130) + 8} y={PT + 30} fontSize="10" fill="#22c55e">↑ ₹{d.income.toLocaleString()}</text>
-                  <text x={Math.min(x - 4, W - 130) + 8} y={PT + 44} fontSize="10" fill="#ef4444">↓ ₹{d.expense.toLocaleString()}</text>
-                </g>
-              )}
-              {data.length <= 8 && (
-                <text x={x} y={H - PB + 14} textAnchor="middle" fontSize="9" fill="var(--text-muted)">{d.label}</text>
-              )}
-            </g>
-          );
-        })}
-
-        {/* Legend */}
-        <g>
-          <circle cx={PL} cy={H - 6} r={4} fill="#22c55e" />
-          <text x={PL + 8} y={H - 2} fontSize="10" fill="var(--text-muted)">Income</text>
-          <circle cx={PL + 65} cy={H - 6} r={4} fill="#ef4444" />
-          <text x={PL + 73} y={H - 2} fontSize="10" fill="var(--text-muted)">Expenses</text>
-        </g>
-      </svg>
-    </div>
-  );
-}
-
-// ─── Budget Limits Modal ──────────────────────────────────────────────────────
-function BudgetLimitsModal({ limits, onSave, onClose }) {
-  const [local, setLocal] = useState({ ...limits });
-  return (
-    <div className="w-full h-full fixed z-50 top-0 left-0 flex justify-center items-center bg-black/50"
-      onClick={e => e.target === e.currentTarget && onClose()}>
-      <div className="w-full max-w-md mx-4 border rounded-2xl shadow-2xl overflow-hidden"
-        style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-        <div className="flex justify-between items-center px-6 py-4 border-b" style={{ borderColor: 'var(--border)' }}>
-          <div>
-            <h2 className="font-bold text-base">Category Spending Limits</h2>
-            <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>Set ₹ limit per category (0 = no limit)</p>
-          </div>
-          <button className="w-8 h-8 border rounded-lg text-xl flex items-center justify-center hover:opacity-60"
-            style={{ borderColor: 'var(--border)' }} onClick={onClose}>×</button>
-        </div>
-        <div className="px-6 py-5 flex flex-col gap-4">
-          <div className="flex items-center gap-3 pb-4 border-b" style={{ borderColor: 'var(--border)' }}>
-            <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ background: '#16a34a' }} />
-            <span className="text-sm flex-1 font-semibold">Total Income (Target)</span>
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm" style={{ color: 'var(--text-muted)' }}>₹</span>
-              <input
-                type="number" min="0"
-                className="border rounded-lg pl-7 pr-3 py-1.5 text-sm w-32 outline-none focus:ring-2 focus:ring-blue-500"
-                style={{ borderColor: 'var(--border)', background: 'var(--input-bg)', color: 'var(--text)' }}
-                value={local['TOTAL_INCOME'] || ''}
-                onChange={e => setLocal(p => ({ ...p, ['TOTAL_INCOME']: Number(e.target.value) }))}
-                placeholder="No limit"
-              />
-            </div>
-          </div>
-          {CATEGORIES.map(({ key, label, color }) => (
-            <div key={key} className="flex items-center gap-3">
-              <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ background: color }} />
-              <span className="text-sm flex-1">{label || key}</span>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm" style={{ color: 'var(--text-muted)' }}>₹</span>
-                <input
-                  type="number" min="0"
-                  className="border rounded-lg pl-7 pr-3 py-1.5 text-sm w-32 outline-none focus:ring-2 focus:ring-blue-500"
-                  style={{ borderColor: 'var(--border)', background: 'var(--input-bg)', color: 'var(--text)' }}
-                  value={local[key] || ''}
-                  onChange={e => setLocal(p => ({ ...p, [key]: Number(e.target.value) }))}
-                  placeholder="No limit"
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="flex justify-end gap-3 px-6 py-4 border-t" style={{ borderColor: 'var(--border)' }}>
-          <button className="px-4 py-2 rounded-lg text-sm hover:opacity-70 transition-opacity"
-            style={{ background: 'var(--surface-muted)', color: 'var(--text-muted)' }} onClick={onClose}>Cancel</button>
-          <button className="px-4 py-2 rounded-lg text-sm bg-blue-600 hover:bg-blue-700 text-white transition-colors"
-            onClick={() => { onSave(local); onClose(); }}>Save Limits</button>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 // ─── Category Details Modal ───────────────────────────────────────────────────
 function CategoryDetailsModal({ category, entries, onClose }) {
@@ -468,7 +289,7 @@ const Budget = () => {
       <div className='px-2 lg:px-6 py-2 lg:py-4'>
         {popupComponents[popup]}
         {showLimitsModal && (
-          <BudgetLimitsModal limits={limits} onSave={saveLimits} onClose={() => setShowLimitsModal(false)} />
+          <BudgetLimits limits={limits} onSave={saveLimits} onClose={() => setShowLimitsModal(false)} />
         )}
         {selectedCategory && (
           <CategoryDetailsModal category={selectedCategory} entries={filteredEntries} onClose={() => setSelectedCategory(null)} />
