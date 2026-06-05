@@ -1,136 +1,33 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { signOut, useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
+import Link from 'next/link';
 import axios from 'axios';
 import PageHeader from '../../components/PageHeader';
+import { 
+  TrendingUp, 
+  BookOpen, 
+  Wallet, 
+  ChefHat, 
+  Clock, 
+  FileText, 
+  ArrowRight,
+  Activity,
+  Users,
+  Calendar,
+  Target,
+  BarChart3,
+  CheckCircle2
+} from 'lucide-react';
 
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-
-const DEFAULT_TIMETABLE = {
-  Monday: [
-    { startTime: '06:00', endTime: '08:00', task: 'Morning Workout & Breakfast', color: 'bg-green-500' },
-    { startTime: '10:00', endTime: '13:00', task: 'College Lectures', color: 'bg-blue-500' },
-    { startTime: '13:00', endTime: '14:00', task: 'Lunch Break', color: 'bg-yellow-500' },
-    { startTime: '14:00', endTime: '17:30', task: 'DSA / Coding Practice', color: 'bg-purple-500' },
-    { startTime: '17:30', endTime: '20:30', task: 'Project Work', color: 'bg-indigo-500' },
-    { startTime: '20:30', endTime: '21:30', task: 'Dinner & Review', color: 'bg-red-500' },
-  ],
-  Tuesday: [
-    { startTime: '06:00', endTime: '08:00', task: 'Morning Workout & Breakfast', color: 'bg-green-500' },
-    { startTime: '10:00', endTime: '13:00', task: 'Web Development', color: 'bg-blue-500' },
-    { startTime: '13:00', endTime: '14:00', task: 'Lunch Break', color: 'bg-yellow-500' },
-    { startTime: '14:00', endTime: '17:30', task: 'College Lectures', color: 'bg-purple-500' },
-    { startTime: '17:30', endTime: '20:30', task: 'Freelance / Open Source', color: 'bg-indigo-500' },
-    { startTime: '20:30', endTime: '21:30', task: 'Dinner & Reading', color: 'bg-red-500' },
-  ],
-  Wednesday: [
-    { startTime: '06:00', endTime: '08:00', task: 'Morning routine', color: 'bg-green-500' },
-    { startTime: '10:00', endTime: '13:00', task: 'DSA / Core Subjects', color: 'bg-blue-500' },
-    { startTime: '13:00', endTime: '14:00', task: 'Lunch Break', color: 'bg-yellow-500' },
-    { startTime: '14:00', endTime: '17:30', task: 'College Lectures', color: 'bg-purple-500' },
-    { startTime: '17:30', endTime: '20:30', task: 'Project Work', color: 'bg-indigo-500' },
-    { startTime: '20:30', endTime: '21:30', task: 'Dinner & Review', color: 'bg-red-500' },
-  ],
-  Thursday: [
-    { startTime: '06:00', endTime: '08:00', task: 'Morning Workout & Breakfast', color: 'bg-green-500' },
-    { startTime: '10:00', endTime: '13:00', task: 'College Lectures', color: 'bg-blue-500' },
-    { startTime: '13:00', endTime: '14:00', task: 'Lunch Break', color: 'bg-yellow-500' },
-    { startTime: '14:00', endTime: '17:30', task: 'DSA / Coding Practice', color: 'bg-purple-500' },
-    { startTime: '17:30', endTime: '20:30', task: 'Web Development', color: 'bg-indigo-500' },
-    { startTime: '20:30', endTime: '21:30', task: 'Dinner & Plan Next Day', color: 'bg-red-500' },
-  ],
-  Friday: [
-    { startTime: '06:00', endTime: '08:00', task: 'Morning routine', color: 'bg-green-500' },
-    { startTime: '10:00', endTime: '13:00', task: 'College Lectures', color: 'bg-blue-500' },
-    { startTime: '13:00', endTime: '14:00', task: 'Lunch Break', color: 'bg-yellow-500' },
-    { startTime: '14:00', endTime: '17:30', task: 'Project Work', color: 'bg-purple-500' },
-    { startTime: '17:30', endTime: '20:30', task: 'Weekly Revision', color: 'bg-indigo-500' },
-    { startTime: '20:30', endTime: '23:00', task: 'Movie Night / Relax', color: 'bg-pink-500' },
-  ],
-  Saturday: [
-    { startTime: '09:00', endTime: '10:00', task: 'Late Breakfast & Prep', color: 'bg-green-500' },
-    { startTime: '10:30', endTime: '13:30', task: 'Mock Interviews / Contests', color: 'bg-blue-500' },
-    { startTime: '13:30', endTime: '14:30', task: 'Heavy Lunch', color: 'bg-yellow-500' },
-    { startTime: '15:00', endTime: '18:00', task: 'Deep Work Session', color: 'bg-purple-500' },
-    { startTime: '18:00', endTime: '21:00', task: 'Outing with Friends', color: 'bg-teal-500' },
-    { startTime: '21:00', endTime: '22:00', task: 'Dinner', color: 'bg-red-500' },
-  ],
-  Sunday: [
-    { startTime: '09:00', endTime: '11:00', task: 'Rest & Family Time', color: 'bg-green-500' },
-    { startTime: '11:00', endTime: '13:30', task: 'Room Cleaning & Chores', color: 'bg-orange-500' },
-    { startTime: '13:30', endTime: '14:30', task: 'Sunday Special Lunch', color: 'bg-yellow-500' },
-    { startTime: '15:00', endTime: '17:00', task: 'Nap / Reading', color: 'bg-pink-500' },
-    { startTime: '17:00', endTime: '20:30', task: 'Prepare for Upcoming Week', color: 'bg-indigo-500' },
-    { startTime: '20:30', endTime: '21:30', task: 'Quiet Dinner', color: 'bg-red-500' },
-  ]
-};
-
-const formatTime12h = (time24) => {
-  if (!time24) return '';
-  const [h, m] = time24.split(':');
-  if (!h || !m) return time24;
-  let hh = Number(h);
-  const ampm = hh >= 12 ? 'PM' : 'AM';
-  hh = hh % 12 || 12;
-  return `${hh.toString().padStart(2, '0')}:${m} ${ampm}`;
-};
-
-const calcDuration = (start, end) => {
-  if (!start || !end) return '';
-  const [sH, sM] = start.split(':').map(Number);
-  const [eH, eM] = end.split(':').map(Number);
-  if (isNaN(sH) || isNaN(eH)) return '';
-  let diff = (eH * 60 + eM) - (sH * 60 + sM);
-  if (diff < 0) diff += 24 * 60;
-  const h = Math.floor(diff / 60);
-  const m = diff % 60;
-  if (h > 0 && m > 0) return `${h}h ${m}m`;
-  if (h > 0) return `${h}h`;
-  return `${m}m`;
-};
-
-const Dashboard = () => {
-  const currentDay = new Date().toLocaleDateString('en-US', { weekday: 'long' });
-  const initialDay = DAYS.includes(currentDay) ? currentDay : 'Monday';
-  const [selectedDay, setSelectedDay] = useState(initialDay);
-
-  const [timetable, setTimetable] = useState(DEFAULT_TIMETABLE);
-  const [isEditing, setIsEditing] = useState(false);
+export default function Dashboard() {
+  const { data: session } = useSession();
   const [activityLogs, setActivityLogs] = useState([]);
-
-  const currentYear = new Date().getFullYear();
-  const router = useRouter();
+  const userName = session?.user?.name?.split(' ')[0] || 'there';
 
   useEffect(() => {
-    fetchTimetable();
     fetchLogs();
   }, []);
-
-  const fetchTimetable = async () => {
-    try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/timetables?planType=DAILY&year=${currentYear}`);
-      if (res.data?.success && res.data.data.length > 0) {
-        const dbTable = {};
-        res.data.data.forEach(t => {
-          if (t.day) dbTable[t.day] = t.slots;
-        });
-        setTimetable(prev => ({ ...prev, ...dbTable }));
-      } else {
-        fallbackLocal();
-      }
-    } catch (e) {
-      console.error("Failed to load timetable from API", e);
-      fallbackLocal();
-    }
-  };
-
-  const fallbackLocal = () => {
-    const saved = localStorage.getItem('myTimetable');
-    if (saved) {
-      try { setTimetable(JSON.parse(saved)); } catch (e) { }
-    }
-  };
 
   const fetchLogs = async () => {
     try {
@@ -143,207 +40,200 @@ const Dashboard = () => {
     }
   };
 
-  const handleSave = async () => {
-    try {
-      localStorage.setItem('myTimetable', JSON.stringify(timetable));
-      setIsEditing(false);
+  const quickStats = [
+    { label: 'Monthly Budget', value: '$2,450', trend: '+12% from last month', icon: Wallet, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+    { label: 'Study Hours', value: '34h', trend: '+5h this week', icon: BookOpen, color: 'text-blue-500', bg: 'bg-blue-500/10' },
+    { label: 'Tasks Done', value: '28', trend: '82% completion rate', icon: Clock, color: 'text-purple-500', bg: 'bg-purple-500/10' },
+  ];
 
-      await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/timetable`, {
-        planType: "DAILY",
-        year: currentYear,
-        day: selectedDay,
-        slots: timetable[selectedDay]
-      });
-
-      fetchLogs(); // refresh logs
-    } catch (e) {
-      console.error("Failed to save to database", e);
-    }
-  };
-
-  const updateItem = (day, idx, field, value) => {
-    const newTable = { ...timetable };
-    newTable[day][idx][field] = value;
-    setTimetable(newTable);
-  };
-
-  const addItem = (day) => {
-    const newTable = { ...timetable };
-    newTable[day].push({ startTime: '06:00', endTime: '08:00', task: 'New Task', color: 'bg-gray-500' });
-    setTimetable(newTable);
-  };
-
-  const deleteItem = (day, idx) => {
-    const newTable = { ...timetable };
-    newTable[day] = newTable[day].filter((_, i) => i !== idx);
-    setTimetable(newTable);
-  };
+  const upcomingGoals = [
+    { title: 'Complete React Course', progress: 75, color: 'bg-blue-500', deadline: 'Next Week' },
+    { title: 'Save $500 for Emergency Fund', progress: 40, color: 'bg-emerald-500', deadline: 'This Month' },
+    { title: 'Read 2 Books', progress: 50, color: 'bg-purple-500', deadline: 'In 14 days' },
+  ];
 
   return (
-    <div className="min-h-screen">
-      {/* Header */}
+    <div className="flex-1 flex flex-col h-full bg-gray-50/30 dark:bg-neutral-950/30">
       <PageHeader title="Dashboard" />
 
-      <div className="p-4 md:p-8">
-        {/* Welcome */}
-        <div className="mb-6 p-5 rounded-xl border" style={{ background: 'var(--surface-muted)', borderColor: 'var(--border)' }}>
-          <h2 className="text-lg md:text-xl font-semibold mb-1">Welcome back 👋</h2>
-          <p className="text-sm md:text-base" style={{ color: 'var(--text-muted)' }}>Here's what's happening with your finances today.</p>
+      <div className="p-4 md:p-8 space-y-8 max-w-7xl mx-auto w-full">
+        
+        {/* Stats Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+          {quickStats.map((stat, idx) => {
+            const Icon = stat.icon;
+            return (
+              <div key={idx} className="bg-white dark:bg-neutral-900 p-6 rounded-3xl border border-black/5 dark:border-white/5 shadow-sm hover:shadow-md transition-shadow group">
+                <div className="flex justify-between items-start mb-4">
+                  <div className={`p-3 rounded-2xl ${stat.bg} ${stat.color} group-hover:scale-110 transition-transform`}>
+                    <Icon size={24} />
+                  </div>
+                  <TrendingUp size={20} className="text-gray-300 dark:text-neutral-700" />
+                </div>
+                <div>
+                  <h3 className="text-3xl font-bold mb-1">{stat.value}</h3>
+                  <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{stat.label}</p>
+                  <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">{stat.trend}</p>
+                </div>
+              </div>
+            );
+          })}
         </div>
 
-        {/* Weekly Timetable */}
-        <div className="mt-8 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold flex items-center gap-2">
-              <span className="text-2xl">📅</span> Daily Timetable
-            </h2>
-            {isEditing ? (
-              <button
-                onClick={handleSave}
-                className="px-4 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:opacity-80 transition-opacity"
-              >
-                Save Changes
-              </button>
-            ) : (
-              <button
-                onClick={() => setIsEditing(true)}
-                className="px-4 py-1.5 border rounded-lg text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
-                style={{ borderColor: 'var(--border)' }}
-              >
-                Edit Timetable
-              </button>
-            )}
-          </div>
-
-          <div className="border rounded-2xl overflow-hidden" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-
-            {/* Days Tabs (Scrollable on mobile) */}
-            <div className="flex overflow-x-auto hide-scrollbar border-b" style={{ borderColor: 'var(--border)' }}>
-              {DAYS.map(day => (
-                <button
-                  key={day}
-                  className={`flex-1 min-w-[100px] px-4 py-3 text-sm font-medium transition-colors whitespace-nowrap ${selectedDay === day ? 'border-b-2 text-blue-600 border-blue-600 bg-blue-50/50 dark:bg-blue-900/10' : 'hover:bg-gray-50/50 dark:hover:bg-gray-800/50 text-gray-500'}`}
-                  onClick={() => setSelectedDay(day)}
-                >
-                  {day} {day === currentDay && '●'}
-                </button>
-              ))}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+          
+          {/* New Features Section */}
+          <div className="lg:col-span-2 space-y-6">
+            
+            {/* Daily Motivation Card (Compact) */}
+            <div className="relative overflow-hidden bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl p-5 text-white shadow-md flex items-center justify-between">
+              <div className="relative z-10 flex-1 pr-4">
+                <p className="text-lg md:text-xl font-medium leading-tight mb-2">
+                  "The only way to do great work is to love what you do."
+                </p>
+                <p className="text-sm font-medium opacity-80">— Steve Jobs</p>
+              </div>
+              <div className="hidden md:flex relative z-10 w-12 h-12 bg-white/20 rounded-full items-center justify-center backdrop-blur-sm shrink-0">
+                <BookOpen size={24} className="text-white" />
+              </div>
+              {/* Decorative Elements */}
+              <div className="absolute right-0 top-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -translate-y-1/2 translate-x-1/3" />
             </div>
 
-            {/* Timetable List */}
-            <div className="p-4 md:p-6" style={{ background: 'var(--surface)' }}>
-              <div className="space-y-4">
-                {(timetable[selectedDay] || []).map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-4 p-4 rounded-xl border hover:shadow-md transition-shadow relative overflow-hidden group" style={{ borderColor: 'var(--border)' }}>
-                    {/* Color indicator strip */}
-                    <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${item.color}`}></div>
-
-                    {isEditing ? (
-                      <div className="flex flex-1 flex-col md:flex-row gap-3">
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="time"
-                            value={item.startTime || ''}
-                            onChange={(e) => updateItem(selectedDay, idx, 'startTime', e.target.value)}
-                            className="bg-transparent border-b outline-none text-sm md:text-base font-bold focus:border-blue-500 transition-colors"
-                            style={{ borderColor: 'var(--border)' }}
-                          />
-                          <span className="text-gray-400">to</span>
-                          <input
-                            type="time"
-                            value={item.endTime || ''}
-                            onChange={(e) => updateItem(selectedDay, idx, 'endTime', e.target.value)}
-                            className="bg-transparent border-b outline-none text-sm md:text-base font-bold focus:border-blue-500 transition-colors"
-                            style={{ borderColor: 'var(--border)' }}
-                          />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <input
-                            type="text"
-                            value={item.task}
-                            onChange={(e) => updateItem(selectedDay, idx, 'task', e.target.value)}
-                            className="font-semibold text-sm md:text-base text-gray-800 dark:text-gray-100 bg-transparent border-b outline-none w-full pb-1 focus:border-blue-500 transition-colors"
-                            style={{ borderColor: 'var(--border)' }}
-                            placeholder="Task Description"
-                          />
-                        </div>
-                        <button
-                          onClick={() => deleteItem(selectedDay, idx)}
-                          className="w-8 h-8 flex items-center justify-center rounded-full bg-red-100 text-red-600 hover:bg-red-200 transition-colors flex-shrink-0 self-end md:self-auto"
-                          title="Delete slot"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="flex flex-col md:flex-row md:items-center gap-1 md:gap-4 w-full">
-                        <div className="min-w-[170px] flex items-center gap-2">
-                          <p className="font-bold text-sm md:text-base" style={{ color: 'var(--text)' }}>
-                            {item.startTime ? formatTime12h(item.startTime) : item.time}
-                            {item.endTime && <span className="text-gray-400 font-medium"> - {formatTime12h(item.endTime)}</span>}
-                          </p>
-                          {item.startTime && item.endTime && (
-                            <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400">
-                              {calcDuration(item.startTime, item.endTime)}
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex-1 mt-1 md:mt-0">
-                          <h4 className="font-semibold text-base md:text-lg text-gray-800 dark:text-gray-100">{item.task}</h4>
-                        </div>
-                      </div>
-                    )}
+            {/* New Widgets Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              
+              {/* Current Focus Widget */}
+              <div className="bg-white dark:bg-neutral-900 rounded-3xl p-6 border border-black/5 dark:border-white/5 shadow-sm group hover:shadow-md transition-shadow">
+                <div className="flex justify-between items-center mb-6">
+                  <div className="flex items-center gap-2">
+                    <Target className="text-rose-500" size={20} />
+                    <h3 className="font-bold text-lg">Current Focus</h3>
                   </div>
-                ))}
+                  <span className="relative flex h-3 w-3">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-3 w-3 bg-rose-500"></span>
+                  </span>
+                </div>
+                <div className="text-center pb-2">
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">In Progress</p>
+                  <h4 className="text-xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-orange-500">
+                    Advanced React Patterns
+                  </h4>
+                  <div className="flex items-center justify-center gap-2 text-sm font-medium">
+                    <Clock size={16} className="text-gray-400" />
+                    <span>01:45:20</span>
+                  </div>
+                </div>
               </div>
 
-              {isEditing && (
-                <button
-                  onClick={() => addItem(selectedDay)}
-                  className="mt-4 w-full py-3 border-2 border-dashed rounded-xl flex items-center justify-center gap-2 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-blue-600"
-                  style={{ borderColor: 'var(--border)' }}
-                >
-                  <span className="text-lg">+</span> Add Time Slot
-                </button>
-              )}
+              {/* Weekly Spending Mini-Chart */}
+              <div className="bg-white dark:bg-neutral-900 rounded-3xl p-6 border border-black/5 dark:border-white/5 shadow-sm group hover:shadow-md transition-shadow">
+                <div className="flex justify-between items-center mb-6">
+                  <div className="flex items-center gap-2">
+                    <BarChart3 className="text-emerald-500" size={20} />
+                    <h3 className="font-bold text-lg">Spending</h3>
+                  </div>
+                  <span className="text-xs font-bold bg-emerald-500/10 text-emerald-500 px-2 py-1 rounded-md">This Week</span>
+                </div>
+                
+                {/* CSS Bar Chart */}
+                <div className="flex items-end justify-between h-24 gap-2 px-2 mt-2">
+                  {[40, 70, 30, 90, 50, 20, 60].map((height, i) => (
+                    <div key={i} className="w-full relative group/bar flex flex-col items-center">
+                      <div 
+                        className="w-full bg-emerald-500/20 hover:bg-emerald-500 rounded-t-sm transition-colors cursor-pointer"
+                        style={{ height: `${height}%` }}
+                      />
+                      <span className="text-[10px] mt-2 text-gray-400">
+                        {['M','T','W','T','F','S','S'][i]}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
             </div>
 
-          </div>
-        </div>
-
-        {/* Activity Logs Widget */}
-        <div className="mt-8 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
-          <div className="flex items-center gap-2 mb-4">
-            <h2 className="text-xl font-bold flex items-center gap-2">
-              <span className="text-2xl">⚡</span> Recent Activity
-            </h2>
-          </div>
-          <div className="border rounded-2xl overflow-hidden p-4 md:p-6" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-            {activityLogs.length > 0 ? (
-              <div className="space-y-4 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
-                {activityLogs.map((log) => (
-                  <div key={log._id || Math.random()} className="flex gap-4 pb-4 border-b last:border-0 last:pb-0" style={{ borderColor: 'var(--border)' }}>
-                    <div className="mt-1.5 w-2.5 h-2.5 rounded-full bg-blue-500 flex-shrink-0 shadow-[0_0_8px_rgba(59,130,246,0.5)]"></div>
-                    <div className="flex-1">
-                      <div className="flex justify-between items-start">
-                        <p className="font-semibold text-sm text-gray-800 dark:text-gray-100">{log.action}</p>
-                        <p className="text-xs font-mono bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded text-gray-500">{log.module}</p>
-                      </div>
-                      {log.description && <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{log.description}</p>}
-                      <p className="text-xs text-gray-400 mt-2">{new Date(log.date).toLocaleString()}</p>
+            {/* Upcoming Goals */}
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-bold flex items-center gap-2">
+                  <TrendingUp className="text-blue-500" /> Upcoming Goals
+                </h2>
+              </div>
+              
+              <div className="bg-white dark:bg-neutral-900 rounded-3xl border border-black/5 dark:border-white/5 p-6 space-y-6 shadow-sm">
+                {upcomingGoals.map((goal, idx) => (
+                  <div key={idx} className="space-y-2 group">
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="font-bold text-base">{goal.title}</span>
+                      <span className="text-gray-500 font-medium bg-gray-100 dark:bg-neutral-800 px-2 py-1 rounded-md">{goal.deadline}</span>
+                    </div>
+                    <div className="h-2 w-full bg-gray-100 dark:bg-neutral-800 rounded-full overflow-hidden">
+                      <div 
+                        className={`h-full ${goal.color} rounded-full transition-all duration-1000 ease-out group-hover:brightness-110`} 
+                        style={{ width: `${goal.progress}%` }}
+                      />
+                    </div>
+                    <div className="text-xs text-gray-400 font-medium text-right">
+                      {goal.progress}% Completed
                     </div>
                   </div>
                 ))}
               </div>
-            ) : (
-              <p className="text-center text-gray-500 py-8">Waiting for your first action...</p>
-            )}
-          </div>
-        </div>
+            </div>
 
+          </div>
+
+          {/* Activity Logs Sidebar */}
+          <div className="space-y-6 sticky top-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold flex items-center gap-2">
+                <Activity className="text-blue-500" /> Recent Activity
+              </h2>
+            </div>
+            
+            <div className="bg-white dark:bg-neutral-900 rounded-3xl border border-black/5 dark:border-white/5 shadow-sm p-6 max-h-[calc(100vh-12rem)] min-h-[400px] overflow-y-auto custom-scrollbar">
+              {activityLogs.length > 0 ? (
+                <div className="space-y-6">
+                  {activityLogs.map((log) => (
+                    <div key={log._id || Math.random()} className="relative pl-6 group">
+                      <div className="absolute left-0 top-1.5 w-2 h-2 rounded-full bg-blue-500 ring-4 ring-blue-500/20" />
+                      <div className="absolute left-[3px] top-4 bottom-[-16px] w-[2px] bg-gray-100 dark:bg-neutral-800 group-last:hidden" />
+                      
+                      <div>
+                        <div className="flex justify-between items-start mb-1">
+                          <p className="font-semibold text-sm">{log.action}</p>
+                          <span className="text-[10px] font-bold uppercase tracking-wider bg-gray-100 dark:bg-neutral-800 px-2 py-0.5 rounded-md text-gray-500">
+                            {log.module}
+                          </span>
+                        </div>
+                        {log.description && (
+                          <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-1">
+                            {log.description}
+                          </p>
+                        )}
+                        <p className="text-xs text-gray-400 font-medium flex items-center gap-1">
+                          <Clock size={12} /> {new Date(log.date || log.createdAt).toLocaleString()}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center text-center h-48 text-gray-500 space-y-3">
+                  <div className="w-12 h-12 rounded-full bg-gray-100 dark:bg-neutral-800 flex items-center justify-center">
+                    <Activity size={24} className="text-gray-400" />
+                  </div>
+                  <p className="text-sm">No recent activity found.</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+        </div>
       </div>
     </div>
   );
-};
-
-export default Dashboard;
+}

@@ -1,29 +1,63 @@
 const mongoose = require("mongoose");
 
-const slotSchema = new mongoose.Schema({
-    startTime: { type: String, required: true }, // e.g. "06:00"
-    endTime: { type: String, required: true },   // e.g. "08:00"
-    task: { type: String, required: true },
-    color: { type: String, default: "bg-gray-500" },
-    status: { type: String, enum: ["PENDING", "IN_PROGRESS", "COMPLETED", "MISSED"], default: "PENDING" }
+// DAILY TASK SCHEMA
+const dailyTaskSchema = new mongoose.Schema({
+    time: { type: String, required: true }, // e.g., "08:00 AM"
+    title: { type: String, required: true },
+    category: { 
+        type: String, 
+        enum: ["Work", "Health", "Personal", "Productivity", "Growth", "Finance", "Social", "Other"],
+        default: "Other"
+    },
+    completed: { type: Boolean, default: false }
+}, { _id: true });
+
+// WEEKLY DAY SCHEMA
+const weeklyDaySchema = new mongoose.Schema({
+    day: { type: String, required: true }, // e.g., "Mon", "Tue"
+    tasks: [{ type: String }]
+}, { _id: true });
+
+// MONTHLY EVENT SCHEMA
+const monthlyEventSchema = new mongoose.Schema({
+    date: { type: String, required: true }, // e.g., "4th", "12th"
+    title: { type: String, required: true },
+    type: { type: String, default: "General" } // e.g., "Work", "Personal"
+}, { _id: true });
+
+// YEARLY QUARTER SCHEMA
+const yearlyQuarterSchema = new mongoose.Schema({
+    q: { type: String, required: true }, // e.g., "Q1"
+    months: { type: String, required: true }, // e.g., "Jan - Mar"
+    focus: { type: String, required: true },
+    goals: [{ type: String }]
 }, { _id: true });
 
 const timetableSchema = new mongoose.Schema({
-    planType: { 
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'user' }, // Link to user
+    type: { 
         type: String, 
-        enum: ["YEARLY", "MONTHLY", "WEEKLY", "DAILY"], 
+        enum: ["DAILY", "WEEKLY", "MONTHLY", "YEARLY"], 
         required: true 
     },
-    year: { type: Number, required: true },
+    
+    // ================= For DAILY =================
+    date: { type: Date }, // Specific date for the daily plan
+    dailyTasks: [dailyTaskSchema],
+
+    // ================= For WEEKLY =================
+    weekStartDate: { type: Date }, // Start date of the week
+    weeklyPlan: [weeklyDaySchema], // Array of days (Mon-Sun)
+
+    // ================= For MONTHLY =================
     month: { type: Number }, // 1-12
-    week: { type: Number },  // week of the month or year
-    day: { type: String },   // "Monday" or specific YYYY-MM-DD
-    slots: [slotSchema],     // Timing slots primarily used for DAILY
-    goals: [{                // Broad goals for YEAR/MONTH/WEEK
-        title: { type: String },
-        isCompleted: { type: Boolean, default: false }
-    }]
+    year: { type: Number }, // e.g., 2026
+    monthlyEvents: [monthlyEventSchema],
+
+    // ================= For YEARLY =================
+    yearlyPlan: [yearlyQuarterSchema] // Quarters (Q1-Q4)
+
 }, { timestamps: true });
 
-const timetableModel = mongoose.model("timetable", timetableSchema);
-module.exports = timetableModel;
+const Timetable = mongoose.model("timetable", timetableSchema);
+module.exports = Timetable;

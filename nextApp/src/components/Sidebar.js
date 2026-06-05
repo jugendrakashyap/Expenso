@@ -10,6 +10,7 @@ import { Maximize, Minimize, Moon, Sun } from 'lucide-react';
 
 const menuItems = [
   { name: 'Dashboard', icon: '📊', path: '/dashboard' },
+  { name: 'Timetable', icon: '⏱️', path: '/dashboard/timetable' },
   { name: 'Study', icon: '🖥', path: '/dashboard/study' },
   { name: 'My Budget', icon: '💰', path: '/dashboard/budget' },
   { name: 'My Kitchen', icon: '👨‍🍳', path: '/dashboard/kitchen' },
