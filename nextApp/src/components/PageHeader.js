@@ -1,4 +1,5 @@
 'use client';
+
 import { useSidebar } from './SidebarContext';
 import Image from 'next/image';
 import { signOut, useSession } from 'next-auth/react';
@@ -16,7 +17,11 @@ export default function PageHeader({ title, children }) {
     if (session?.user) {
       setUserName(session.user.name || 'User');
       setUserEmail(session.user.email || '');
-      setUserAvatar(session.user.avatar || session.user.image || `https://ui-avatars.com/api/?name=${encodeURIComponent(session.user.name || 'User')}&background=random`);
+      setUserAvatar(
+        session.user.avatar ||
+          session.user.image ||
+          `https://ui-avatars.com/api/?name=${encodeURIComponent(session.user.name || 'User')}&background=random`
+      );
     } else {
       const token = localStorage.getItem('token');
       if (token) {
@@ -28,7 +33,7 @@ export default function PageHeader({ title, children }) {
           if (payload.email) setUserEmail(payload.email);
           setUserAvatar(`https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random`);
         } catch (e) {
-          console.error("Token decoding failed", e);
+          console.error('Token decoding failed', e);
         }
       } else {
         setUserName('Guest');
@@ -36,20 +41,37 @@ export default function PageHeader({ title, children }) {
       }
     }
   }, [session]);
+
   return (
-    <div className="flex w-full items-center justify-between px-4 md:px-8 py-2">
-      <h1 className={`text-2xl font-bold ${collapsed ? 'pl-10 md:pl-10' : 'pl-0'}`}>{title}</h1>
+    <div
+      className="flex w-full items-center justify-between px-6 md:px-8 py-3.5 border-b sticky top-0 z-40 transition-colors"
+      style={{
+        background: 'var(--surface)',
+        borderColor: 'var(--border)',
+        color: 'var(--text)'
+      }}
+    >
+      <h1 className={`text-xl md:text-2xl font-extrabold tracking-tight ${collapsed ? 'pl-10 md:pl-10' : 'pl-0'}`}>
+        {title}
+      </h1>
       {children}
 
       <div className="flex items-center gap-3">
-        <button className="p-2 text-xl rounded-lg transition-colors hover:opacity-70">🔔</button>
+        <button
+          className="p-2 text-base rounded-lg transition-colors hover:opacity-75"
+          style={{ color: 'var(--text-muted)' }}
+        >
+          🔔
+        </button>
         <div className="relative">
           <Image
             unoptimized
-            className="rounded-full border-2 cursor-pointer hover:opacity-80 transition-opacity object-cover"
+            className="rounded-full border cursor-pointer hover:opacity-80 transition-opacity object-cover"
             style={{ borderColor: 'var(--border)' }}
             src={userAvatar}
-            width={40} height={40} alt="profile"
+            width={36}
+            height={36}
+            alt="profile"
             onClick={() => setShowProfileMenu(!showProfileMenu)}
           />
 
@@ -58,17 +80,25 @@ export default function PageHeader({ title, children }) {
               {/* Invisible overlay to catch clicks outside */}
               <div className="fixed inset-0 z-40" onClick={() => setShowProfileMenu(false)}></div>
 
-              <div className="absolute right-0 mt-2 w-56 rounded-xl border shadow-xl z-50 overflow-hidden" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-                <div className="px-4 py-3 border-b" style={{ borderColor: 'var(--border)' }}>
-                  <p className="text-sm font-bold text-gray-800 dark:text-gray-100">{userName}</p>
-                  <p className="text-xs text-gray-500 truncate">{userEmail}</p>
+              <div
+                className="absolute right-0 mt-2 w-56 rounded-xl border shadow-lg z-50 overflow-hidden"
+                style={{
+                  background: 'var(--surface)',
+                  borderColor: 'var(--border)',
+                  color: 'var(--text)'
+                }}
+              >
+                <div className="px-4 py-3 border-b" style={{ borderColor: 'var(--border)', background: 'var(--surface-muted)' }}>
+                  <p className="text-sm font-bold truncate">{userName}</p>
+                  <p className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>{userEmail}</p>
                 </div>
 
                 <div className="py-1">
-                  <a href="#" className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
-                    👤 My Profile
-                  </a>
-                  <a href="/dashboard/settings" className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                  <a
+                    href="/dashboard/settings"
+                    className="block px-4 py-2 text-xs font-semibold hover:opacity-80 transition-colors"
+                    style={{ color: 'var(--text)' }}
+                  >
                     ⚙️ Settings
                   </a>
                 </div>
@@ -84,14 +114,13 @@ export default function PageHeader({ title, children }) {
                         document.cookie = 'token=; path=/; max-age=0';
                       }
 
-                      // Properly destroy the NextAuth session and forcefully redirect
                       signOut({ redirect: false }).finally(() => {
                         window.location.href = '/login';
                       });
                     }}
-                    className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                    className="block w-full text-left px-4 py-2 text-xs font-semibold text-red-500 hover:opacity-80 transition-colors"
                   >
-                    🚪 Logout
+                    🚪 Sign Out
                   </button>
                 </div>
               </div>

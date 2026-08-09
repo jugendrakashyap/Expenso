@@ -2,10 +2,10 @@ const mongoose = require("mongoose");
 
 // DAILY TASK SCHEMA
 const dailyTaskSchema = new mongoose.Schema({
-    time: { type: String, required: true }, // e.g., "08:00 AM"
+    time: { type: String, required: true },
     title: { type: String, required: true },
-    category: { 
-        type: String, 
+    category: {
+        type: String,
         enum: ["Work", "Health", "Personal", "Productivity", "Growth", "Finance", "Social", "Other"],
         default: "Other"
     },
@@ -35,12 +35,12 @@ const yearlyQuarterSchema = new mongoose.Schema({
 
 const timetableSchema = new mongoose.Schema({
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'user' }, // Link to user
-    type: { 
-        type: String, 
-        enum: ["DAILY", "WEEKLY", "MONTHLY", "YEARLY"], 
-        required: true 
+    type: {
+        type: String,
+        enum: ["DAILY", "WEEKLY", "MONTHLY", "YEARLY"],
+        required: true
     },
-    
+
     // ================= For DAILY =================
     date: { type: Date }, // Specific date for the daily plan
     dailyTasks: [dailyTaskSchema],

@@ -20,9 +20,9 @@ export const metadata = {
 export default function RootLayout({ children }) {
   let isLoggedIn = false;
   return (
-    <html lang="en">
+    <html lang="en" className="light">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased flex min-h-screen`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-screen w-full`}
       >
         <Providers>
           {children}

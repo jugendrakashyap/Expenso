@@ -129,10 +129,10 @@ const Budget = () => {
   const [allEntries, setAllEntries] = useState([]);
   const [entry, setEntry] = useState();
   const [id, setId] = useState('');
-  const [filter, setFilter] = useState('Bhai');
+  const [filter, setFilter] = useState('All');
   const [monthFilter, setMonthFilter] = useState(String(new Date().getMonth()));
   const [yearFilter, setYearFilter] = useState(String(new Date().getFullYear()));
-  const [sessionFilter, setSessionFilter] = useState('2nd Year');
+  const [sessionFilter, setSessionFilter] = useState('3rd Year');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [popup, setPopup] = useState('');
@@ -432,7 +432,7 @@ const Budget = () => {
               <option value="All">All Sessions</option>
               {COLLEGE_SESSIONS.map(s => (
                 <option key={s.label} value={s.label}>
-                  {s.label} ({s.startYear} Jul – {s.endYear} Jun)
+                  {s.label}
                 </option>
               ))}
             </select>
@@ -445,7 +445,7 @@ const Budget = () => {
               {MONTHS.map((m, i) => <option key={i} value={i}>{m}</option>)}
             </select>
             <select className={inputCls} onChange={(e) => { setFilter(e.target.value); setPage(1); }} value={filter}>
-              <option value="All">Source</option>
+              <option value="All">All</option>
               {['Bhai', 'Papa', 'Renu', 'Sister'].map(s => <option key={s} value={s}>{s}</option>)}
             </select>
             {(search || filter !== 'All' || monthFilter !== 'All' || yearFilter !== 'All' || sessionFilter !== 'All') && (

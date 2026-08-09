@@ -13,12 +13,17 @@ function ThemeWrapper({ children }) {
 
   useEffect(() => {
     const saved = localStorage.getItem('themeMode');
-    if (saved && saved !== mode) dispatch(setTheme(saved));
+    if (saved && saved !== mode) {
+      dispatch(setTheme(saved));
+    } else if (!saved) {
+      dispatch(setTheme('light'));
+      localStorage.setItem('themeMode', 'light');
+    }
   }, []);
 
   useEffect(() => {
     document.documentElement.classList.remove("light", "dark");
-    document.documentElement.classList.add(mode);
+    document.documentElement.classList.add(mode || 'light');
   }, [mode]);
 
   return <>{children}</>;

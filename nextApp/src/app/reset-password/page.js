@@ -1,90 +1,90 @@
-'use client'
-import { useState, useEffect, Suspense } from 'react'
-import { useSearchParams, useRouter } from 'next/navigation'
-import axios from 'axios'
-import Link from 'next/link'
-import ExpensoLogo from '@/components/ExpensoLogo'
+'use client';
+
+import { useState, useEffect, Suspense } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
+import axios from 'axios';
+import Link from 'next/link';
+import ExpensoLogo from '@/components/ExpensoLogo';
 
 function ResetPasswordForm() {
-    const searchParams = useSearchParams()
-    const router = useRouter()
-    const token = searchParams.get('token')
+    const searchParams = useSearchParams();
+    const router = useRouter();
+    const token = searchParams.get('token');
 
-    const [password, setPassword] = useState('')
-    const [confirm, setConfirm] = useState('')
-    const [loading, setLoading] = useState(false)
-    const [error, setError] = useState('')
-    const [success, setSuccess] = useState(false)
+    const [password, setPassword] = useState('');
+    const [confirm, setConfirm] = useState('');
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
+    const [success, setSuccess] = useState(false);
 
     useEffect(() => {
-        if (!token) setError('Invalid or missing reset token.')
-    }, [token])
+        if (!token) setError('Invalid or missing reset token.');
+    }, [token]);
 
     const handleSubmit = async (e) => {
-        e.preventDefault()
-        setError('')
-        if (!password || !confirm) return setError('Please fill in all fields')
-        if (password.length < 6) return setError('Password must be at least 6 characters')
-        if (password !== confirm) return setError('Passwords do not match')
-        setLoading(true)
+        e.preventDefault();
+        setError('');
+        if (!password || !confirm) return setError('Please fill in all fields');
+        if (password.length < 6) return setError('Password must be at least 6 characters');
+        if (password !== confirm) return setError('Passwords do not match');
+        setLoading(true);
         try {
-            await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/auth/reset-password`, { token, password })
-            setSuccess(true)
-            setTimeout(() => router.replace('/login'), 3000)
+            await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/auth/reset-password`, { token, password });
+            setSuccess(true);
+            setTimeout(() => router.replace('/login'), 3000);
         } catch (err) {
-            setError(err.response?.data?.message || 'Something went wrong')
+            setError(err.response?.data?.message || 'Something went wrong');
         } finally {
-            setLoading(false)
+            setLoading(false);
         }
-    }
+    };
 
     return (
-        <div className="w-full min-h-screen flex items-center justify-center p-4 py-12 sm:p-6" style={{ background: 'var(--bg)' }}>
-            <div className="max-w-md w-full rounded-[2rem] shadow-xl p-8 sm:p-10 border my-auto" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-
+        <div className="w-full min-h-screen flex items-center justify-center p-4 py-12 sm:p-6 bg-neutral-50 text-neutral-900 font-sans">
+            <div className="max-w-md w-full rounded-2xl shadow-sm p-8 sm:p-10 border border-neutral-200 bg-white my-auto">
                 <div className="flex flex-col items-center mb-8">
                     <Link href="/" className="flex flex-col items-center hover:opacity-80 transition-opacity">
-                        <ExpensoLogo size={52} />
-                        <h1 className="text-2xl font-bold mt-3 text-[color:var(--text)]">Reset Password</h1>
+                        <ExpensoLogo size={44} />
+                        <h1 className="text-2xl font-bold mt-3 text-neutral-900 tracking-tight">Reset Password</h1>
                     </Link>
-                    <p className="text-sm mt-1 text-center" style={{ color: 'var(--text-muted)' }}>Enter your new password below.</p>
+                    <p className="text-sm mt-1 text-center text-neutral-500">Enter your new password below.</p>
                 </div>
 
                 {success ? (
-                    <div className="text-center">
-                        <div className="text-5xl mb-4">✅</div>
-                        <p className="text-[#00B359] font-bold mb-2">Password reset successfully!</p>
-                        <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Redirecting you to login...</p>
+                    <div className="text-center py-6">
+                        <div className="text-5xl mb-3">✅</div>
+                        <h2 className="text-xl font-bold text-neutral-900 mb-2">Password reset successfully!</h2>
+                        <p className="text-sm text-neutral-500">Redirecting you to login...</p>
                     </div>
                 ) : (
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div className="w-full">
-                            <label className="block text-sm font-semibold mb-1" style={{ color: 'var(--text)' }}>New Password</label>
+                            <label className="block text-xs font-semibold mb-1.5 text-neutral-700 uppercase tracking-wider">New Password</label>
                             <input
                                 type="password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 placeholder="••••••••"
-                                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#00B359] focus:border-transparent outline-none transition placeholder:text-gray-400"
+                                className="w-full px-3.5 py-2.5 !bg-white !text-neutral-900 border !border-neutral-300 rounded-lg focus:!border-neutral-900 focus:ring-1 focus:ring-neutral-900 outline-none transition placeholder:!text-neutral-400 text-sm shadow-2xs"
                             />
                         </div>
                         <div className="w-full">
-                            <label className="block text-sm font-semibold mb-1" style={{ color: 'var(--text)' }}>Confirm Password</label>
+                            <label className="block text-xs font-semibold mb-1.5 text-neutral-700 uppercase tracking-wider">Confirm Password</label>
                             <input
                                 type="password"
                                 value={confirm}
                                 onChange={(e) => setConfirm(e.target.value)}
                                 placeholder="••••••••"
-                                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#00B359] focus:border-transparent outline-none transition placeholder:text-gray-400"
+                                className="w-full px-3.5 py-2.5 !bg-white !text-neutral-900 border !border-neutral-300 rounded-lg focus:!border-neutral-900 focus:ring-1 focus:ring-neutral-900 outline-none transition placeholder:!text-neutral-400 text-sm shadow-2xs"
                             />
                         </div>
 
-                        {error && <p className="text-red-500 text-sm text-center">{error}</p>}
+                        {error && <p className="text-red-600 text-xs text-center py-1">{error}</p>}
 
                         <button
                             type="submit"
                             disabled={loading || !token}
-                            className="w-full bg-[#00B359] text-white font-bold py-3.5 rounded-xl hover:bg-green-600 transition shadow-[0_4px_14px_0_rgba(0,179,89,0.39)] hover:shadow-[0_6px_20px_rgba(0,179,89,0.23)] mt-2 disabled:opacity-60"
+                            className="w-full bg-neutral-900 text-white font-semibold py-3 rounded-lg hover:bg-neutral-800 transition shadow-sm mt-2 disabled:opacity-60 text-sm"
                         >
                             {loading ? 'Resetting...' : 'Reset Password'}
                         </button>
@@ -92,7 +92,7 @@ function ResetPasswordForm() {
                 )}
             </div>
         </div>
-    )
+    );
 }
 
 export default function ResetPasswordPage() {
@@ -100,5 +100,5 @@ export default function ResetPasswordPage() {
         <Suspense>
             <ResetPasswordForm />
         </Suspense>
-    )
+    );
 }

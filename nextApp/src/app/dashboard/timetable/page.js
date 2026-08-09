@@ -21,6 +21,31 @@ const TABS = [
   { id: 'yearly', label: 'Yearly', icon: CalendarRange },
 ];
 
+const weekdays = [
+  { id: 1, name: 'Monday', shortName: 'Mon' },
+  { id: 2, name: 'Tuesday', shortName: 'Tue' },
+  { id: 3, name: 'Wednesday', shortName: 'Wed' },
+  { id: 4, name: 'Thursday', shortName: 'Thu' },
+  { id: 5, name: 'Friday', shortName: 'Fri' },
+  { id: 6, name: 'Saturday', shortName: 'Sat' },
+  { id: 7, name: 'Sunday', shortName: 'Sun' },
+];
+
+const months = [
+  { id: 1, name: 'July', days: 31 },
+  { id: 2, name: 'August', days: 31 },
+  { id: 3, name: 'September', days: 30 },
+  { id: 4, name: 'October', days: 31 },
+  { id: 5, name: 'November', days: 30 },
+  { id: 6, name: 'December', days: 31 },
+  { id: 7, name: 'January', days: 31 },
+  { id: 8, name: 'February', days: 28 },
+  { id: 9, name: 'March', days: 31 },
+  { id: 10, name: 'April', days: 30 },
+  { id: 11, name: 'May', days: 31 },
+  { id: 12, name: 'June', days: 30 },
+]
+
 // Placeholder Data
 const dailyTasks = [
   { id: 1, time: '08:00 AM', title: 'Morning Workout & Meditate', category: 'Health', completed: true },
@@ -214,23 +239,12 @@ export default function TimetablePage() {
           {/* MONTHLY VIEW */}
           {activeTab === 'monthly' && (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold flex items-center gap-2">
-                  <Calendar className="text-emerald-500" /> Key Monthly Events
-                </h2>
-              </div>
-
-              <div className="grid gap-4">
-                {monthlyEvents.map((event, i) => (
-                  <div key={i} className="flex items-center gap-4 bg-white dark:bg-neutral-800/80 p-4 rounded-2xl border border-black/5 dark:border-white/5 hover:scale-[1.01] transition-transform">
-                    <div className="w-16 h-16 shrink-0 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-xl flex flex-col items-center justify-center font-bold">
-                      <span className="text-lg leading-none">{event.date.replace(/[^0-9]/g, '')}</span>
-                      <span className="text-xs font-medium uppercase opacity-80">{event.date.replace(/[0-9]/g, '')}</span>
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="font-semibold text-lg">{event.title}</h3>
-                      <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{event.type}</p>
-                    </div>
+              <div className='flex flex-row justify-between'>
+                {weekdays.map((day) => (
+                  <div key={day.id} className="mb-8">
+                    <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                      {day.name}
+                    </h3>
                   </div>
                 ))}
               </div>
@@ -240,53 +254,13 @@ export default function TimetablePage() {
           {/* YEARLY VIEW */}
           {activeTab === 'yearly' && (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold flex items-center gap-2">
-                  <CalendarRange className="text-orange-500" /> Yearly Masterplan
-                </h2>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {yearlyQuarters.map((quarter, i) => (
-                  <div key={quarter.q} className="bg-gradient-to-br from-white to-gray-50 dark:from-neutral-800/80 dark:to-neutral-900 p-6 rounded-3xl border border-black/5 dark:border-white/5 relative overflow-hidden group">
-                    {/* Decorative number */}
-                    <div className="absolute -right-4 -bottom-4 text-[120px] font-black text-black/5 dark:text-white/5 leading-none select-none group-hover:scale-110 transition-transform duration-500">
-                      {quarter.q}
-                    </div>
-
-                    <div className="relative z-10">
-                      <div className="flex justify-between items-start mb-4">
-                        <div>
-                          <h3 className="text-2xl font-bold">{quarter.q}</h3>
-                          <p className="text-orange-500 font-medium text-sm">{quarter.months}</p>
-                        </div>
-                        <div className="w-10 h-10 rounded-full bg-orange-500/10 flex items-center justify-center text-orange-500">
-                          <TrendingUp size={20} />
-                        </div>
-                      </div>
-
-                      <div className="mb-6">
-                        <h4 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-1">Main Focus</h4>
-                        <p className="font-medium">{quarter.focus}</p>
-                      </div>
-
-                      <div>
-                        <h4 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-1">
-                          <Award size={16} /> Key Goals
-                        </h4>
-                        <ul className="space-y-2">
-                          {quarter.goals.map((goal, idx) => (
-                            <li key={idx} className="flex items-center gap-2 text-sm">
-                              <CheckCircle2 size={16} className="text-orange-500/70" />
-                              <span>{goal}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              {months.map((month) => (
+                <div key={month.id} className="mb-8">
+                  <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                    <Calendar className="text-rose-500" /> {month.name} <span className="text-sm font-normal text-gray-500 dark:text-gray-400">({month.days} days)</span>
+                  </h3>
+                </div>
+              ))}
             </div>
           )}
 

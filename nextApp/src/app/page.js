@@ -1,178 +1,257 @@
 'use client';
+
 import Link from 'next/link';
-import { ArrowRight, Wallet, Users, BookOpen, Utensils, Book, Contact, LayoutDashboard } from 'lucide-react';
+import {
+  ArrowRight,
+  Wallet,
+  Users,
+  BookOpen,
+  Utensils,
+  Book,
+  Contact,
+  LayoutDashboard,
+  CheckCircle2
+} from 'lucide-react';
 import ExpensoLogo from '@/components/ExpensoLogo';
 
 export default function Home() {
   const features = [
     {
-      title: 'Budget Management',
-      description: 'Track your income and expenses. Set category limits and visualize spending trends.',
-      icon: <Wallet className="w-6 h-6 text-emerald-500" />,
-      color: 'bg-emerald-500/10 border-emerald-500/20'
+      title: 'Budget & Expenses',
+      description: 'Track daily spending, set category limits, and monitor your monthly financial habits.',
+      icon: <Wallet className="w-5 h-5 text-neutral-800" />
     },
     {
       title: 'Money Split',
-      description: 'Easily split bills with friends and roommates. Track who owes whom and settle up fast.',
-      icon: <Users className="w-6 h-6 text-blue-500" />,
-      color: 'bg-blue-500/10 border-blue-500/20'
+      description: 'Easily split group expenses with friends and roommates. Keep tabs on shared balances.',
+      icon: <Users className="w-5 h-5 text-neutral-800" />
     },
     {
-      title: 'Study Planner',
-      description: 'Organize your college timetable, track attendance, and monitor your academic progress.',
-      icon: <BookOpen className="w-6 h-6 text-purple-500" />,
-      color: 'bg-purple-500/10 border-purple-500/20'
+      title: 'Study Timetable',
+      description: 'Manage class schedules, track course attendance, and organize academic routines.',
+      icon: <BookOpen className="w-5 h-5 text-neutral-800" />
     },
     {
       title: 'Kitchen Inventory',
-      description: 'Manage your kitchen items, keep track of availability, and discover recipes based on ingredients.',
-      icon: <Utensils className="w-6 h-6 text-orange-500" />,
-      color: 'bg-orange-500/10 border-orange-500/20'
+      description: 'Keep track of pantry ingredients, monitor stock levels, and avoid food waste.',
+      icon: <Utensils className="w-5 h-5 text-neutral-800" />
     },
     {
-      title: 'Notes',
-      description: 'Jot down quick thoughts, ideas, or to-dos in a distraction-free digital notebook.',
-      icon: <Book className="w-6 h-6 text-yellow-500" />,
-      color: 'bg-yellow-500/10 border-yellow-500/20'
+      title: 'Notes & Tasks',
+      description: 'Capture quick notes, reminders, and daily to-do lists in one distraction-free place.',
+      icon: <Book className="w-5 h-5 text-neutral-800" />
     },
     {
-      title: 'Contacts',
-      description: 'Store and organize all your important contacts securely in one central hub.',
-      icon: <Contact className="w-6 h-6 text-pink-500" />,
-      color: 'bg-pink-500/10 border-pink-500/20'
+      title: 'Contacts Directory',
+      description: 'Store essential contact details for friends, peers, and important services.',
+      icon: <Contact className="w-5 h-5 text-neutral-800" />
     }
   ];
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white selection:bg-blue-500/30 flex flex-col w-full font-sans">
-      
+    <div className="min-h-screen w-full bg-white text-neutral-900 flex flex-col items-center font-sans selection:bg-neutral-900 selection:text-white">
       {/* Navigation */}
-      <nav className="w-full max-w-7xl mx-auto px-6 py-6 flex items-center justify-between sticky top-0 z-50 bg-[#0a0a0a]/80 backdrop-blur-md border-b border-white/5">
-        <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-          <ExpensoLogo size={32} />
-          <span className="text-xl font-bold tracking-tight">Expenso</span>
-        </Link>
-        <div className="flex items-center gap-4">
-          <Link href="/login" className="text-sm font-medium text-gray-300 hover:text-white transition-colors">
-            Login
+      <header className="w-full border-b border-neutral-200 bg-white sticky top-0 z-50 flex justify-center">
+        <div className="max-w-6xl w-full px-6 h-16 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2.5">
+            <ExpensoLogo size={28} />
+            <span className="font-bold text-lg tracking-tight text-neutral-900">Expenso</span>
           </Link>
-          <Link href="/signup" className="text-sm font-medium bg-white text-black px-4 py-2 rounded-full hover:bg-gray-200 transition-colors">
-            Get Started
-          </Link>
+
+          <div className="flex items-center gap-4">
+            <Link
+              href="/login"
+              className="text-sm font-medium text-neutral-600 hover:text-neutral-900 transition-colors"
+            >
+              Log in
+            </Link>
+            <Link
+              href="/signup"
+              className="text-sm font-medium bg-neutral-900 text-white px-4 py-2 rounded-lg hover:bg-neutral-800 transition-colors"
+            >
+              Sign up
+            </Link>
+          </div>
         </div>
-      </nav>
+      </header>
 
-      {/* Hero Section */}
-      <main className="flex-1 flex flex-col items-center justify-center text-center px-6 pt-24 pb-16 relative overflow-hidden">
-        {/* Background Gradients */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-blue-600/20 rounded-full blur-[120px] -z-10 opacity-50" />
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[100px] -z-10" />
+      {/* Hero & Main Content */}
+      <main className="w-full flex-1 flex flex-col items-center">
+        {/* Hero Section */}
+        <section className="w-full max-w-4xl mx-auto px-6 pt-20 pb-16 text-center flex flex-col items-center">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-100 border border-neutral-200 text-xs font-medium text-neutral-700 mb-6">
+            <span>Simple personal life manager</span>
+          </div>
 
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-sm font-medium text-blue-400 mb-8 backdrop-blur-sm">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
-          </span>
-          Your All-in-One Life Manager
-        </div>
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-neutral-900 leading-tight">
+            Manage your daily life, <br />
+            all in one simple place.
+          </h1>
 
-        <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight max-w-4xl mb-6 bg-clip-text text-transparent bg-gradient-to-b from-white to-gray-400">
-          Manage your expenses, <br className="hidden md:block" />
-          <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400">
-            simplify your life.
-          </span>
-        </h1>
+          <p className="mt-5 text-lg text-neutral-600 max-w-xl mx-auto leading-relaxed text-center">
+            Expenso combines budget tracking, shared bill splitting, class timetables, and kitchen inventory into a single clean dashboard.
+          </p>
 
-        <p className="text-lg md:text-xl text-gray-400 max-w-2xl mb-10 leading-relaxed">
-          Expenso is the ultimate dashboard to track your budget, split bills, organize your college timetable, manage your kitchen, and keep your notes all in one place.
-        </p>
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Link
+              href="/dashboard"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 bg-neutral-900 hover:bg-neutral-800 text-white px-6 py-3 rounded-lg text-sm font-medium transition-colors"
+            >
+              Go to Dashboard
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              href="/login"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 bg-white hover:bg-neutral-50 text-neutral-800 border border-neutral-300 px-6 py-3 rounded-lg text-sm font-medium transition-colors"
+            >
+              <LayoutDashboard className="w-4 h-4 text-neutral-500" />
+              Sign in
+            </Link>
+          </div>
+        </section>
 
-        <div className="flex flex-col sm:flex-row items-center gap-4">
-          <Link href="/dashboard" className="group flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-full text-lg font-semibold transition-all hover:scale-105 active:scale-95 shadow-[0_0_40px_-10px_rgba(37,99,235,0.5)]">
-            Go to Dashboard
-            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-          </Link>
-          <Link href="/login" className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-white border border-white/10 px-8 py-4 rounded-full text-lg font-medium transition-colors">
-            <LayoutDashboard className="w-5 h-5 opacity-70" />
-            Sign In
-          </Link>
-        </div>
-
-        {/* Mockup / Dashboard Preview */}
-        <div className="mt-20 w-full max-w-6xl rounded-2xl border border-white/10 bg-black/40 p-2 md:p-4 backdrop-blur-xl shadow-2xl relative">
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-transparent to-transparent z-10 rounded-2xl pointer-events-none" />
-          <div className="aspect-[16/9] w-full rounded-xl bg-[#111] border border-white/5 overflow-hidden flex flex-col">
-            <div className="h-10 border-b border-white/5 flex items-center px-4 gap-2 bg-white/5">
-              <div className="w-3 h-3 rounded-full bg-red-500/80" />
-              <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
-              <div className="w-3 h-3 rounded-full bg-green-500/80" />
-            </div>
-            <div className="flex-1 p-6 flex gap-6 opacity-80">
-              <div className="w-64 hidden md:flex flex-col gap-4 border-r border-white/5 pr-6">
-                {Array(6).fill(0).map((_, i) => <div key={i} className="h-8 rounded bg-white/5 w-full" />)}
-              </div>
-              <div className="flex-1 flex flex-col gap-6">
-                <div className="flex gap-4">
-                  <div className="flex-1 h-32 rounded-xl bg-gradient-to-br from-emerald-500/20 to-transparent border border-emerald-500/20" />
-                  <div className="flex-1 h-32 rounded-xl bg-gradient-to-br from-red-500/20 to-transparent border border-red-500/20" />
-                  <div className="flex-1 h-32 rounded-xl bg-gradient-to-br from-blue-500/20 to-transparent border border-blue-500/20" />
+        {/* Minimal Dashboard Preview */}
+        <section className="w-full max-w-5xl mx-auto px-6 pb-20 flex flex-col items-center">
+          <div className="w-full rounded-xl border border-neutral-200 bg-neutral-50 p-2 sm:p-4 shadow-sm">
+            <div className="bg-white rounded-lg border border-neutral-200 p-6">
+              {/* Minimal Stats Row */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pb-6 border-b border-neutral-100">
+                <div className="p-4 rounded-lg bg-neutral-50 border border-neutral-200/70">
+                  <div className="text-xs text-neutral-500 font-medium">Total Balance</div>
+                  <div className="text-2xl font-bold text-neutral-900 mt-1">$4,850.00</div>
                 </div>
-                <div className="flex-1 rounded-xl bg-white/5 border border-white/5" />
+                <div className="p-4 rounded-lg bg-neutral-50 border border-neutral-200/70">
+                  <div className="text-xs text-neutral-500 font-medium">Monthly Spent</div>
+                  <div className="text-2xl font-bold text-neutral-900 mt-1">$1,420.50</div>
+                </div>
+                <div className="p-4 rounded-lg bg-neutral-50 border border-neutral-200/70">
+                  <div className="text-xs text-neutral-500 font-medium">Split Balance</div>
+                  <div className="text-2xl font-bold text-neutral-900 mt-1">+$145.00</div>
+                </div>
+              </div>
+
+              {/* Minimal Activity List */}
+              <div className="mt-6">
+                <div className="text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-3">
+                  Recent Entries
+                </div>
+                <div className="divide-y divide-neutral-100 text-sm">
+                  <div className="py-3 flex items-center justify-between">
+                    <div>
+                      <div className="font-medium text-neutral-800">Weekly Groceries</div>
+                      <div className="text-xs text-neutral-400">Kitchen & Pantry</div>
+                    </div>
+                    <span className="font-semibold text-neutral-800">-$64.20</span>
+                  </div>
+                  <div className="py-3 flex items-center justify-between">
+                    <div>
+                      <div className="font-medium text-neutral-800">Dinner Bill Split</div>
+                      <div className="text-xs text-neutral-400">Shared with Alex</div>
+                    </div>
+                    <span className="font-semibold text-neutral-800">+$28.50</span>
+                  </div>
+                  <div className="py-3 flex items-center justify-between">
+                    <div>
+                      <div className="font-medium text-neutral-800">Study Materials</div>
+                      <div className="text-xs text-neutral-400">Academic Books</div>
+                    </div>
+                    <span className="font-semibold text-neutral-800">-$45.00</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </section>
+
+        {/* Features Section */}
+        <section className="w-full border-t border-neutral-200 bg-neutral-50/50 py-16 flex justify-center">
+          <div className="max-w-5xl w-full px-6 flex flex-col items-center">
+            <div className="text-center max-w-xl mx-auto mb-12">
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-neutral-900">
+                Key Features
+              </h2>
+              <p className="text-sm text-neutral-600 mt-2">
+                Everything you need to keep your budget, schedules, and daily tasks organized.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
+              {features.map((feature, i) => (
+                <div
+                  key={i}
+                  className="p-5 rounded-xl bg-white border border-neutral-200 hover:border-neutral-300 transition-colors flex flex-col"
+                >
+                  <div className="w-10 h-10 rounded-lg bg-neutral-100 flex items-center justify-center mb-4">
+                    {feature.icon}
+                  </div>
+                  <h3 className="font-semibold text-neutral-900 mb-1">{feature.title}</h3>
+                  <p className="text-xs text-neutral-600 leading-relaxed">{feature.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Minimal Value Points */}
+        <section className="w-full max-w-4xl mx-auto px-6 py-16 flex flex-col items-center">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center w-full">
+            <div className="p-4 flex flex-col items-center">
+              <CheckCircle2 className="w-5 h-5 text-neutral-700 mb-2" />
+              <div className="font-semibold text-sm text-neutral-900">Simple & Clean</div>
+              <div className="text-xs text-neutral-500 mt-1">No complicated setup or clutter.</div>
+            </div>
+            <div className="p-4 flex flex-col items-center">
+              <CheckCircle2 className="w-5 h-5 text-neutral-700 mb-2" />
+              <div className="font-semibold text-sm text-neutral-900">All-in-One</div>
+              <div className="text-xs text-neutral-500 mt-1">Finances, study, pantry, and notes together.</div>
+            </div>
+            <div className="p-4 flex flex-col items-center">
+              <CheckCircle2 className="w-5 h-5 text-neutral-700 mb-2" />
+              <div className="font-semibold text-sm text-neutral-900">Free to Use</div>
+              <div className="text-xs text-neutral-500 mt-1">Full access to all personal modules.</div>
+            </div>
+          </div>
+        </section>
+
+        {/* Minimal Bottom CTA */}
+        <section className="w-full border-t border-neutral-200 bg-neutral-100/70 py-16 text-center flex justify-center">
+          <div className="max-w-xl w-full px-6 flex flex-col items-center">
+            <h2 className="text-2xl font-bold text-neutral-900">Get started with Expenso</h2>
+            <p className="text-sm text-neutral-600 mt-2 mb-6 text-center">
+              Start tracking your expenses and daily schedule in seconds.
+            </p>
+            <Link
+              href="/signup"
+              className="inline-flex items-center gap-2 bg-neutral-900 hover:bg-neutral-800 text-white px-6 py-3 rounded-lg text-sm font-medium transition-colors"
+            >
+              Sign up for free
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </section>
       </main>
 
-      {/* Features Section */}
-      <section className="w-full max-w-7xl mx-auto px-6 py-24 border-t border-white/5 mt-10">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Everything you need in one app</h2>
-          <p className="text-gray-400 max-w-2xl mx-auto text-lg">Stop jumping between 5 different apps. Expenso brings your finances, schedule, and personal organization under a single roof.</p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {features.map((feature, i) => (
-            <div key={i} className={`p-6 rounded-2xl border bg-[#111] hover:bg-[#161616] transition-colors ${feature.color.split(' ')[1]} shadow-sm`}>
-              <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-6 ${feature.color.split(' ')[0]} border ${feature.color.split(' ')[1]}`}>
-                {feature.icon}
-              </div>
-              <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
-              <p className="text-gray-400 text-sm leading-relaxed">{feature.description}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-24 relative overflow-hidden">
-        <div className="absolute inset-0 bg-blue-600/10" />
-        <div className="max-w-4xl mx-auto px-6 text-center relative z-10">
-          <h2 className="text-4xl font-bold mb-6">Ready to organize your life?</h2>
-          <p className="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">Join today and start managing your budget, classes, and tasks seamlessly.</p>
-          <Link href="/signup" className="inline-flex items-center gap-2 bg-white text-black px-8 py-4 rounded-full text-lg font-bold transition-transform hover:scale-105 active:scale-95 shadow-xl">
-            Get Started for Free
-            <ArrowRight className="w-5 h-5" />
-          </Link>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="border-t border-white/10 py-10 text-center text-gray-500 text-sm bg-[#050505]">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-             <ExpensoLogo size={24} />
-             <span className="font-semibold text-gray-300">Expenso</span>
-          </Link>
-          <p>&copy; {new Date().getFullYear()} Expenso. Built for better living.</p>
-          <div className="flex gap-4">
-            <Link href="/login" className="hover:text-white transition-colors">Login</Link>
-            <Link href="/signup" className="hover:text-white transition-colors">Sign up</Link>
-            <Link href="/dashboard" className="hover:text-white transition-colors">Dashboard</Link>
+      {/* Minimal Footer */}
+      <footer className="w-full border-t border-neutral-200 bg-white py-8 text-xs text-neutral-500 flex justify-center">
+        <div className="max-w-6xl w-full px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <ExpensoLogo size={20} />
+            <span className="font-semibold text-neutral-800">Expenso</span>
           </div>
+          <div className="flex items-center gap-6">
+            <Link href="/login" className="hover:text-neutral-900 transition-colors">
+              Log in
+            </Link>
+            <Link href="/signup" className="hover:text-neutral-900 transition-colors">
+              Sign up
+            </Link>
+            <Link href="/dashboard" className="hover:text-neutral-900 transition-colors">
+              Dashboard
+            </Link>
+          </div>
+          <p>&copy; {new Date().getFullYear()} Expenso.</p>
         </div>
       </footer>
-
     </div>
   );
 }

@@ -30,9 +30,9 @@ const Sidebar = () => {
   const [isFullScreen, setIsFullScreen] = useState(false);
   const { width, collapsed, toggle, onDragStart } = useSidebar();
 
-useEffect(() => {
-  setIsFullScreen(!!document.fullscreenElement)
-}, [isFullScreen])
+  useEffect(() => {
+    setIsFullScreen(!!document.fullscreenElement)
+  }, [isFullScreen])
 
   function fullScreenHandle(current) {
     const next = !current;
