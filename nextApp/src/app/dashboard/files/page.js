@@ -25,7 +25,10 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
-  ArrowLeft
+  ArrowLeft,
+  Download,
+  Eye,
+  File
 } from 'lucide-react';
 
 const STORAGE_KEY = 'expenso_files';
@@ -45,6 +48,9 @@ const getFileIcon = (file) => {
   if (file.isFolder || mime === 'application/vnd.google-apps.folder') {
     return <Folder size={16} className="shrink-0 text-amber-500" />;
   }
+  if (mime.includes('pdf') || ext === 'pdf') {
+    return <FileText size={16} className="shrink-0 text-red-500" />;
+  }
   if (mime.includes('spreadsheet') || ['csv', 'xlsx', 'xls'].includes(ext)) {
     return <FileSpreadsheet size={16} className="shrink-0 text-emerald-500" />;
   }
@@ -54,15 +60,15 @@ const getFileIcon = (file) => {
   if (mime.includes('image') || ['png', 'jpg', 'jpeg', 'svg', 'webp', 'gif'].includes(ext)) {
     return <FileImage size={16} className="shrink-0 text-purple-500" />;
   }
-  if (['js', 'jsx', 'ts', 'tsx', 'html', 'css', 'json', 'py', 'sql', 'sh'].includes(ext)) {
+  if (['js', 'jsx', 'ts', 'tsx', 'html', 'css', 'json', 'py', 'sql', 'sh', 'md', 'txt'].includes(ext)) {
     return <FileCode size={16} className="shrink-0 text-blue-500" />;
   }
-  return <FileText size={16} className="shrink-0 opacity-70" />;
+  return <File size={16} className="shrink-0 opacity-70" />;
 };
 
 const getLanguage = (name = '') => {
   const ext = name.split('.').pop().toLowerCase();
-  const map = { js: 'javascript', jsx: 'javascript', ts: 'typescript', tsx: 'typescript', css: 'css', html: 'html', md: 'markdown', json: 'json', py: 'python' };
+  const map = { js: 'javascript', jsx: 'javascript', ts: 'typescript', tsx: 'typescript', css: 'css', html: 'html', md: 'markdown', json: 'json', py: 'python', pdf: 'pdf' };
   return map[ext] || 'plaintext';
 };
 
@@ -72,6 +78,9 @@ export default function FileManager() {
 
   // Tab mode: 'drive' | 'local'
   const [activeSource, setActiveSource] = useState('drive');
+
+  // Filter filterType: 'all' | 'pdf' | 'code' | 'docs'
+  const [fileFilterType, setFileFilterType] = useState('all');
 
   // Local files state
   const [localFiles, setLocalFiles] = useState([]);
@@ -85,16 +94,16 @@ export default function FileManager() {
   const [driveSearch, setDriveSearch] = useState('');
   const [reauthNeeded, setReauthNeeded] = useState(false);
 
-  // Editor state
+  // Editor / Preview state
   const [selectedFile, setSelectedFile] = useState(null);
   const [editorContent, setEditorContent] = useState('');
   const [isDirty, setIsDirty] = useState(false);
   const [isContentLoading, setIsContentLoading] = useState(false);
-  const [isBinaryPreview, setIsBinaryPreview] = useState(false);
+  const [previewType, setPreviewType] = useState('editor'); // 'editor' | 'pdf_iframe' | 'doc_iframe' | 'binary'
   const [saved, setSaved] = useState(false);
 
   // Sidebar & layout state
-  const [sidebarWidth, setSidebarWidth] = useState(280);
+  const [sidebarWidth, setSidebarWidth] = useState(290);
   const [sidebarVisible, setSidebarVisible] = useState(true);
   const isDragging = useRef(false);
   const dragStartX = useRef(0);
@@ -196,7 +205,7 @@ export default function FileManager() {
   const openLocalFile = (file) => {
     setSelectedFile({ ...file, source: 'local' });
     setEditorContent(file.content || '');
-    setIsBinaryPreview(false);
+    setPreviewType('editor');
     setIsDirty(false);
     setSaved(false);
   };
@@ -215,19 +224,35 @@ export default function FileManager() {
     setIsDirty(false);
     setSaved(false);
 
-    // Check if it's a native Google Doc or binary file
-    const isGoogleDoc = item.mimeType?.startsWith('application/vnd.google-apps');
+    const mime = item.mimeType || '';
     const ext = item.name?.split('.').pop()?.toLowerCase();
+    const isPDF = mime.includes('pdf') || ext === 'pdf';
+    const isGoogleDoc = mime.startsWith('application/vnd.google-apps');
     const isCodeOrText = ['js', 'jsx', 'ts', 'tsx', 'html', 'css', 'json', 'py', 'md', 'txt', 'sql', 'sh', 'env', 'yml', 'yaml'].includes(ext);
 
-    if (isGoogleDoc || !isCodeOrText) {
-      setIsBinaryPreview(true);
+    // 1. PDF File: Render embedded Google Drive PDF viewer
+    if (isPDF) {
+      setPreviewType('pdf_iframe');
       setEditorContent('');
       return;
     }
 
-    // Fetch text/code content
-    setIsBinaryPreview(false);
+    // 2. Google Doc / Sheet / Slide: Render embedded preview
+    if (isGoogleDoc) {
+      setPreviewType('doc_iframe');
+      setEditorContent('');
+      return;
+    }
+
+    // 3. Binary / Image:
+    if (!isCodeOrText) {
+      setPreviewType('binary');
+      setEditorContent('');
+      return;
+    }
+
+    // 4. Code / Text: Fetch raw text content into Monaco editor
+    setPreviewType('editor');
     setIsContentLoading(true);
     try {
       const res = await fetch(`/api/drive/files/${item.id}/content`);
@@ -235,10 +260,10 @@ export default function FileManager() {
       if (res.ok && data.content !== undefined) {
         setEditorContent(data.content);
       } else {
-        setIsBinaryPreview(true);
+        setPreviewType('binary');
       }
     } catch (e) {
-      setIsBinaryPreview(true);
+      setPreviewType('binary');
     } finally {
       setIsContentLoading(false);
     }
@@ -449,6 +474,17 @@ export default function FileManager() {
     setRenamingId(null);
   };
 
+  // Filter Drive Files
+  const filteredDriveFiles = driveFiles.filter(file => {
+    if (file.isFolder) return true;
+    const mime = file.mimeType || '';
+    const ext = file.name?.split('.').pop()?.toLowerCase();
+    if (fileFilterType === 'pdf') return mime.includes('pdf') || ext === 'pdf';
+    if (fileFilterType === 'code') return ['js', 'jsx', 'ts', 'tsx', 'html', 'css', 'json', 'py', 'md', 'txt'].includes(ext);
+    if (fileFilterType === 'docs') return mime.startsWith('application/vnd.google-apps') || ['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'].includes(ext);
+    return true;
+  });
+
   const lineCount = (editorContent.match(/\n/g) || []).length + 1;
   const localFolders = [...new Set(localFiles.map(f => f.folder))];
 
@@ -527,7 +563,7 @@ export default function FileManager() {
                   <span>Connect Google Drive</span>
                 </div>
                 <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                  Sign in to browse, edit, and create files directly in your Google Drive storage.
+                  Sign in to browse, view PDFs, edit, and create files directly in your Google Drive storage.
                 </p>
                 <button
                   onClick={() => signIn('google')}
@@ -550,12 +586,12 @@ export default function FileManager() {
               </div>
             )}
 
-            {/* Search Bar */}
-            <div className="p-2.5 border-b" style={{ borderColor: 'var(--border)' }}>
+            {/* Search Bar & Type Filters */}
+            <div className="p-2.5 border-b space-y-2" style={{ borderColor: 'var(--border)' }}>
               <div className="relative">
                 <input
                   type="text"
-                  placeholder={activeSource === 'drive' ? "Search Google Drive..." : "Search local files..."}
+                  placeholder={activeSource === 'drive' ? "Search Google Drive files..." : "Search local files..."}
                   className="w-full text-xs pl-7 pr-3 py-1.5 rounded-lg border outline-none"
                   style={{ background: 'var(--input-bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
                   value={driveSearch}
@@ -566,6 +602,27 @@ export default function FileManager() {
                 />
                 <Search size={13} className="absolute left-2.5 top-2.5 opacity-50" />
               </div>
+
+              {activeSource === 'drive' && (
+                <div className="flex gap-1 overflow-x-auto pb-0.5">
+                  {['all', 'pdf', 'docs', 'code'].map((fType) => (
+                    <button
+                      key={fType}
+                      onClick={() => setFileFilterType(fType)}
+                      className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded-md transition-colors cursor-pointer ${
+                        fileFilterType === fType ? 'shadow-2xs' : 'opacity-60 hover:opacity-100'
+                      }`}
+                      style={
+                        fileFilterType === fType
+                          ? { background: 'var(--text)', color: 'var(--bg)' }
+                          : { background: 'var(--surface-muted)', color: 'var(--text)' }
+                      }
+                    >
+                      {fType === 'all' ? 'All' : fType === 'pdf' ? 'PDFs' : fType === 'docs' ? 'Docs' : 'Code'}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* New File Form */}
@@ -651,9 +708,9 @@ export default function FileManager() {
                     <Loader2 size={18} className="animate-spin mx-auto text-blue-500" />
                     <span>Loading Google Drive...</span>
                   </div>
-                ) : driveFiles.length > 0 ? (
+                ) : filteredDriveFiles.length > 0 ? (
                   <div className="space-y-0.5">
-                    {driveFiles.map((file) => {
+                    {filteredDriveFiles.map((file) => {
                       const isSelected = selectedFile?.id === file.id;
                       return (
                         <div
@@ -724,7 +781,7 @@ export default function FileManager() {
                 ) : (
                   <div className="p-6 text-center text-xs space-y-1" style={{ color: 'var(--text-muted)' }}>
                     <FolderOpen size={24} className="mx-auto opacity-30 mb-2" />
-                    <p>Folder is empty</p>
+                    <p>No files found</p>
                   </div>
                 )
               ) : (
@@ -842,7 +899,21 @@ export default function FileManager() {
                   {isDirty && <span className="w-2 h-2 rounded-full bg-amber-400" title="Unsaved changes" />}
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5">
+                  {selectedFile.webContentLink && (
+                    <a
+                      href={selectedFile.webContentLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs px-2.5 py-1 rounded-lg border hover:bg-black/5 dark:hover:bg-white/10 flex items-center gap-1 transition-colors"
+                      style={{ borderColor: 'var(--border)', color: 'var(--text)' }}
+                      title="Download file"
+                    >
+                      <Download size={11} />
+                      <span>Download</span>
+                    </a>
+                  )}
+
                   {selectedFile.webViewLink && (
                     <a
                       href={selectedFile.webViewLink}
@@ -856,7 +927,7 @@ export default function FileManager() {
                     </a>
                   )}
 
-                  {!isBinaryPreview && (
+                  {previewType === 'editor' && (
                     <>
                       <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
                         {getLanguage(selectedFile.name)}
@@ -876,14 +947,34 @@ export default function FileManager() {
                 </div>
               </div>
 
-              {/* Editor Body or Binary Preview */}
+              {/* Editor / PDF Viewer / Preview Body */}
               {isContentLoading ? (
                 <div className="flex-1 flex flex-col items-center justify-center space-y-2" style={{ color: 'var(--text-muted)' }}>
                   <Loader2 size={24} className="animate-spin text-blue-500" />
-                  <p className="text-xs">Loading file content from Google Drive...</p>
+                  <p className="text-xs">Loading file from Google Drive...</p>
                 </div>
-              ) : isBinaryPreview ? (
-                /* Rich File Card for Google Docs, PDFs, Images */
+              ) : previewType === 'pdf_iframe' ? (
+                /* PDF Interactive Viewer via Google Drive Preview Embed */
+                <div className="flex-1 w-full h-full relative" style={{ background: '#2d3032' }}>
+                  <iframe
+                    src={`https://drive.google.com/file/d/${selectedFile.id}/preview`}
+                    className="w-full h-full border-0"
+                    allow="autoplay"
+                    title={selectedFile.name}
+                  />
+                </div>
+              ) : previewType === 'doc_iframe' ? (
+                /* Google Docs / Sheets / Slides Viewer */
+                <div className="flex-1 w-full h-full relative">
+                  <iframe
+                    src={`https://drive.google.com/file/d/${selectedFile.id}/preview`}
+                    className="w-full h-full border-0"
+                    allow="autoplay"
+                    title={selectedFile.name}
+                  />
+                </div>
+              ) : previewType === 'binary' ? (
+                /* Rich File Card for other Binary Files */
                 <div className="flex-1 flex flex-col items-center justify-center p-8 space-y-4 text-center">
                   <div className="p-4 rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
                     {getFileIcon(selectedFile)}
@@ -958,7 +1049,8 @@ export default function FileManager() {
               {/* Status bar */}
               <div className="flex items-center gap-4 px-4 py-1 text-xs border-t shrink-0" style={{ background: 'var(--surface-muted)', color: 'var(--text-muted)', borderColor: 'var(--border)' }}>
                 <span>{selectedFile.source === 'drive' ? 'Google Drive' : selectedFile.folder} / {selectedFile.name}</span>
-                {!isBinaryPreview && <span className="ml-auto">{lineCount} lines</span>}
+                {previewType === 'editor' && <span className="ml-auto">{lineCount} lines</span>}
+                {previewType !== 'editor' && selectedFile.size && <span className="ml-auto">{(selectedFile.size / 1024).toFixed(1)} KB</span>}
                 <span>UTF-8</span>
                 <span>{getLanguage(selectedFile.name)}</span>
               </div>

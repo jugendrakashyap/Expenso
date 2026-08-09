@@ -13,16 +13,19 @@ export async function GET(req) {
     const query = searchParams.get('query') || '';
 
     try {
-        let q = `'${folderId}' in parents and trashed = false`;
+        let q = `trashed = false`;
         if (query) {
+            // Global search across all folders if search query provided
             q += ` and name contains '${query.replace(/'/g, "\\'")}'`;
+        } else if (folderId !== 'all') {
+            q += ` and '${folderId}' in parents`;
         }
 
         const url = new URL('https://www.googleapis.com/drive/v3/files');
         url.searchParams.set('q', q);
         url.searchParams.set('fields', 'nextPageToken,files(id,name,mimeType,size,modifiedTime,iconLink,thumbnailLink,webViewLink,webContentLink,parents,shared)');
-        url.searchParams.set('orderBy', 'folder,name');
-        url.searchParams.set('pageSize', '100');
+        url.searchParams.set('orderBy', 'folder,modifiedTime desc,name');
+        url.searchParams.set('pageSize', '150');
 
         const res = await fetch(url.toString(), {
             headers: { Authorization: `Bearer ${session.accessToken}` },
@@ -74,7 +77,6 @@ export async function POST(req) {
         }
 
         if (isFolder) {
-            // Create Folder
             const res = await fetch('https://www.googleapis.com/drive/v3/files', {
                 method: 'POST',
                 headers: {
@@ -102,7 +104,6 @@ export async function POST(req) {
                 parents: [parentFolderId],
             });
         } else {
-            // Create File with Multipart Upload
             const boundary = '-------314159265358979323846';
             const delimiter = `\r\n--${boundary}\r\n`;
             const closeDelimiter = `\r\n--${boundary}--`;
