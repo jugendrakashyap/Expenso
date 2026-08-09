@@ -303,104 +303,159 @@ const Budget = () => {
         )}
 
         {/* ── PDF print area starts here ── */}
-        <div ref={printRef}>
+        <div ref={printRef} className="space-y-4">
 
-          {/* Summary Cards */}
-          <div className="flex flex-wrap gap-4 mb-6">
-            {/* Total Income */}
-            {(() => {
-              const monthlyLimit = limits['TOTAL_INCOME'] || 0;
-              const effectiveLimit = monthlyLimit > 0 ? monthlyLimit * stats.monthCount : 0;
-              const pct = effectiveLimit > 0 ? Math.min(100, (stats.totalIncome / effectiveLimit) * 100) : 100;
-              const over = effectiveLimit > 0 && stats.totalIncome > effectiveLimit;
-              const nearLimit = effectiveLimit > 0 && !over && stats.totalIncome >= effectiveLimit * 0.8;
+          {/* 1. Main Financial Summary Card (Compact 3-Column Grid) */}
+          {(() => {
+            const monthlyLimit = limits['TOTAL_INCOME'] || 0;
+            const effectiveLimit = monthlyLimit > 0 ? monthlyLimit * stats.monthCount : 0;
+            const over = effectiveLimit > 0 && stats.totalIncome > effectiveLimit;
+            const nearLimit = effectiveLimit > 0 && !over && stats.totalIncome >= effectiveLimit * 0.8;
+            const spentPct = stats.totalIncome > 0 ? Math.min(100, (stats.totalExpense / stats.totalIncome) * 100) : 0;
+            const isPositiveSavings = stats.savings >= 0;
 
-              return (
-                <div className="min-w-fit w-44 border-2 p-5 rounded-xl shadow-sm relative" style={{ borderColor: over ? '#dc2626' : nearLimit ? '#f59e0b' : '#16a34a', background: 'var(--surface)' }}>
-                  {over && <span className="absolute top-2 right-2 text-xs font-bold text-red-500 flex items-center gap-1"><AlertTriangle size={12} /> Over!</span>}
-                  {nearLimit && !over && <span className="absolute top-2 right-2 text-xs font-bold text-amber-500 flex items-center gap-1"><Zap size={12} /> Near</span>}
-                  <h3 className="text-xs font-medium mb-2 pr-10" style={{ color: 'var(--text-muted)' }}>
-                    Total Income
-                    {effectiveLimit > 0 && (
-                      <span className="ml-1 opacity-60">
-                        / ₹{effectiveLimit.toLocaleString()}
-                        {stats.monthCount > 1 && <span className="ml-0.5 text-xs">({stats.monthCount}mo)</span>}
+            return (
+              <div
+                className="w-full border p-3.5 sm:p-4 rounded-xl shadow-2xs relative flex flex-col justify-between transition-all"
+                style={{
+                  borderColor: over ? '#dc2626' : nearLimit ? '#f59e0b' : 'var(--border)',
+                  background: 'var(--surface)'
+                }}
+              >
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-0 divide-y md:divide-y-0 md:divide-x" style={{ borderColor: 'var(--border)' }}>
+                  {/* 1. Income Column */}
+                  <div className="md:pr-4 flex flex-col justify-between">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <h3 className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                        Total Income
+                      </h3>
+                      {over && <span className="text-[9px] font-bold text-red-500 flex items-center gap-0.5"><AlertTriangle size={10} /> Over</span>}
+                      {nearLimit && !over && <span className="text-[9px] font-bold text-amber-500 flex items-center gap-0.5"><Zap size={10} /> Near</span>}
+                    </div>
+                    <div>
+                      <p className="text-xl sm:text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
+                        ₹{stats.totalIncome.toLocaleString()}
+                      </p>
+                      <p className="text-[10px] mt-0.5 font-medium opacity-60" style={{ color: 'var(--text-muted)' }}>
+                        {effectiveLimit > 0 ? `Target: ₹${effectiveLimit.toLocaleString()}${stats.monthCount > 1 ? ` (${stats.monthCount}mo)` : ''}` : 'No limit set'}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* 2. Spent Column */}
+                  <div className="pt-2 md:pt-0 md:px-4 flex flex-col justify-between">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <h3 className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                        Total Spent
+                      </h3>
+                      <span
+                        className="text-[10px] font-bold px-1.5 py-0.5 rounded-full"
+                        style={{ background: 'var(--surface-muted)', color: 'var(--text-muted)' }}
+                      >
+                        {stats.totalIncome > 0 ? `${Math.round(spentPct)}%` : '0%'}
                       </span>
-                    )}
-                  </h3>
-                  <p className="text-2xl font-bold" style={{ color: over ? '#dc2626' : nearLimit ? '#f59e0b' : '#16a34a' }}>₹{stats.totalIncome.toLocaleString()}</p>
-                  <div className="w-full rounded-full h-1 mt-3" style={{ background: 'var(--surface-muted)' }}>
-                    <div className="h-1 rounded-full transition-all" style={{ width: `${pct}%`, background: over ? '#dc2626' : nearLimit ? '#f59e0b' : '#16a34a' }} />
+                    </div>
+                    <div>
+                      <p className="text-xl sm:text-2xl font-bold tracking-tight text-rose-500 dark:text-rose-400">
+                        ₹{stats.totalExpense.toLocaleString()}
+                      </p>
+                      <p className="text-[10px] mt-0.5 font-medium" style={{ color: 'var(--text-muted)' }}>
+                        Across {filteredEntries.length} transactions
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* 3. Net Savings Column */}
+                  <div className="pt-2 md:pt-0 md:pl-4 flex flex-col justify-between">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <h3 className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                        Net Savings
+                      </h3>
+                      <span
+                        className="text-[10px] font-bold px-1.5 py-0.5 rounded-full"
+                        style={{
+                          background: isPositiveSavings ? 'rgba(22, 163, 74, 0.12)' : 'rgba(220, 38, 38, 0.12)',
+                          color: isPositiveSavings ? '#16a34a' : '#dc2626'
+                        }}
+                      >
+                        {isPositiveSavings ? `${Math.round(stats.savingsPct)}% saved` : 'Deficit'}
+                      </span>
+                    </div>
+                    <div>
+                      <p
+                        className="text-xl sm:text-2xl font-bold tracking-tight"
+                        style={{ color: isPositiveSavings ? '#16a34a' : '#dc2626' }}
+                      >
+                        ₹{Math.abs(stats.savings).toLocaleString()}
+                      </p>
+                      <p className="text-[10px] mt-0.5 font-medium" style={{ color: 'var(--text-muted)' }}>
+                        {isPositiveSavings ? 'Remaining balance' : 'Budget deficit'}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              );
-            })()}
 
-            {/* Total Expenses */}
-            <div className="min-w-fit w-44 border-2 border-red-500 p-5 rounded-xl shadow-sm" style={{ background: 'var(--surface)' }}>
-              <h3 className="text-xs font-medium mb-2" style={{ color: 'var(--text-muted)' }}>Total Spent</h3>
-              <p className="text-2xl font-bold text-red-500">₹{stats.totalExpense.toLocaleString()}</p>
-              <div className="w-full rounded-full h-1 mt-3" style={{ background: 'var(--surface-muted)' }}>
-                <div className="h-1 rounded-full bg-red-500" style={{ width: stats.totalIncome > 0 ? `${Math.min(100, (stats.totalExpense / stats.totalIncome) * 100)}%` : '0%' }} />
+                {/* Full-width visual spend progress bar */}
+                <div className="w-full rounded-full h-1.5 mt-3 overflow-hidden" style={{ background: 'var(--surface-muted)' }}>
+                  <div
+                    className="h-1.5 rounded-full transition-all duration-700 ease-out"
+                    style={{
+                      width: `${spentPct}%`,
+                      background: spentPct > 90 ? '#dc2626' : spentPct > 75 ? '#f59e0b' : '#16a34a'
+                    }}
+                  />
+                </div>
               </div>
-            </div>
+            );
+          })()}
 
-            {/* Savings */}
-            <div
-              className="min-w-fit w-44 border-2 p-5 rounded-xl shadow-sm"
-              style={{ borderColor: stats.savings >= 0 ? '#16a34a' : '#dc2626', background: 'var(--surface)' }}
-            >
-              <h3 className="text-xs font-medium mb-1" style={{ color: 'var(--text-muted)' }}>
-                Net Savings
-                <span className="ml-1 px-1.5 py-0.5 rounded text-xs font-semibold"
-                  style={{ background: stats.savings >= 0 ? '#dcfce7' : '#fee2e2', color: stats.savings >= 0 ? '#16a34a' : '#dc2626' }}>
-                  {stats.savings >= 0 ? `${Math.round(stats.savingsPct)}% saved` : 'Over budget'}
-                </span>
-              </h3>
-              <p className="text-2xl font-bold" style={{ color: stats.savings >= 0 ? '#16a34a' : '#dc2626' }}>
-                ₹{Math.abs(stats.savings).toLocaleString()}
-              </p>
-              <div className="w-full rounded-full h-1 mt-3" style={{ background: 'var(--surface-muted)' }}>
-                <div className="h-1 rounded-full transition-all" style={{ width: `${stats.savingsPct}%`, background: stats.savings >= 0 ? '#16a34a' : '#dc2626' }} />
-              </div>
-            </div>
-
-            {/* Category cards with limit warnings */}
+          {/* 2. Expense Category Breakdown Cards (Compact 5-Column Grid) */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
             {CATEGORIES.map(({ key, label, color }) => {
               const spent = stats.cats[key];
               const monthlyLimit = limits[key] || 0;
-              // scale monthly limit by number of months in view so warnings are always accurate
               const effectiveLimit = monthlyLimit > 0 ? monthlyLimit * stats.monthCount : 0;
               const over = effectiveLimit > 0 && spent > effectiveLimit;
               const nearLimit = effectiveLimit > 0 && !over && spent >= effectiveLimit * 0.8;
               const barPct = effectiveLimit > 0
                 ? Math.min(100, (spent / effectiveLimit) * 100)
                 : (stats.totalIncome > 0 ? Math.min(100, (spent / stats.totalIncome) * 100) : 0);
+
               return (
                 <div
                   key={key}
                   onClick={() => setSelectedCategory(key)}
-                  className="min-w-fit w-44 border-2 p-5 rounded-xl shadow-sm relative cursor-pointer hover:-translate-y-0.5 hover:shadow-md transition-all group"
-                  style={{ borderColor: over ? '#dc2626' : nearLimit ? '#f59e0b' : color, background: 'var(--surface)' }}
+                  className="w-full flex flex-col justify-between p-3 sm:p-3.5 rounded-xl border shadow-2xs relative cursor-pointer hover:-translate-y-0.5 hover:shadow-xs transition-all group"
+                  style={{
+                    borderColor: over ? '#dc2626' : nearLimit ? '#f59e0b' : color,
+                    background: 'var(--surface)'
+                  }}
                 >
-                  {/* Visual affordance for clicking */}
-                  <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <span className="text-xs bg-gray-100 text-gray-500 px-2 py-1 rounded-full">View</span>
+                  <div className="flex items-start justify-between gap-1 mb-1.5">
+                    <h3 className="text-xs font-semibold truncate" style={{ color: 'var(--text-muted)' }}>
+                      {label || key}
+                    </h3>
+                    {over && <span className="text-[9px] font-bold text-red-500 flex items-center gap-0.5 shrink-0"><AlertTriangle size={9} /> Over</span>}
+                    {nearLimit && !over && <span className="text-[9px] font-bold text-amber-500 flex items-center gap-0.5 shrink-0"><Zap size={9} /> Near</span>}
                   </div>
-                  {over && <span className="absolute top-2 right-2 text-xs font-bold text-red-500 flex items-center gap-1"><AlertTriangle size={12} /> Over!</span>}
-                  {nearLimit && !over && <span className="absolute top-2 right-2 text-xs font-bold text-amber-500 flex items-center gap-1"><Zap size={12} /> Near</span>}
-                  <h3 className="text-xs font-medium mb-1 pr-10" style={{ color: 'var(--text-muted)' }}>
-                    {label || key}
-                    {effectiveLimit > 0 && (
-                      <span className="ml-1 opacity-60">
-                        / ₹{effectiveLimit.toLocaleString()}
-                        {stats.monthCount > 1 && <span className="ml-0.5 text-xs">({stats.monthCount}mo)</span>}
-                      </span>
-                    )}
-                  </h3>
-                  <p className="text-2xl font-bold">₹{spent.toLocaleString()}</p>
-                  <div className="w-full rounded-full h-1 mt-3" style={{ background: 'var(--surface-muted)' }}>
-                    <div className="h-1 rounded-full transition-all" style={{ width: `${barPct}%`, background: over ? '#dc2626' : nearLimit ? '#f59e0b' : color }} />
+
+                  <div>
+                    <p className="text-lg sm:text-xl font-bold tracking-tight" style={{ color: 'var(--text)' }}>
+                      ₹{spent.toLocaleString()}
+                    </p>
+                    <p className="text-[10px] mt-0.5 truncate opacity-60" style={{ color: 'var(--text-muted)' }}>
+                      {effectiveLimit > 0 ? `Limit: ₹${effectiveLimit.toLocaleString()}` : 'No limit'}
+                    </p>
+                  </div>
+
+                  <div className="w-full rounded-full h-1 mt-2.5 overflow-hidden" style={{ background: 'var(--surface-muted)' }}>
+                    <div
+                      className="h-1 rounded-full transition-all duration-500"
+                      style={{
+                        width: `${barPct}%`,
+                        background: over ? '#dc2626' : nearLimit ? '#f59e0b' : color
+                      }}
+                    />
                   </div>
                 </div>
               );

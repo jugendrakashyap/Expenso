@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 
 const menuItems = [
-  { name: 'Dashboard', icon: LayoutDashboard, path: '/dashboard' },
+  { name: 'Overview', icon: LayoutDashboard, path: '/dashboard' },
   { name: 'Timetable', icon: Clock, path: '/dashboard/timetable' },
   { name: 'Study', icon: BookOpen, path: '/dashboard/study' },
   { name: 'My Budget', icon: Wallet, path: '/dashboard/budget' },
