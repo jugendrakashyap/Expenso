@@ -15,7 +15,7 @@ export const authOptions = {
                     prompt: 'consent',
                     access_type: 'offline',
                     response_type: 'code',
-                    scope: 'openid email profile https://www.googleapis.com/auth/contacts.readonly'
+                    scope: 'openid email profile https://www.googleapis.com/auth/contacts.readonly https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive'
                 },
             },
             httpOptions: {
