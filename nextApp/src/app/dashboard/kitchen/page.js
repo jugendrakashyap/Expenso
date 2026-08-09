@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import { useSession } from 'next-auth/react';
 import PageHeader from '@/components/PageHeader';
 import { KitchenSkeleton } from '@/components/Skeleton';
+import { Plus, CheckCircle2, XCircle, Search, BookOpen, Sparkles } from 'lucide-react';
 
 const EditFood = dynamic(() => import('@/components/kitchen/EditFood'));
 const AddFood = dynamic(() => import('@/components/kitchen/AddFood'));
@@ -94,29 +95,33 @@ const Kitchen = () => {
       <div className="flex justify-between items-center mb-4">
         <h3 className="text-lg font-semibold">{title}</h3>
         <button
-          className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm transition-colors cursor-pointer"
+          className="px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all hover:opacity-90 shadow-xs flex items-center gap-1.5"
+          style={{ background: 'var(--text)', color: 'var(--bg)' }}
           onClick={() => { setPopup('addFood'); setCategory(cat); }}
         >
-          + Add
+          <Plus size={14} />
+          <span>Add</span>
         </button>
         {component}
       </div>
       {list.length ? (
-        <ul className="border-t pt-2" style={{ borderColor: 'var(--border)' }}>
+        <ul className="border-t pt-2 space-y-1" style={{ borderColor: 'var(--border)' }}>
           {list.map((item, index) => (
             <li key={index} className="flex justify-between items-center px-3 py-2 rounded-lg transition-colors"
               onMouseEnter={e => e.currentTarget.style.background = 'var(--surface-muted)'}
               onMouseLeave={e => e.currentTarget.style.background = ''}
             >
-              <p className="font-medium">{index + 1}. {item.foodName}</p>
+              <p className="font-medium text-sm">{index + 1}. {item.foodName}</p>
               <div className="flex gap-4">
                 <button
-                  className="text-sm text-purple-500 hover:underline cursor-pointer"
+                  className="text-xs font-semibold hover:opacity-75 cursor-pointer underline"
+                  style={{ color: 'var(--text)' }}
                   onClick={() => { setPopup('ViewIngredients'); setFoodIndex(index); setCategory(cat); }}
                 >Ingredients</button>
                 {cat === 'Breakfast' && (
                   <button
-                    className="text-sm text-orange-500 hover:underline cursor-pointer"
+                    className="text-xs font-semibold hover:opacity-75 cursor-pointer underline"
+                    style={{ color: 'var(--text-muted)' }}
                     onClick={() => { setPopup('Recipe'); setFoodIndex(index); }}
                   >Recipe</button>
                 )}
@@ -138,20 +143,23 @@ const Kitchen = () => {
           <div className="flex justify-between items-center mb-4 pb-4 border-b" style={{ borderColor: 'var(--border)' }}>
             <h3 className="text-lg font-semibold">Kitchen Items</h3>
             <button
-              className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm transition-colors cursor-pointer"
+              className="px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all hover:opacity-90 shadow-xs flex items-center gap-1.5"
+              style={{ background: 'var(--text)', color: 'var(--bg)' }}
               onClick={() => { setPopup('addFood'); setCategory('Item'); }}
             >
-              + Add Item
+              <Plus size={14} />
+              <span>Add Item</span>
             </button>
           </div>
 
           {/* Search */}
-          <div className="mb-5">
+          <div className="relative mb-5 max-w-sm">
+            <Search className="absolute left-3 top-2.5 w-4 h-4" style={{ color: 'var(--text-muted)' }} />
             <input
               type="text"
               placeholder="Search items..."
-              className="border rounded-lg px-3 py-2 text-sm outline-none"
-              style={{ borderColor: 'var(--border)', background: 'var(--surface-muted)' }}
+              className="w-full border rounded-lg pl-9 pr-3 py-2 text-sm outline-none transition-all focus:ring-1 focus:ring-neutral-400"
+              style={{ borderColor: 'var(--border)', background: 'var(--surface-muted)', color: 'var(--text)' }}
               value={itemSearch}
               onChange={e => setItemSearch(e.target.value)}
             />
@@ -160,7 +168,10 @@ const Kitchen = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Available */}
             <div className="rounded-lg border p-4" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
-              <h4 className="text-sm font-semibold mb-3" style={{ color: 'var(--text)' }}>✅ Available ({availableItems.length})</h4>
+              <h4 className="text-sm font-semibold mb-3 flex items-center gap-1.5" style={{ color: 'var(--text)' }}>
+                <CheckCircle2 size={16} className="text-emerald-500" />
+                <span>Available ({availableItems.length})</span>
+              </h4>
               {availableItems.length ? (
                 <ul className="flex flex-wrap gap-2">
                   {availableItems.map(item => (
@@ -182,7 +193,10 @@ const Kitchen = () => {
 
             {/* Unavailable */}
             <div className="rounded-lg border p-4" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
-              <h4 className="text-sm font-semibold mb-3" style={{ color: 'var(--text-muted)' }}>❌ Unavailable ({unavailableItems.length})</h4>
+              <h4 className="text-sm font-semibold mb-3 flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
+                <XCircle size={16} className="text-rose-400" />
+                <span>Unavailable ({unavailableItems.length})</span>
+              </h4>
               {unavailableItems.length ? (
                 <ul className="flex flex-wrap gap-2">
                   {unavailableItems.map(item => (
@@ -204,9 +218,9 @@ const Kitchen = () => {
           </div>
         </div>
 
-        <div className="flex gap-6 mb-6 mt-6">
-          <FoodSection title="Breakfast 🍳" list={breakfasts} cat="Breakfast" />
-          <FoodSection title="Food 🥞" list={foods} cat="Food" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 mt-6">
+          <FoodSection title="Breakfast" list={breakfasts} cat="Breakfast" />
+          <FoodSection title="Food & Meals" list={foods} cat="Food" />
         </div>
       </div>
 

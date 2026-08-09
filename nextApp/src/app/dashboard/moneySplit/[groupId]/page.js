@@ -283,7 +283,8 @@ export default function GroupPage({ params }) {
                 </p>
                 <button
                     onClick={handleJoinGroup}
-                    className="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-medium shadow-lg hover:shadow-xl transition-all flex items-center gap-2"
+                    className="px-8 py-3 rounded-xl font-semibold shadow-md transition-all flex items-center gap-2 hover:opacity-90 cursor-pointer"
+                    style={{ background: 'var(--text)', color: 'var(--bg)' }}
                 >
                     <UserPlus className="w-5 h-5" />
                     Join Group
@@ -299,7 +300,7 @@ export default function GroupPage({ params }) {
         <div className="">
             <PageHeader title={
                 <div className="flex items-center gap-3">
-                    <Link href="/dashboard/moneySplit" className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors">
+                    <Link href="/dashboard/moneySplit" className="p-2 hover:bg-black/5 dark:hover:bg-white/10 rounded-full transition-colors">
                         <ArrowLeft className="w-5 h-5" />
                     </Link>
                     {group.name}
@@ -308,7 +309,7 @@ export default function GroupPage({ params }) {
                 <div className="flex gap-2">
                     <button
                         onClick={handleDeleteGroup}
-                        className="flex items-center gap-2 px-3 lg:px-4 py-2 rounded-lg bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400 text-sm transition-colors"
+                        className="flex items-center gap-2 px-3 lg:px-4 py-2 rounded-lg bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400 text-sm transition-colors cursor-pointer"
                         title="Delete Group"
                     >
                         <Trash2 className="w-4 h-4" />
@@ -316,7 +317,8 @@ export default function GroupPage({ params }) {
                     </button>
                     <button
                         onClick={handleShareLink}
-                        className="flex items-center gap-2 px-3 lg:px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 text-sm transition-colors"
+                        className="flex items-center gap-2 px-3 lg:px-4 py-2 rounded-lg border text-sm transition-colors hover:opacity-75 cursor-pointer"
+                        style={{ borderColor: 'var(--border)', color: 'var(--text)' }}
                     >
                         <Share2 className="w-4 h-4" />
                         <span className="hidden sm:inline">Share Link</span>
@@ -333,7 +335,8 @@ export default function GroupPage({ params }) {
                             setInvolvedUsers(allInvolved);
                             setIsExpenseModalOpen(true);
                         }}
-                        className="flex items-center gap-2 px-3 lg:px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm transition-colors"
+                        className="flex items-center gap-2 px-3 lg:px-4 py-2 rounded-lg text-sm font-semibold transition-all hover:opacity-90 shadow-xs cursor-pointer"
+                        style={{ background: 'var(--text)', color: 'var(--bg)' }}
                     >
                         <Plus className="w-4 h-4" />
                         <span className="hidden sm:inline">Add Expense</span>
@@ -556,7 +559,8 @@ export default function GroupPage({ params }) {
                                             key={mode.id}
                                             type="button" 
                                             onClick={() => { setSplitMode(mode.id); setSplitValues({}); }} 
-                                            className={`px-4 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${splitMode === mode.id ? 'bg-blue-600 text-white shadow-md' : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'}`}
+                                            className={`px-4 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${splitMode === mode.id ? 'shadow-xs' : 'hover:opacity-75'}`}
+                                            style={splitMode === mode.id ? { background: 'var(--text)', color: 'var(--bg)' } : { background: 'var(--surface-muted)', color: 'var(--text-muted)' }}
                                         >
                                             {mode.label}
                                         </button>
@@ -578,9 +582,10 @@ export default function GroupPage({ params }) {
                                             <div className="flex items-center gap-3 w-2/5 pr-2">
                                                 <div 
                                                     onClick={() => setInvolvedUsers({...involvedUsers, [user._id]: !isInvolved})}
-                                                    className={`w-5 h-5 rounded border flex-shrink-0 flex items-center justify-center cursor-pointer transition-colors ${isInvolved ? 'bg-blue-600 border-blue-600' : 'bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600'}`}
+                                                    className={`w-5 h-5 rounded border flex-shrink-0 flex items-center justify-center cursor-pointer transition-colors ${isInvolved ? 'border-transparent' : 'border-gray-300 dark:border-gray-600'}`}
+                                                    style={isInvolved ? { background: 'var(--text)', borderColor: 'var(--text)' } : { background: 'var(--surface)' }}
                                                 >
-                                                    {isInvolved && <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>}
+                                                    {isInvolved && <svg className="w-3 h-3" style={{ color: 'var(--bg)' }} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>}
                                                 </div>
                                                 <span className={`truncate font-medium transition-colors ${!isInvolved ? 'text-gray-400 dark:text-gray-500 line-through' : ''}`} style={{ color: isInvolved ? 'var(--text)' : undefined }}>
                                                     {user.name || user.email}
@@ -595,7 +600,7 @@ export default function GroupPage({ params }) {
                                                     value={splitValues[user._id] !== undefined ? splitValues[user._id] : ''}
                                                     onChange={(e) => setSplitValues({...splitValues, [user._id]: e.target.value})}
                                                     placeholder={splitMode === 'PERCENT' ? '0%' : splitMode === 'SHARE' ? '1 share' : splitMode === 'ADJUST' ? '+10 / -5' : '0.00'}
-                                                    className={`w-1/3 p-1.5 text-right border rounded focus:bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all dark:bg-gray-800 dark:border-gray-700 dark:text-white ${!isInvolved ? 'opacity-30 cursor-not-allowed bg-gray-100' : 'bg-gray-50'}`}
+                                                    className={`w-1/3 p-1.5 text-right border rounded focus:bg-white focus:ring-1 focus:ring-neutral-400 focus:outline-none transition-all dark:bg-gray-800 dark:border-gray-700 dark:text-white ${!isInvolved ? 'opacity-30 cursor-not-allowed bg-gray-100' : 'bg-gray-50'}`}
                                                 />
                                             )}
                                             
@@ -614,13 +619,15 @@ export default function GroupPage({ params }) {
                                         setIsExpenseModalOpen(false);
                                         setEditingExpenseId(null);
                                     }}
-                                    className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 dark:text-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-lg transition-colors"
+                                    className="px-4 py-2 text-sm font-medium border rounded-lg transition-colors hover:opacity-75 cursor-pointer"
+                                    style={{ borderColor: 'var(--border)', color: 'var(--text)' }}
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
-                                    className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
+                                    className="px-4 py-2 text-sm font-semibold rounded-lg transition-all hover:opacity-90 shadow-xs cursor-pointer"
+                                    style={{ background: 'var(--text)', color: 'var(--bg)' }}
                                 >
                                     {editingExpenseId ? 'Update Expense' : 'Save Expense'}
                                 </button>

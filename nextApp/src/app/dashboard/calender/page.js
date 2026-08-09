@@ -4,7 +4,7 @@ import PageHeader from '@/components/PageHeader'
 function page() {
   return (
     <div className="" >
-      <PageHeader title="Calender 📅" />
+      <PageHeader title="Calendar" />
     </div>
   )
 }

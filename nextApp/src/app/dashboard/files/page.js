@@ -1,6 +1,20 @@
 'use client';
+
 import { useState, useEffect, useRef, useCallback } from 'react';
 import PageHeader from '@/components/PageHeader';
+import {
+  Folder,
+  FolderOpen,
+  FileCode,
+  FileText,
+  ChevronDown,
+  ChevronRight,
+  Edit2,
+  Trash2,
+  Plus,
+  PanelLeft,
+  Save
+} from 'lucide-react';
 
 const STORAGE_KEY = 'expenso_files';
 
@@ -11,15 +25,12 @@ const DEFAULT_FILES = [
     { id: 4, name: 'style.css', folder: 'Projects', content: 'body {\n  margin: 0;\n  padding: 0;\n}' },
 ];
 
-const FILE_ICONS = {
-    js: '🟨', jsx: '🟦', ts: '🔷', tsx: '🔷',
-    css: '🎨', html: '🌐', md: '📝', txt: '📄',
-    json: '📋', py: '🐍', default: '📄',
-};
-
-const getIcon = (name) => {
+const getFileIcon = (name) => {
     const ext = name.split('.').pop().toLowerCase();
-    return FILE_ICONS[ext] || FILE_ICONS.default;
+    if (['js', 'jsx', 'ts', 'tsx', 'html', 'css', 'json', 'py'].includes(ext)) {
+        return <FileCode size={14} className="shrink-0 text-blue-500" />;
+    }
+    return <FileText size={14} className="shrink-0 opacity-70" />;
 };
 
 const getLanguage = (name) => {
@@ -38,19 +49,85 @@ export default function FileManager() {
     const [newFileFolder, setNewFileFolder] = useState('');
     const [showNewFile, setShowNewFile] = useState(false);
     const [showNewFolder, setShowNewFolder] = useState(false);
-    const [newFolderName, setNewFolderName] = useState('');
     const [renaming, setRenaming] = useState(null);
     const [renameValue, setRenameValue] = useState('');
     const [saved, setSaved] = useState(false);
-    const [lineCount, setLineCount] = useState(1);
+
+    // Resizable sidebar
     const [sidebarWidth, setSidebarWidth] = useState(240);
     const [sidebarVisible, setSidebarVisible] = useState(true);
     const isDragging = useRef(false);
     const dragStartX = useRef(0);
     const dragStartWidth = useRef(0);
-    const editorRef = useRef(null);
+
+    const textareaRef = useRef(null);
     const lineRef = useRef(null);
 
+    // Load from localStorage on mount
+    useEffect(() => {
+        try {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                const parsed = JSON.parse(stored);
+                setFiles(parsed);
+                // Open all folders by default
+                const folders = [...new Set(parsed.map(f => f.folder))];
+                const initialOpen = {};
+                folders.forEach(f => { initialOpen[f] = true; });
+                setOpenFolders(initialOpen);
+                if (parsed.length > 0) openFile(parsed[0]);
+            } else {
+                setFiles(DEFAULT_FILES);
+                setOpenFolders({ Personal: true, Projects: true });
+                openFile(DEFAULT_FILES[0]);
+            }
+        } catch (e) {
+            setFiles(DEFAULT_FILES);
+            setOpenFolders({ Personal: true, Projects: true });
+            openFile(DEFAULT_FILES[0]);
+        }
+    }, []);
+
+    // Save to localStorage whenever files change
+    const persistFiles = (newFiles) => {
+        setFiles(newFiles);
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(newFiles));
+        } catch (e) {
+            console.error('Failed to persist files', e);
+        }
+    };
+
+    const openFile = (file) => {
+        setSelectedFile(file);
+        setEditorContent(file.content);
+        setIsDirty(false);
+        setSaved(false);
+    };
+
+    const saveFile = () => {
+        if (!selectedFile) return;
+        const updated = files.map(f => f.id === selectedFile.id ? { ...f, content: editorContent } : f);
+        persistFiles(updated);
+        setSelectedFile(prev => ({ ...prev, content: editorContent }));
+        setIsDirty(false);
+        setSaved(true);
+        setTimeout(() => setSaved(false), 2000);
+    };
+
+    // Ctrl+S shortcut
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                e.preventDefault();
+                saveFile();
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [selectedFile, editorContent]);
+
+    // Resizing
     const onDragStart = useCallback((e) => {
         isDragging.current = true;
         dragStartX.current = e.clientX;
@@ -80,76 +157,44 @@ export default function FileManager() {
         };
     }, []);
 
-    useEffect(() => {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        const data = stored ? JSON.parse(stored) : DEFAULT_FILES;
-        setFiles(data);
-        const folders = {};
-        data.forEach(f => { folders[f.folder] = true; });
-        setOpenFolders(folders);
-        if (data.length > 0) openFile(data[0]);
-    }, []);
-
-    const persist = (updated) => {
-        setFiles(updated);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    };
-
-    const openFile = (file) => {
-        setSelectedFile(file);
-        setEditorContent(file.content);
-        setIsDirty(false);
-        setLineCount(file.content.split('\n').length);
-    };
-
-    const handleEditorChange = (e) => {
-        const val = e.target.value;
-        setEditorContent(val);
-        setIsDirty(true);
-        setLineCount(val.split('\n').length);
-        if (lineRef.current && editorRef.current) {
-            lineRef.current.scrollTop = editorRef.current.scrollTop;
+    // Sync scroll between line numbers and textarea
+    const handleScroll = (e) => {
+        if (lineRef.current) {
+            lineRef.current.scrollTop = e.target.scrollTop;
         }
     };
 
-    const handleScroll = () => {
-        if (lineRef.current && editorRef.current) {
-            lineRef.current.scrollTop = editorRef.current.scrollTop;
-        }
-    };
-
-    const saveFile = () => {
-        if (!selectedFile) return;
-        const updated = files.map(f => f.id === selectedFile.id ? { ...f, content: editorContent } : f);
-        persist(updated);
-        setSelectedFile(prev => ({ ...prev, content: editorContent }));
-        setIsDirty(false);
-        setSaved(true);
-        setTimeout(() => setSaved(false), 1500);
-    };
-
-    const handleKeyDown = (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-            e.preventDefault();
-            saveFile();
-        }
+    // Tab key in textarea
+    const handleTextareaKeyDown = (e) => {
         if (e.key === 'Tab') {
             e.preventDefault();
             const start = e.target.selectionStart;
             const end = e.target.selectionEnd;
-            const val = editorContent.substring(0, start) + '  ' + editorContent.substring(end);
-            setEditorContent(val);
+            const newContent = editorContent.substring(0, start) + '  ' + editorContent.substring(end);
+            setEditorContent(newContent);
             setIsDirty(true);
-            setTimeout(() => { e.target.selectionStart = e.target.selectionEnd = start + 2; }, 0);
+            setTimeout(() => {
+                if (textareaRef.current) {
+                    textareaRef.current.selectionStart = textareaRef.current.selectionEnd = start + 2;
+                }
+            }, 0);
         }
     };
 
+    // File / Folder actions
     const createFile = () => {
-        if (!newFileName.trim() || !newFileFolder.trim()) return;
-        const newFile = { id: Date.now(), name: newFileName.trim(), folder: newFileFolder.trim(), content: '' };
+        const name = newFileName.trim();
+        if (!name) return;
+        const folder = newFileFolder.trim() || 'General';
+        const newFile = {
+            id: Date.now(),
+            name,
+            folder,
+            content: '',
+        };
         const updated = [...files, newFile];
-        persist(updated);
-        setOpenFolders(prev => ({ ...prev, [newFile.folder]: true }));
+        persistFiles(updated);
+        setOpenFolders(prev => ({ ...prev, [folder]: true }));
         setNewFileName('');
         setNewFileFolder('');
         setShowNewFile(false);
@@ -157,8 +202,9 @@ export default function FileManager() {
     };
 
     const createFolder = () => {
-        if (!newFolderName.trim()) return;
-        setOpenFolders(prev => ({ ...prev, [newFolderName.trim()]: true }));
+        const folder = newFolderName.trim();
+        if (!folder) return;
+        setOpenFolders(prev => ({ ...prev, [folder]: true }));
         setNewFolderName('');
         setShowNewFolder(false);
     };
@@ -166,11 +212,14 @@ export default function FileManager() {
     const deleteFile = (id, e) => {
         e.stopPropagation();
         const updated = files.filter(f => f.id !== id);
-        persist(updated);
+        persistFiles(updated);
         if (selectedFile?.id === id) {
-            setSelectedFile(updated[0] || null);
-            setEditorContent(updated[0]?.content || '');
-            setIsDirty(false);
+            const remaining = updated[0] || null;
+            if (remaining) openFile(remaining);
+            else {
+                setSelectedFile(null);
+                setEditorContent('');
+            }
         }
     };
 
@@ -181,30 +230,40 @@ export default function FileManager() {
     };
 
     const commitRename = (id) => {
-        if (!renameValue.trim()) return setRenaming(null);
+        if (!renameValue.trim()) { setRenaming(null); return; }
         const updated = files.map(f => f.id === id ? { ...f, name: renameValue.trim() } : f);
-        persist(updated);
-        if (selectedFile?.id === id) setSelectedFile(prev => ({ ...prev, name: renameValue.trim() }));
+        persistFiles(updated);
+        if (selectedFile?.id === id) {
+            setSelectedFile(prev => ({ ...prev, name: renameValue.trim() }));
+        }
         setRenaming(null);
     };
 
+    const lineCount = (editorContent.match(/\n/g) || []).length + 1;
     const folders = [...new Set(files.map(f => f.folder))];
 
     return (
         <div className="flex flex-col h-screen" style={{ background: 'var(--bg)' }}>
             {/* Header */}
-            <div className="">
-                <PageHeader title="File Manager 📂">
+            <div>
+                <PageHeader title="File Manager">
                     <div className="flex gap-2">
                         <button
                             onClick={() => { setShowNewFolder(true); setShowNewFile(false); }}
-                            className="px-3 py-1.5 text-sm rounded-lg border transition-colors hover:bg-black/5 dark:hover:bg-white/10"
+                            className="px-3 py-1.5 text-sm rounded-lg border transition-colors hover:bg-black/5 dark:hover:bg-white/10 flex items-center gap-1.5 cursor-pointer"
                             style={{ borderColor: 'var(--border)' }}
-                        >+ Folder</button>
+                        >
+                            <Plus size={14} />
+                            <span>Folder</span>
+                        </button>
                         <button
                             onClick={() => { setShowNewFile(true); setShowNewFolder(false); }}
-                            className="px-3 py-1.5 text-sm rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors"
-                        >+ New File</button>
+                            className="px-3 py-1.5 text-sm font-semibold rounded-lg transition-all hover:opacity-90 shadow-xs cursor-pointer flex items-center gap-1.5"
+                            style={{ background: 'var(--text)', color: 'var(--bg)' }}
+                        >
+                            <Plus size={14} />
+                            <span>New File</span>
+                        </button>
                     </div>
                 </PageHeader>
             </div>
@@ -234,7 +293,7 @@ export default function FileManager() {
                                     style={{ background: 'var(--input-bg)', borderColor: 'var(--border)' }}
                                 />
                                 <div className="flex gap-1.5">
-                                    <button onClick={createFile} className="flex-1 text-xs py-1 bg-blue-600 text-white rounded hover:bg-blue-700">Create</button>
+                                    <button onClick={createFile} className="flex-1 text-xs py-1 rounded font-medium shadow-xs transition-opacity hover:opacity-90 cursor-pointer" style={{ background: 'var(--text)', color: 'var(--bg)' }}>Create</button>
                                     <button onClick={() => setShowNewFile(false)} className="flex-1 text-xs py-1 rounded border hover:bg-black/5 dark:hover:bg-white/10" style={{ borderColor: 'var(--border)' }}>Cancel</button>
                                 </div>
                             </div>
@@ -253,58 +312,67 @@ export default function FileManager() {
                                     style={{ background: 'var(--input-bg)', borderColor: 'var(--border)' }}
                                 />
                                 <div className="flex gap-1.5">
-                                    <button onClick={createFolder} className="flex-1 text-xs py-1 bg-blue-600 text-white rounded hover:bg-blue-700">Create</button>
+                                    <button onClick={createFolder} className="flex-1 text-xs py-1 rounded font-medium shadow-xs transition-opacity hover:opacity-90 cursor-pointer" style={{ background: 'var(--text)', color: 'var(--bg)' }}>Create</button>
                                     <button onClick={() => setShowNewFolder(false)} className="flex-1 text-xs py-1 rounded border hover:bg-black/5 dark:hover:bg-white/10" style={{ borderColor: 'var(--border)' }}>Cancel</button>
                                 </div>
                             </div>
                         )}
 
                         {/* Folder tree */}
-                        {folders.map(folder => (
-                            <div key={folder}>
-                                <button
-                                    onClick={() => setOpenFolders(prev => ({ ...prev, [folder]: !prev[folder] }))}
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold uppercase tracking-wider hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
-                                    style={{ color: 'var(--text-muted)' }}
-                                >
-                                    <span>{openFolders[folder] ? '▾' : '▸'}</span>
-                                    <span>📁 {folder}</span>
-                                </button>
-                                {openFolders[folder] && files.filter(f => f.folder === folder).map(file => (
-                                    <div
-                                        key={file.id}
-                                        onClick={() => openFile(file)}
-                                        className="group flex items-center gap-2 pl-6 pr-2 py-1.5 cursor-pointer transition-colors text-sm"
-                                        style={{
-                                            background: selectedFile?.id === file.id ? 'rgba(37,99,235,0.1)' : 'transparent',
-                                            borderLeft: selectedFile?.id === file.id ? '3px solid #2563eb' : '3px solid transparent',
-                                        }}
-                                        onMouseEnter={e => { if (selectedFile?.id !== file.id) e.currentTarget.style.background = 'var(--surface-muted)'; }}
-                                        onMouseLeave={e => { if (selectedFile?.id !== file.id) e.currentTarget.style.background = 'transparent'; }}
+                        <div className="py-2">
+                          {folders.map(folder => {
+                              const isOpen = openFolders[folder];
+                              return (
+                                <div key={folder} className="mb-1">
+                                    <button
+                                        onClick={() => setOpenFolders(prev => ({ ...prev, [folder]: !prev[folder] }))}
+                                        className="w-full flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+                                        style={{ color: 'var(--text-muted)' }}
                                     >
-                                        <span className="text-base">{getIcon(file.name)}</span>
-                                        {renaming === file.id ? (
-                                            <input
-                                                autoFocus
-                                                value={renameValue}
-                                                onChange={e => setRenameValue(e.target.value)}
-                                                onBlur={() => commitRename(file.id)}
-                                                onKeyDown={e => { if (e.key === 'Enter') commitRename(file.id); if (e.key === 'Escape') setRenaming(null); }}
-                                                onClick={e => e.stopPropagation()}
-                                                className="flex-1 text-xs px-1 py-0.5 rounded border outline-none"
-                                                style={{ background: 'var(--input-bg)', borderColor: 'var(--border)' }}
-                                            />
-                                        ) : (
-                                            <span className="flex-1 truncate text-xs">{file.name}</span>
-                                        )}
-                                        <div className="hidden group-hover:flex gap-1">
-                                            <button onClick={e => startRename(file, e)} className="text-xs opacity-60 hover:opacity-100 px-1" title="Rename">✏️</button>
-                                            <button onClick={e => deleteFile(file.id, e)} className="text-xs opacity-60 hover:opacity-100 px-1" title="Delete">🗑️</button>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        ))}
+                                        {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                                        {isOpen ? <FolderOpen size={14} className="text-amber-500" /> : <Folder size={14} className="text-amber-500" />}
+                                        <span className="truncate">{folder}</span>
+                                    </button>
+                                    {isOpen && files.filter(f => f.folder === folder).map(file => {
+                                        const isSelected = selectedFile?.id === file.id;
+                                        return (
+                                          <div
+                                              key={file.id}
+                                              onClick={() => openFile(file)}
+                                              className={`group flex items-center gap-2 pl-7 pr-2 py-1.5 cursor-pointer transition-colors text-sm ${
+                                                isSelected ? 'font-semibold' : 'hover:bg-black/5 dark:hover:bg-white/5'
+                                              }`}
+                                              style={{
+                                                  background: isSelected ? 'var(--surface-muted)' : 'transparent',
+                                                  color: 'var(--text)'
+                                              }}
+                                          >
+                                              {getFileIcon(file.name)}
+                                              {renaming === file.id ? (
+                                                  <input
+                                                      autoFocus
+                                                      value={renameValue}
+                                                      onChange={e => setRenameValue(e.target.value)}
+                                                      onBlur={() => commitRename(file.id)}
+                                                      onKeyDown={e => { if (e.key === 'Enter') commitRename(file.id); if (e.key === 'Escape') setRenaming(null); }}
+                                                      onClick={e => e.stopPropagation()}
+                                                      className="flex-1 text-xs px-1 py-0.5 rounded border outline-none"
+                                                      style={{ background: 'var(--input-bg)', borderColor: 'var(--border)' }}
+                                                  />
+                                              ) : (
+                                                  <span className="flex-1 truncate text-xs">{file.name}</span>
+                                              )}
+                                              <div className="hidden group-hover:flex gap-1">
+                                                  <button onClick={e => startRename(file, e)} className="text-xs opacity-60 hover:opacity-100 p-1" title="Rename"><Edit2 size={12} /></button>
+                                                  <button onClick={e => deleteFile(file.id, e)} className="text-xs opacity-60 hover:opacity-100 p-1 text-red-500" title="Delete"><Trash2 size={12} /></button>
+                                              </div>
+                                          </div>
+                                        );
+                                    })}
+                                </div>
+                              );
+                          })}
+                        </div>
                     </div>
                 )}
 
@@ -312,42 +380,42 @@ export default function FileManager() {
                 {sidebarVisible && (
                     <div
                         onMouseDown={onDragStart}
-                        className="w-1 shrink-0 cursor-col-resize hover:bg-blue-500 transition-colors"
+                        className="w-1 shrink-0 cursor-col-resize hover:bg-neutral-400 transition-colors"
                         style={{ background: 'var(--border)' }}
                     />
                 )}
 
-                {/* Editor panel */}
-                <div className="flex-1 flex flex-col overflow-hidden">
+                {/* Editor Area */}
+                <div className="flex-1 flex flex-col overflow-hidden" style={{ background: 'var(--surface)' }}>
                     {selectedFile ? (
                         <>
-                            {/* Editor toolbar */}
-                            <div className="flex items-center justify-between px-4 py-2 border-b shrink-0" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+                            {/* Editor topbar */}
+                            <div
+                                className="flex items-center justify-between px-4 py-2 border-b shrink-0 text-sm"
+                                style={{ background: 'var(--surface-muted)', borderColor: 'var(--border)' }}
+                            >
                                 <div className="flex items-center gap-2">
                                     <button
                                         onClick={() => setSidebarVisible(v => !v)}
-                                        title={sidebarVisible ? 'Hide sidebar' : 'Show sidebar'}
-                                        className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 transition-colors mr-1"
-                                        style={{ color: 'var(--text-muted)' }}
+                                        className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
+                                        title="Toggle sidebar"
                                     >
-                                        {sidebarVisible
-                                            ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2" /><line x1="9" y1="3" x2="9" y2="21" /></svg>
-                                            : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2" /><line x1="9" y1="3" x2="9" y2="21" /><polyline points="13 8 17 12 13 16" /></svg>
-                                        }
+                                        <PanelLeft size={16} />
                                     </button>
-                                    <span className="text-base">{getIcon(selectedFile.name)}</span>
-                                    <span className="text-sm font-medium">{selectedFile.name}</span>
+                                    <span className="font-semibold text-xs" style={{ color: 'var(--text)' }}>{selectedFile.name}</span>
                                     {isDirty && <span className="w-2 h-2 rounded-full bg-amber-400" title="Unsaved changes" />}
                                 </div>
                                 <div className="flex items-center gap-3">
                                     <span className="text-xs" style={{ color: 'var(--text-muted)' }}>{getLanguage(selectedFile.name)}</span>
-                                    {saved && <span className="text-xs text-green-500 font-medium">✓ Saved</span>}
+                                    {saved && <span className="text-xs text-emerald-500 font-medium">✓ Saved</span>}
                                     <button
                                         onClick={saveFile}
                                         disabled={!isDirty}
-                                        className="px-3 py-1.5 text-xs rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                        className="px-3 py-1.5 text-xs font-semibold rounded-lg shadow-xs transition-opacity hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1.5"
+                                        style={{ background: 'var(--text)', color: 'var(--bg)' }}
                                     >
-                                        Save (Ctrl+S)
+                                        <Save size={12} />
+                                        <span>Save (Ctrl+S)</span>
                                     </button>
                                 </div>
                             </div>
@@ -358,34 +426,46 @@ export default function FileManager() {
                                 <div
                                     ref={lineRef}
                                     className="select-none overflow-hidden shrink-0 pt-4 pb-4 text-right pr-3"
-                                    style={{ width: '48px', background: '#1e1e1e', color: '#4a4a4a', lineHeight: '1.6rem', fontSize: '13px', overflowY: 'hidden' }}
+                                    style={{
+                                        width: '48px',
+                                        background: '#1a1a1a',
+                                        color: '#555',
+                                        lineHeight: '1.6rem',
+                                        fontSize: '0.8rem',
+                                    }}
                                 >
                                     {Array.from({ length: lineCount }, (_, i) => (
                                         <div key={i + 1}>{i + 1}</div>
                                     ))}
                                 </div>
-                                {/* Textarea */}
+
+                                {/* Textarea code editor */}
                                 <textarea
-                                    ref={editorRef}
+                                    ref={textareaRef}
                                     value={editorContent}
-                                    onChange={handleEditorChange}
-                                    onKeyDown={handleKeyDown}
+                                    onChange={(e) => {
+                                        setEditorContent(e.target.value);
+                                        setIsDirty(true);
+                                    }}
                                     onScroll={handleScroll}
+                                    onKeyDown={handleTextareaKeyDown}
                                     spellCheck={false}
-                                    className="flex-1 resize-none outline-none p-4 pl-2"
+                                    className="flex-1 h-full p-4 resize-none outline-none border-none overflow-y-auto"
                                     style={{
-                                        background: '#1e1e1e',
+                                        background: 'transparent',
                                         color: '#d4d4d4',
                                         lineHeight: '1.6rem',
-                                        fontSize: '13px',
-                                        caretColor: '#fff',
-                                        fontFamily: "'Fira Code', 'Cascadia Code', 'Consolas', monospace",
+                                        fontSize: '0.8rem',
+                                        fontFamily: 'Consolas, Monaco, "Courier New", monospace',
+                                        whiteSpace: 'pre',
+                                        overflowWrap: 'normal',
+                                        overflowX: 'auto',
                                     }}
                                 />
                             </div>
 
                             {/* Status bar */}
-                            <div className="flex items-center gap-4 px-4 py-1 text-xs border-t shrink-0" style={{ background: '#007acc', color: '#fff', borderColor: 'var(--border)' }}>
+                            <div className="flex items-center gap-4 px-4 py-1 text-xs border-t shrink-0" style={{ background: 'var(--surface-muted)', color: 'var(--text-muted)', borderColor: 'var(--border)' }}>
                                 <span>{selectedFile.folder} / {selectedFile.name}</span>
                                 <span className="ml-auto">{lineCount} lines</span>
                                 <span>UTF-8</span>
@@ -399,9 +479,9 @@ export default function FileManager() {
                                 className="mb-4 p-2 rounded hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
                                 title="Show sidebar"
                             >
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2" /><line x1="9" y1="3" x2="9" y2="21" /><polyline points="13 8 17 12 13 16" /></svg>
+                                <PanelLeft size={20} />
                             </button>
-                            <div className="text-5xl mb-3">📂</div>
+                            <FolderOpen size={48} className="mb-3 opacity-40" />
                             <p className="text-sm">Select a file to start editing</p>
                         </div>
                     )}

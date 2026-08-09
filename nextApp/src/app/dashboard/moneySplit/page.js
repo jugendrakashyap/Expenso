@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react'
 import PageHeader from '@/components/PageHeader'
-import { Plus, X, Plane, Home, Heart, MoreHorizontal, Users, ArrowRight } from 'lucide-react'
+import { Plus, X, Plane, Home, Heart, MoreHorizontal, Users, ArrowRight, Lock } from 'lucide-react'
 import axios from 'axios'
 import Link from 'next/link'
 import { getToken, removeToken } from '@/app/lib/auth'
@@ -98,10 +98,11 @@ export default function Page() {
     return (
         <div className="">
             {/* Header */}
-            <PageHeader title="Money Split 💱">
+            <PageHeader title="Money Split">
                 <button
                     onClick={() => setIsModalOpen(true)}
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm transition-colors"
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all hover:opacity-90 shadow-xs cursor-pointer"
+                    style={{ background: 'var(--text)', color: 'var(--bg)' }}
                 >
                     <Plus className="w-4 h-4" />
                     Create a New Group
@@ -110,9 +111,11 @@ export default function Page() {
 
             {!isAuthed ? (
                 <div className="flex flex-col items-center justify-center py-24 gap-4" style={{ color: 'var(--text-muted)' }}>
-                    <span className="text-5xl">🔐</span>
-                    <p className="text-lg font-semibold">Please login to use Money Split</p>
-                    <Link href="/login" className="px-5 py-3 rounded-xl text-sm font-medium hover:opacity-90" style={{ background: '#00B359', color: '#fff' }}>Go to Login</Link>
+                    <div className="w-16 h-16 rounded-full flex items-center justify-center border" style={{ background: 'var(--surface-muted)', borderColor: 'var(--border)' }}>
+                        <Lock size={30} style={{ color: 'var(--text-muted)' }} />
+                    </div>
+                    <p className="text-lg font-semibold" style={{ color: 'var(--text)' }}>Please login to use Money Split</p>
+                    <Link href="/login" className="px-5 py-2.5 rounded-xl text-sm font-semibold hover:opacity-90 shadow-xs" style={{ background: 'var(--text)', color: 'var(--bg)' }}>Go to Login</Link>
                 </div>
             ) : (
                 <div className="mt-8 px-2 lg:px-6 ">
@@ -266,7 +269,8 @@ export default function Page() {
                                 </button>
                                 <button 
                                     type="submit"
-                                    className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
+                                    className="px-4 py-2 text-sm font-semibold rounded-lg transition-all hover:opacity-90 shadow-xs cursor-pointer"
+                                    style={{ background: 'var(--text)', color: 'var(--bg)' }}
                                 >
                                     Create Group
                                 </button>

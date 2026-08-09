@@ -68,13 +68,23 @@ export default function EditFood({ setPopup, setToastMsg, category, breakfasts, 
               <div className="flex gap-2 items-center">
                 <span className="text-sm">{ingredients.length + 1}.</span>
                 <input className={inputCls} style={inputStyle} type="text" placeholder="Ingredient name" value={ingredient} onChange={e => setIngredient(e.target.value)} />
-                <button className="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm cursor-pointer transition-colors" onClick={addIngredient}>Add</button>
+                <button
+                  type="button"
+                  className="px-3 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-all hover:opacity-90 shadow-xs"
+                  style={{ background: 'var(--text)', color: 'var(--bg)' }}
+                  onClick={addIngredient}
+                >Add</button>
               </div>
             </div>
           </div>
 
-          <div className="border-t pt-4" style={{ borderColor: 'var(--border)' }}>
-            <button className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm cursor-pointer transition-colors" onClick={handlePostRequest}>
+          <div className="border-t pt-4 flex justify-end" style={{ borderColor: 'var(--border)' }}>
+            <button
+              type="button"
+              className="px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-all hover:opacity-90 shadow-xs"
+              style={{ background: 'var(--text)', color: 'var(--bg)' }}
+              onClick={handlePostRequest}
+            >
               Update
             </button>
           </div>

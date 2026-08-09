@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import axios from 'axios';
 import Link from 'next/link';
 import ExpensoLogo from '@/components/ExpensoLogo';
+import { CheckCircle2 } from 'lucide-react';
 
 function ResetPasswordForm() {
     const searchParams = useSearchParams();
@@ -51,8 +52,8 @@ function ResetPasswordForm() {
                 </div>
 
                 {success ? (
-                    <div className="text-center py-6">
-                        <div className="text-5xl mb-3">✅</div>
+                    <div className="text-center py-6 flex flex-col items-center">
+                        <CheckCircle2 size={48} className="text-emerald-500 mb-3" />
                         <h2 className="text-xl font-bold text-neutral-900 mb-2">Password reset successfully!</h2>
                         <p className="text-sm text-neutral-500">Redirecting you to login...</p>
                     </div>

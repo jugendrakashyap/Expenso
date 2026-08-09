@@ -89,12 +89,32 @@ export default function AddEntry({ setPopup, onSuccess, getHeaders }) {
                 {['Petrol', 'Ration', 'Home Essentials', 'Home Rent', 'Grocery', 'Other'].map(c => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
-            <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm cursor-pointer transition-colors" onClick={addExpense}>Add</button>
+            <button
+              className="px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-all hover:opacity-90 shadow-xs"
+              style={{ background: 'var(--text)', color: 'var(--bg)' }}
+              onClick={addExpense}
+            >
+              Add
+            </button>
           </div>
 
           <div className="flex justify-between gap-2 border-t pt-5" style={{ borderColor: 'var(--border)' }}>
-            <button className="px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg text-sm cursor-pointer transition-colors" onClick={reset}>Reset</button>
-            <button className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm cursor-pointer transition-colors" onClick={handlePostRequest}>Add Entry</button>
+            <button
+              type="button"
+              className="px-4 py-2 rounded-lg text-sm font-medium cursor-pointer transition-colors border hover:opacity-75"
+              style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
+              onClick={reset}
+            >
+              Reset
+            </button>
+            <button
+              type="button"
+              className="px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-all hover:opacity-90 shadow-xs"
+              style={{ background: 'var(--text)', color: 'var(--bg)' }}
+              onClick={handlePostRequest}
+            >
+              Add Entry
+            </button>
           </div>
         </form>
       </div>

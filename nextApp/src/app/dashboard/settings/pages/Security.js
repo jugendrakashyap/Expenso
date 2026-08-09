@@ -6,14 +6,14 @@ export default function Security() {
     const Toggle = ({ checked, onChange }) => (
         <label className="relative inline-flex items-center cursor-pointer">
             <input type="checkbox" className="sr-only peer" checked={checked} onChange={onChange} />
-            <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600" />
+            <div className="w-11 h-6 bg-neutral-300 dark:bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-neutral-900 dark:peer-checked:bg-white" />
         </label>
     );
 
     const Input = ({ type = 'text', ...props }) => (
         <input
             type={type}
-            className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+            className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-1 focus:ring-neutral-400 text-sm"
             style={inputCls}
             {...props}
         />
@@ -38,12 +38,12 @@ export default function Security() {
                     <div className="flex flex-col gap-3 p-4 border rounded-lg" style={{ borderColor: 'var(--border)' }}>
                         <div className="flex gap-3">
                             <Input type="password" placeholder="Current Password" />
-                            <button className="bg-blue-600 hover:bg-blue-700 px-4 py-2 text-white rounded-lg text-sm transition-colors whitespace-nowrap">Verify</button>
+                            <button className="px-4 py-2 text-sm font-semibold rounded-lg hover:opacity-90 shadow-xs whitespace-nowrap cursor-pointer" style={{ background: 'var(--text)', color: 'var(--bg)' }}>Verify</button>
                         </div>
                         <div className="flex gap-3 border-t pt-3" style={{ borderColor: 'var(--border)' }}>
                             <input type="password" disabled placeholder="New Password" className="flex-1 border rounded-lg px-3 py-2 text-sm opacity-50" style={inputCls} />
                             <input type="password" disabled placeholder="Confirm Password" className="flex-1 border rounded-lg px-3 py-2 text-sm opacity-50" style={inputCls} />
-                            <button disabled className="bg-blue-600 opacity-40 px-4 py-2 text-white rounded-lg text-sm whitespace-nowrap">Save</button>
+                            <button disabled className="opacity-40 px-4 py-2 text-sm font-semibold rounded-lg whitespace-nowrap cursor-not-allowed" style={{ background: 'var(--text)', color: 'var(--bg)' }}>Save</button>
                         </div>
                     </div>
                 </div>

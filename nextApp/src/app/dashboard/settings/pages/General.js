@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { toggleTheme } from '../../../../redux/themeSlice';
 import { signOut } from 'next-auth/react';
 import { removeToken } from '@/app/lib/auth';
+import { Download, LogOut } from 'lucide-react';
 
 export default function General() {
     const mode = useSelector((state) => state.theme.mode);
@@ -22,7 +23,7 @@ export default function General() {
     const Toggle = ({ checked, onChange }) => (
         <label className="relative inline-flex items-center cursor-pointer">
             <input type="checkbox" className="sr-only peer" checked={checked} onChange={onChange} />
-            <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600" />
+            <div className="w-11 h-6 bg-neutral-300 dark:bg-neutral-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-neutral-900 dark:peer-checked:bg-white" />
         </label>
     );
 
@@ -84,22 +85,24 @@ export default function General() {
                     <h3 className="font-medium">Export Data</h3>
                     <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>Download a copy of your personal data</p>
                 </div>
-                <button className="flex items-center gap-2 px-4 py-1.5 rounded-lg border text-sm font-medium hover:bg-black/5 dark:hover:bg-white/5 transition-colors" style={{ borderColor: 'var(--border)', color: 'var(--text)' }}>
-                    <span>📥</span> Export
+                <button className="flex items-center gap-2 px-4 py-1.5 rounded-lg border text-sm font-medium hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer" style={{ borderColor: 'var(--border)', color: 'var(--text)' }}>
+                    <Download size={14} />
+                    <span>Export</span>
                 </button>
             </div>
 
             <h2 className="text-xl font-semibold mb-5 text-red-500">Danger Zone</h2>
-            <div className="flex items-center justify-between p-4 border rounded-lg" style={{ ...cardStyle, borderColor: '#fca5a5' }}>
+            <div className="flex items-center justify-between p-4 border rounded-lg" style={{ ...cardStyle, borderColor: 'rgba(239, 68, 68, 0.3)' }}>
                 <div>
                     <h3 className="font-medium text-red-500">Logout</h3>
                     <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>Sign out from your account</p>
                 </div>
                 <button
                     onClick={handleLogout}
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-red-500 hover:bg-red-600 text-white text-sm font-medium transition-colors"
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-red-500 hover:bg-red-600 text-white text-sm font-medium transition-colors cursor-pointer shadow-xs"
                 >
-                    <span>⎋</span> Logout
+                    <LogOut size={14} />
+                    <span>Logout</span>
                 </button>
             </div>
         </div>

@@ -4,6 +4,7 @@ import { useSidebar } from './SidebarContext';
 import Image from 'next/image';
 import { signOut, useSession } from 'next-auth/react';
 import { useState, useEffect } from 'react';
+import { Bell, Settings, LogOut, User } from 'lucide-react';
 
 export default function PageHeader({ title, children }) {
   const { collapsed } = useSidebar();
@@ -58,10 +59,11 @@ export default function PageHeader({ title, children }) {
 
       <div className="flex items-center gap-3">
         <button
-          className="p-2 text-base rounded-lg transition-colors hover:opacity-75"
+          className="p-2 rounded-lg transition-colors hover:bg-black/5 dark:hover:bg-white/10"
           style={{ color: 'var(--text-muted)' }}
+          title="Notifications"
         >
-          🔔
+          <Bell size={18} />
         </button>
         <div className="relative">
           <Image
@@ -96,10 +98,11 @@ export default function PageHeader({ title, children }) {
                 <div className="py-1">
                   <a
                     href="/dashboard/settings"
-                    className="block px-4 py-2 text-xs font-semibold hover:opacity-80 transition-colors"
+                    className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
                     style={{ color: 'var(--text)' }}
                   >
-                    ⚙️ Settings
+                    <Settings size={14} className="shrink-0" />
+                    Settings
                   </a>
                 </div>
 
@@ -118,9 +121,10 @@ export default function PageHeader({ title, children }) {
                         window.location.href = '/login';
                       });
                     }}
-                    className="block w-full text-left px-4 py-2 text-xs font-semibold text-red-500 hover:opacity-80 transition-colors"
+                    className="flex items-center gap-2.5 w-full text-left px-4 py-2 text-xs font-semibold text-red-500 hover:bg-red-500/10 transition-colors"
                   >
-                    🚪 Sign Out
+                    <LogOut size={14} className="shrink-0" />
+                    Sign Out
                   </button>
                 </div>
               </div>

@@ -108,8 +108,10 @@ export default function AddFood({ setPopup, setToastMsg, category, getHeaders, o
                   style={{ borderColor: 'var(--border)', background: 'var(--input-bg)', color: 'var(--text)' }}
                 />
                 <button
+                  type="button"
                   onClick={addIngredient}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 cursor-pointer transition-colors"
+                  className="px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-all hover:opacity-90 shadow-xs"
+                  style={{ background: 'var(--text)', color: 'var(--bg)' }}
                 >+ Add</button>
               </div>
             </div>
@@ -124,8 +126,10 @@ export default function AddFood({ setPopup, setToastMsg, category, getHeaders, o
               style={{ background: 'var(--surface-muted)', color: 'var(--text)', border: '1px solid var(--border)' }}
             >Cancel</button>
             <button
+              type="button"
               onClick={handlePostRequest}
-              className="px-5 py-2 rounded-lg text-sm font-semibold text-white bg-green-600 hover:bg-green-700 cursor-pointer transition-colors"
+              className="px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-all hover:opacity-90 shadow-xs"
+              style={{ background: 'var(--text)', color: 'var(--bg)' }}
             >Save</button>
           </div>
         </form>

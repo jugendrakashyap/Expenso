@@ -209,7 +209,8 @@ export default function EditEntry({ setPopup, onSuccess, id, setId, entry, getHe
                 </div>
                 <button
                   type="button"
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium cursor-pointer transition-colors whitespace-nowrap"
+                  className="px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-all hover:opacity-90 shadow-xs whitespace-nowrap"
+                  style={{ background: 'var(--text)', color: 'var(--bg)' }}
                   onClick={addExpenseRow}
                 >
                   + Add Row
@@ -232,7 +233,8 @@ export default function EditEntry({ setPopup, onSuccess, id, setId, entry, getHe
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white rounded-lg text-sm font-medium cursor-pointer transition-colors"
+              className="px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-all hover:opacity-90 shadow-xs disabled:opacity-50"
+              style={{ background: 'var(--text)', color: 'var(--bg)' }}
             >
               {submitting ? 'Saving…' : 'Save Changes'}
             </button>

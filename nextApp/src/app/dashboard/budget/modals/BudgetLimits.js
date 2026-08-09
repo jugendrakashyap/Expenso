@@ -61,7 +61,8 @@ export default function BudgetLimits({ limits, onSave, onClose }) {
                 <div className="flex justify-end gap-3 px-6 py-4 border-t" style={{ borderColor: 'var(--border)' }}>
                     <button className="px-4 py-2 rounded-lg text-sm hover:opacity-70 transition-opacity"
                         style={{ background: 'var(--surface-muted)', color: 'var(--text-muted)' }} onClick={onClose}>Cancel</button>
-                    <button className="px-4 py-2 rounded-lg text-sm bg-blue-600 hover:bg-blue-700 text-white transition-colors"
+                    <button className="px-4 py-2 rounded-lg text-sm font-semibold transition-all hover:opacity-90 shadow-xs cursor-pointer"
+                        style={{ background: 'var(--text)', color: 'var(--bg)' }}
                         onClick={() => { onSave(local); onClose(); }}>Save Limits</button>
                 </div>
             </div>

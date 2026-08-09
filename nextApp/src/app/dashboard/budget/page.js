@@ -8,6 +8,7 @@ import { exportPDF } from '@/utils/budget/pdfExport';
 import { exportDetailedPDF } from '@/utils/budget/detailedPdfExport';
 import { exportCSV } from '@/utils/budget/csvExport';
 import { useSession } from 'next-auth/react';
+import { Download, Plus, SlidersHorizontal, AlertTriangle, Zap, FileSpreadsheet, FileText, X } from 'lucide-react';
 
 const Toast = dynamic(() => import('@/components/Toast'));
 const AddEntry = dynamic(() => import('@/app/dashboard/budget/actions/AddEntry'));
@@ -248,40 +249,46 @@ const Budget = () => {
     <div className="">
       {/* Header */}
       <PageHeader title="Budget Management">
-        <div className="flex gap-2 flex-wrap">
+        <div className="flex gap-2 flex-wrap items-center">
           <button
-            className="px-3 py-2 rounded-lg text-sm border transition-colors hover:opacity-70 flex items-center gap-1.5"
+            className="px-3 py-2 rounded-lg text-sm border transition-colors hover:opacity-70 flex items-center gap-1.5 cursor-pointer"
             style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
             onClick={() => setShowLimitsModal(true)}
           >
-            🎯 Set Limits
+            <SlidersHorizontal size={14} />
+            <span>Set Limits</span>
           </button>
           <button
-            className="px-3 py-2 rounded-lg text-sm border transition-colors hover:opacity-70 flex items-center gap-1.5"
+            className="px-3 py-2 rounded-lg text-sm border transition-colors hover:opacity-70 flex items-center gap-1.5 cursor-pointer"
             style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
             onClick={() => exportCSV({ filteredEntries, sessionFilter })}
           >
-            ⬇ CSV
+            <FileSpreadsheet size={14} />
+            <span>CSV</span>
           </button>
           <button
-            className="px-3 py-2 rounded-lg text-sm border transition-colors hover:opacity-70 flex items-center gap-1.5"
+            className="px-3 py-2 rounded-lg text-sm border transition-colors hover:opacity-70 flex items-center gap-1.5 cursor-pointer"
             style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
             onClick={() => exportPDF({ sessionFilter, yearFilter, monthFilter, MONTHS, CATEGORIES, stats, limits, filteredEntries })}
           >
-            ⬇ PDF
+            <Download size={14} />
+            <span>PDF</span>
           </button>
           <button
-            className="px-3 py-2 rounded-lg text-sm border transition-colors hover:opacity-70 flex items-center gap-1.5"
+            className="px-3 py-2 rounded-lg text-sm border transition-colors hover:opacity-70 flex items-center gap-1.5 cursor-pointer"
             style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
             onClick={() => exportDetailedPDF({ sessionFilter, yearFilter, monthFilter, MONTHS, CATEGORIES, stats, filteredEntries })}
           >
-            ⬇ PDF (Full)
+            <FileText size={14} />
+            <span>PDF (Full)</span>
           </button>
           <button
-            className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer hover:opacity-90 shadow-xs flex items-center gap-1.5"
+            style={{ background: 'var(--text)', color: 'var(--bg)' }}
             onClick={() => setPopup('AddEntry')}
           >
-            + Add Entry
+            <Plus size={15} />
+            <span>Add Entry</span>
           </button>
         </div>
       </PageHeader>
@@ -310,8 +317,8 @@ const Budget = () => {
 
               return (
                 <div className="min-w-fit w-44 border-2 p-5 rounded-xl shadow-sm relative" style={{ borderColor: over ? '#dc2626' : nearLimit ? '#f59e0b' : '#16a34a', background: 'var(--surface)' }}>
-                  {over && <span className="absolute top-2 right-2 text-xs font-bold text-red-500">⚠ Over!</span>}
-                  {nearLimit && !over && <span className="absolute top-2 right-2 text-xs font-bold text-amber-500">⚡ Near</span>}
+                  {over && <span className="absolute top-2 right-2 text-xs font-bold text-red-500 flex items-center gap-1"><AlertTriangle size={12} /> Over!</span>}
+                  {nearLimit && !over && <span className="absolute top-2 right-2 text-xs font-bold text-amber-500 flex items-center gap-1"><Zap size={12} /> Near</span>}
                   <h3 className="text-xs font-medium mb-2 pr-10" style={{ color: 'var(--text-muted)' }}>
                     Total Income
                     {effectiveLimit > 0 && (
@@ -380,8 +387,8 @@ const Budget = () => {
                   <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                     <span className="text-xs bg-gray-100 text-gray-500 px-2 py-1 rounded-full">View</span>
                   </div>
-                  {over && <span className="absolute top-2 right-2 text-xs font-bold text-red-500">⚠ Over!</span>}
-                  {nearLimit && !over && <span className="absolute top-2 right-2 text-xs font-bold text-amber-500">⚡ Near</span>}
+                  {over && <span className="absolute top-2 right-2 text-xs font-bold text-red-500 flex items-center gap-1"><AlertTriangle size={12} /> Over!</span>}
+                  {nearLimit && !over && <span className="absolute top-2 right-2 text-xs font-bold text-amber-500 flex items-center gap-1"><Zap size={12} /> Near</span>}
                   <h3 className="text-xs font-medium mb-1 pr-10" style={{ color: 'var(--text-muted)' }}>
                     {label || key}
                     {effectiveLimit > 0 && (
@@ -450,11 +457,12 @@ const Budget = () => {
             </select>
             {(search || filter !== 'All' || monthFilter !== 'All' || yearFilter !== 'All' || sessionFilter !== 'All') && (
               <button
-                className="px-3 py-2 rounded-lg text-sm transition-colors hover:opacity-70"
+                className="px-3 py-2 rounded-lg text-sm transition-colors hover:opacity-70 flex items-center gap-1 cursor-pointer"
                 style={{ background: 'var(--surface-muted)', color: 'var(--text-muted)' }}
                 onClick={() => { setSearch(''); setFilter('All'); setMonthFilter('All'); setYearFilter('All'); setSessionFilter('All'); setPage(1); }}
               >
-                ✕ Clear
+                <X size={14} />
+                <span>Clear</span>
               </button>
             )}
           </div>
@@ -508,8 +516,8 @@ const Budget = () => {
             {Array.from({ length: totalPages }, (_, i) => (
               <button
                 key={i}
-                className={`px-3 py-1.5 border rounded-lg text-sm transition-colors ${page === i + 1 ? 'bg-blue-600 text-white border-blue-600' : 'hover:opacity-70'}`}
-                style={page !== i + 1 ? { borderColor: 'var(--border)' } : {}}
+                className={`px-3 py-1.5 border rounded-lg text-sm font-medium transition-colors ${page === i + 1 ? 'shadow-xs' : 'hover:opacity-70'}`}
+                style={page === i + 1 ? { background: 'var(--text)', color: 'var(--bg)', borderColor: 'var(--text)' } : { borderColor: 'var(--border)' }}
                 onClick={() => setPage(i + 1)}
               >{i + 1}</button>
             ))}

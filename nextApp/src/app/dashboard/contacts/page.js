@@ -3,7 +3,7 @@ import { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useSession, signOut } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { Search } from 'lucide-react';
+import { Search, Users, User, Phone, Mail, UserCheck } from 'lucide-react';
 import PageHeader from '@/components/PageHeader';
 import { ContactsSkeleton } from '@/components/Skeleton';
 import { getToken, removeToken } from '../../lib/auth';
@@ -343,26 +343,28 @@ export default function ContactsPage() {
   if (loading) return <ContactsSkeleton />;
 
   if (!isAuthed) return (
-    <div className="flex flex-col items-center justify-center min-h-screen gap-4" style={{ color: 'var(--text-muted)' }}>
-      <span className="text-5xl">👤</span>
-      <p className="text-lg font-semibold">Please login to view contacts</p>
-      <a href="/login" className="px-5 py-3 rounded-xl text-sm font-medium hover:opacity-90" style={{ background: '#00B359', color: '#fff' }}>Go to Login</a>
+    <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4" style={{ color: 'var(--text-muted)' }}>
+      <div className="w-16 h-16 rounded-full flex items-center justify-center border" style={{ background: 'var(--surface-muted)', borderColor: 'var(--border)' }}>
+        <User size={32} />
+      </div>
+      <p className="text-lg font-semibold" style={{ color: 'var(--text)' }}>Please login to view contacts</p>
+      <a href="/login" className="px-5 py-2.5 rounded-xl text-sm font-semibold hover:opacity-90 shadow-xs" style={{ background: 'var(--text)', color: 'var(--bg)' }}>Go to Login</a>
     </div>
   );
 
   if (needsReauth) return (
-    <div className="flex flex-col items-center justify-center min-h-screen gap-5 px-6 text-center">
-      <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ background: 'rgba(66,133,244,0.12)' }}>
+    <div className="flex flex-col items-center justify-center min-h-[60vh] gap-5 px-6 text-center">
+      <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ background: 'var(--surface-muted)' }}>
         <svg viewBox="0 0 48 48" width="36" height="36"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.29-8.16 2.29-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
       </div>
       <div>
-        <p className="text-lg font-bold mb-1">Google Contacts Permission Required</p>
+        <p className="text-lg font-bold mb-1" style={{ color: 'var(--text)' }}>Google Contacts Permission Required</p>
         <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Sign out and sign back in with Google to grant access to your contacts.</p>
       </div>
       <button
         onClick={() => signOut({ callbackUrl: '/login' })}
-        className="px-6 py-2.5 rounded-xl text-sm font-semibold hover:opacity-90 transition-opacity"
-        style={{ background: '#4285F4', color: '#fff' }}
+        className="px-6 py-2.5 rounded-xl text-sm font-semibold hover:opacity-90 transition-opacity shadow-xs cursor-pointer"
+        style={{ background: 'var(--text)', color: 'var(--bg)' }}
       >
         Sign out &amp; Reconnect with Google
       </button>
@@ -378,7 +380,7 @@ export default function ContactsPage() {
               <input
                 type="text"
                 placeholder="Search contacts..."
-                className="border rounded-xl pl-9 pr-4 py-2 text-sm outline-none focus:ring-2 focus:ring-[#00B359] focus:border-transparent w-full sm:w-64 transition-all"
+                className="border rounded-xl pl-9 pr-4 py-2 text-sm outline-none focus:ring-2 focus:ring-neutral-400 focus:border-transparent w-full sm:w-64 transition-all"
                 style={{ borderColor: 'var(--border)', background: 'var(--input-bg)', color: 'var(--text)' }}
                 value={search}
                 onChange={e => setSearch(e.target.value)}
@@ -390,9 +392,9 @@ export default function ContactsPage() {
 
       <div className="px-4 py-4">
         {filtered.length === 0 ? (
-          <div className="flex flex-col items-center py-24" style={{ color: 'var(--text-muted)' }}>
-            <span className="text-4xl mb-3">👤</span>
-            <p>No contacts found</p>
+          <div className="flex flex-col items-center py-24 gap-2" style={{ color: 'var(--text-muted)' }}>
+            <Users size={36} className="opacity-40" />
+            <p className="text-sm font-medium">No contacts found</p>
           </div>
         ) : (
           <>
