@@ -1,8 +1,7 @@
 'use client';
 
-import { Download, Plus, SlidersHorizontal, FileSpreadsheet, FileText } from 'lucide-react';
+import { Download, Plus, SlidersHorizontal, FileSpreadsheet } from 'lucide-react';
 import { exportPDF } from '@/utils/budget/pdfExport';
-import { exportDetailedPDF } from '@/utils/budget/detailedPdfExport';
 import { exportCSV } from '@/utils/budget/csvExport';
 import { CATEGORIES, MONTHS } from '../constants';
 
@@ -43,15 +42,6 @@ export default function BudgetHeaderActions({
       >
         <Download size={14} />
         <span>PDF</span>
-      </button>
-
-      <button
-        className="px-3 py-2 rounded-lg text-sm border transition-colors hover:opacity-70 flex items-center gap-1.5 cursor-pointer"
-        style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
-        onClick={() => exportDetailedPDF({ sessionFilter, yearFilter, monthFilter, MONTHS, CATEGORIES, stats, filteredEntries })}
-      >
-        <FileText size={14} />
-        <span>PDF (Full)</span>
       </button>
 
       <button

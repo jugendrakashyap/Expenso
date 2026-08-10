@@ -5,17 +5,21 @@ let localProfiles = {};
 
 export async function GET(req) {
   const session = await getServerSession(authOptions);
-  const userEmail = session?.user?.email || 'guest';
+  const userEmail = session?.user?.email;
 
-  const defaultUsername = session?.user?.name
+  if (!userEmail) {
+    return Response.json({ error: 'Unauthorized. Guest access is not allowed.' }, { status: 401 });
+  }
+
+  const defaultUsername = session.user.name
     ? session.user.name.toLowerCase().replace(/\s+/g, '_')
     : 'user';
 
   const profile = localProfiles[userEmail] || {
-    name: session?.user?.name || 'User',
+    name: session.user.name || 'User',
     username: defaultUsername,
-    email: session?.user?.email || '',
-    avatar: session?.user?.image || session?.user?.avatar || '',
+    email: userEmail,
+    avatar: session.user.image || session.user.avatar || '',
     phone: '',
     occupation: 'Professional',
     company: '',
@@ -33,7 +37,11 @@ export async function GET(req) {
 
 export async function PUT(req) {
   const session = await getServerSession(authOptions);
-  const userEmail = session?.user?.email || 'guest';
+  const userEmail = session?.user?.email;
+
+  if (!userEmail) {
+    return Response.json({ error: 'Unauthorized. Guest access is not allowed.' }, { status: 401 });
+  }
 
   try {
     const body = await req.json();

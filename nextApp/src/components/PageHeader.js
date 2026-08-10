@@ -49,8 +49,7 @@ export default function PageHeader({ title, children }) {
           console.error('Token decoding failed', e);
         }
       } else {
-        setUserName('Guest');
-        setUserAvatar(`https://ui-avatars.com/api/?name=Guest`);
+        router.replace('/login');
       }
     }
   };

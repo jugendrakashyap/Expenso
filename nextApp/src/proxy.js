@@ -9,17 +9,14 @@ export async function proxy(req) {
 
     const isAuthed = !!nextAuthToken || !!credentialToken;
 
+    // Disallow unauthenticated guests from accessing the dashboard
     if (pathname.startsWith('/dashboard') && !isAuthed) {
         return NextResponse.redirect(new URL('/login', req.url));
-    }
-
-    if ((pathname === '/login' || pathname === '/signup') && isAuthed) {
-        return NextResponse.redirect(new URL('/dashboard', req.url));
     }
 
     return NextResponse.next();
 }
 
 export const config = {
-    matcher: ['/dashboard/:path*', '/login', '/signup'],
+    matcher: ['/dashboard/:path*'],
 };
