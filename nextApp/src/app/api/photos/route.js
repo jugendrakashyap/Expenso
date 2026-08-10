@@ -3,8 +3,13 @@ import { authOptions } from '../auth/[...nextauth]/route';
 
 export async function GET(req) {
   const session = await getServerSession(authOptions);
+
   if (!session?.accessToken) {
-    return Response.json({ error: 'UNAUTHENTICATED', message: 'Sign in with Google to access Google Photos' }, { status: 401 });
+    return Response.json({
+      error: 'UNAUTHENTICATED',
+      message: 'Sign in with Google to access Google Photos',
+      photos: [],
+    }, { status: 401 });
   }
 
   const { searchParams } = new URL(req.url);
@@ -19,9 +24,12 @@ export async function GET(req) {
   };
 
   try {
-    let res;
+    let allMediaItems = [];
+    let currentNextToken = pageToken;
+    let iterations = 0;
+    let finalNextPageToken = null;
 
-    // 1. If filtering by category or album in Google Photos
+    // 1. Filter by category
     if (category && category !== 'ALL') {
       const searchBody = {
         pageSize: 100,
@@ -33,91 +41,72 @@ export async function GET(req) {
       };
       if (pageToken) searchBody.pageToken = pageToken;
 
-      res = await fetch('https://photoslibrary.googleapis.com/v1/mediaItems:search', {
+      const res = await fetch('https://photoslibrary.googleapis.com/v1/mediaItems:search', {
         method: 'POST',
         headers,
         body: JSON.stringify(searchBody),
       });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        return Response.json({ error: 'GOOGLE_PHOTOS_ERROR', status: res.status, detail: errText, photos: [] });
+      }
+
+      const data = await res.json();
+      allMediaItems = data.mediaItems || [];
+      finalNextPageToken = data.nextPageToken || null;
     } else if (albumId) {
+      // 2. Filter by album ID
       const searchBody = {
         pageSize: 100,
         albumId,
       };
       if (pageToken) searchBody.pageToken = pageToken;
 
-      res = await fetch('https://photoslibrary.googleapis.com/v1/mediaItems:search', {
+      const res = await fetch('https://photoslibrary.googleapis.com/v1/mediaItems:search', {
         method: 'POST',
         headers,
         body: JSON.stringify(searchBody),
       });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        return Response.json({ error: 'GOOGLE_PHOTOS_ERROR', status: res.status, detail: errText, photos: [] });
+      }
+
+      const data = await res.json();
+      allMediaItems = data.mediaItems || [];
+      finalNextPageToken = data.nextPageToken || null;
     } else {
-      // 2. Fetch directly from Google Photos mediaItems
-      const url = new URL('https://photoslibrary.googleapis.com/v1/mediaItems');
-      url.searchParams.set('pageSize', '100');
-      if (pageToken) url.searchParams.set('pageToken', pageToken);
+      // 3. Fetch from Google Photos mediaItems directly (auto-paginate through empty pages until items found)
+      while (iterations < 15) {
+        iterations++;
+        const url = new URL('https://photoslibrary.googleapis.com/v1/mediaItems');
+        url.searchParams.set('pageSize', '100');
+        if (currentNextToken) url.searchParams.set('pageToken', currentNextToken);
 
-      res = await fetch(url.toString(), { headers });
-    }
-
-    // 3. If direct mediaItems fails, try querying photos through user's Google Photos Albums
-    if (!res.ok && (res.status === 401 || res.status === 403)) {
-      console.log('Google Photos mediaItems list restricted. Attempting Google Photos albums query...');
-      try {
-        const albumsRes = await fetch('https://photoslibrary.googleapis.com/v1/albums?pageSize=20', { headers });
-        if (albumsRes.ok) {
-          const albumsData = await albumsRes.json();
-          const albums = albumsData.albums || [];
-          let allPhotos = [];
-
-          for (const alb of albums.slice(0, 10)) {
-            const albPhotosRes = await fetch('https://photoslibrary.googleapis.com/v1/mediaItems:search', {
-              method: 'POST',
-              headers,
-              body: JSON.stringify({ pageSize: 50, albumId: alb.id }),
-            });
-            if (albPhotosRes.ok) {
-              const albData = await albPhotosRes.json();
-              allPhotos.push(...(albData.mediaItems || []));
-            }
-          }
-
-          if (allPhotos.length > 0) {
-            const photos = allPhotos.map(item => ({
-              id: item.id,
-              url: `${item.baseUrl}=w600-h600`,
-              fullUrl: `${item.baseUrl}=w2048-h2048`,
-              downloadUrl: `${item.baseUrl}=d`,
-              filename: item.filename,
-              mimeType: item.mimeType,
-              createdAt: item.mediaMetadata?.creationTime,
-              width: item.mediaMetadata?.width,
-              height: item.mediaMetadata?.height,
-              productUrl: item.productUrl,
-            }));
-            return Response.json({ photos, nextPageToken: null, source: 'google_photos_albums' });
-          }
+        const res = await fetch(url.toString(), { headers });
+        if (!res.ok) {
+          if (allMediaItems.length > 0) break;
+          const errText = await res.text();
+          console.error('[Google Photos API Error]:', res.status, errText);
+          return Response.json({ error: 'GOOGLE_PHOTOS_ERROR', status: res.status, detail: errText, photos: [] });
         }
-      } catch (albumErr) {
-        console.error('Google Photos album query error:', albumErr);
+
+        const data = await res.json();
+        const items = data.mediaItems || [];
+        allMediaItems.push(...items);
+        finalNextPageToken = data.nextPageToken || null;
+
+        // If we found photos OR reached the end of the Google Photos library, stop looping
+        if (allMediaItems.length >= 25 || !finalNextPageToken) {
+          break;
+        }
+        currentNextToken = finalNextPageToken;
       }
     }
 
-    if (!res.ok) {
-      const errText = await res.text();
-      let errObj = {};
-      try { errObj = JSON.parse(errText); } catch (e) {}
-      console.error('Google Photos API Error:', res.status, errText);
-
-      return Response.json({
-        error: res.status === 401 || res.status === 403 ? 'REAUTH_REQUIRED' : 'API_ERROR',
-        status: res.status,
-        detail: errObj.error?.message || errText,
-        photos: [],
-      }, { status: res.status });
-    }
-
-    const data = await res.json();
-    const photos = (data.mediaItems || []).map(item => ({
+    const photos = allMediaItems.map(item => ({
       id: item.id,
       url: `${item.baseUrl}=w600-h600`,
       fullUrl: `${item.baseUrl}=w2048-h2048`,
@@ -132,9 +121,10 @@ export async function GET(req) {
 
     return Response.json({
       photos,
-      nextPageToken: data.nextPageToken || null,
+      nextPageToken: finalNextPageToken,
       source: 'google_photos',
     });
+
   } catch (err) {
     console.error('Error fetching Google Photos:', err);
     return Response.json({ error: err.message, photos: [] }, { status: 500 });

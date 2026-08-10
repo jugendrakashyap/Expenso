@@ -1,22 +1,63 @@
 'use client';
-import { useState, useEffect, useRef, useCallback } from 'react';
-import axios from 'axios';
 
-import SkillChapters from '../../../components/study/SkillChapters';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import PageHeader from '@/components/PageHeader';
-import { StudySkeleton } from '@/components/Skeleton';
+import { DEFAULT_SUBJECTS, STUDY_STORAGE_KEY } from './constants';
+import StudyHeaderActions from './components/StudyHeaderActions';
+import SubjectPills from './components/SubjectPills';
+import ChapterList from './components/ChapterList';
+import NotesEditor from './components/NotesEditor';
+import CodePlayground from './components/CodePlayground';
+import FlashcardsView from './components/FlashcardsView';
+import PomodoroWidget from './components/PomodoroWidget';
+import AddSubjectModal from './modals/AddSubjectModal';
 
-const Progress = () => {
-  const [skills, setSkills] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [selectedSkill, setSelectedSkill] = useState(null);
+export default function StudyPage() {
+  const [subjects, setSubjects] = useState(DEFAULT_SUBJECTS);
+  const [selectedSubjectId, setSelectedSubjectId] = useState(DEFAULT_SUBJECTS[0]?.id);
+  const [selectedChapterId, setSelectedChapterId] = useState(DEFAULT_SUBJECTS[0]?.chapters?.[0]?.id);
 
-  const [sidebarWidth, setSidebarWidth] = useState(240);
-  const [sidebarVisible, setSidebarVisible] = useState(true);
+  // Tab: 'workspace' | 'flashcards'
+  const [activeTab, setActiveTab] = useState('workspace');
+  const [showAddModal, setShowAddModal] = useState(false);
+
+  // Resizable Sidebar
+  const [sidebarWidth, setSidebarWidth] = useState(260);
   const isDragging = useRef(false);
   const dragStartX = useRef(0);
   const dragStartWidth = useRef(0);
 
+  // Pomodoro Focus Timer State
+  const [showPomodoro, setShowPomodoro] = useState(false);
+  const [pomodoroMode, setPomodoroMode] = useState('focus'); // 'focus' | 'break'
+  const [pomodoroSeconds, setPomodoroSeconds] = useState(25 * 60);
+  const [isPomodoroActive, setIsPomodoroActive] = useState(false);
+  const [completedPomodoros, setCompletedPomodoros] = useState(0);
+
+  // 1. Load Stored Study Data
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STUDY_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setSubjects(parsed);
+          setSelectedSubjectId(parsed[0].id);
+          setSelectedChapterId(parsed[0].chapters?.[0]?.id);
+        }
+      }
+    } catch (e) {}
+  }, []);
+
+  // 2. Persist Study Data
+  const persistSubjects = (updated) => {
+    setSubjects(updated);
+    try {
+      localStorage.setItem(STUDY_STORAGE_KEY, JSON.stringify(updated));
+    } catch (e) {}
+  };
+
+  // Drag Resizer Handlers
   const onDragStart = useCallback((e) => {
     isDragging.current = true;
     dragStartX.current = e.clientX;
@@ -29,7 +70,7 @@ const Progress = () => {
     const onMouseMove = (e) => {
       if (!isDragging.current) return;
       const delta = e.clientX - dragStartX.current;
-      const next = Math.min(480, Math.max(160, dragStartWidth.current + delta));
+      const next = Math.min(420, Math.max(180, dragStartWidth.current + delta));
       setSidebarWidth(next);
     };
     const onMouseUp = () => {
@@ -46,88 +87,203 @@ const Progress = () => {
     };
   }, []);
 
+  // Pomodoro Interval Tick
   useEffect(() => {
-    const fetchSkills = async () => {
-      try {
-        const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/learnings`);
-        setSkills(res.data);
-        setSelectedSkill(res.data[0]);
-      } catch (err) {
-        console.error('Error fetching data:', err);
-      } finally {
-        setLoading(false);
+    let interval = null;
+    if (isPomodoroActive && pomodoroSeconds > 0) {
+      interval = setInterval(() => {
+        setPomodoroSeconds((prev) => prev - 1);
+      }, 1000);
+    } else if (pomodoroSeconds === 0 && isPomodoroActive) {
+      if (pomodoroMode === 'focus') {
+        setCompletedPomodoros((c) => c + 1);
+        setPomodoroMode('break');
+        setPomodoroSeconds(5 * 60);
+      } else {
+        setPomodoroMode('focus');
+        setPomodoroSeconds(25 * 60);
       }
-    };
-    fetchSkills();
-  }, []);
+      setIsPomodoroActive(false);
+    }
+    return () => clearInterval(interval);
+  }, [isPomodoroActive, pomodoroSeconds, pomodoroMode]);
 
-  if (loading) return <StudySkeleton />;
+  // Actions
+  const currentSubject = subjects.find(s => s.id === selectedSubjectId) || subjects[0];
+  const currentChapter = currentSubject?.chapters?.find(c => c.id === selectedChapterId) || currentSubject?.chapters?.[0];
+
+  const handleSelectSubject = (sub) => {
+    setSelectedSubjectId(sub.id);
+    setSelectedChapterId(sub.chapters?.[0]?.id || null);
+  };
+
+  const handleToggleChapterStatus = (subId, chapterId) => {
+    const updated = subjects.map(s => {
+      if (s.id !== subId) return s;
+      return {
+        ...s,
+        chapters: (s.chapters || []).map(c => c.id === chapterId ? { ...c, completed: !c.completed } : c)
+      };
+    });
+    persistSubjects(updated);
+  };
+
+  const handleSaveNotes = (chapterId, notesText) => {
+    const updated = subjects.map(s => {
+      if (s.id !== selectedSubjectId) return s;
+      return {
+        ...s,
+        chapters: (s.chapters || []).map(c => c.id === chapterId ? { ...c, notes: notesText } : c)
+      };
+    });
+    persistSubjects(updated);
+  };
+
+  const handleAddChapter = (subId, title) => {
+    const newChapter = {
+      id: `c_${Date.now()}`,
+      title,
+      completed: false,
+      notes: `# ${title}\n- Notes and summaries`,
+    };
+    const updated = subjects.map(s => {
+      if (s.id !== subId) return s;
+      return { ...s, chapters: [...(s.chapters || []), newChapter] };
+    });
+    persistSubjects(updated);
+    setSelectedChapterId(newChapter.id);
+  };
+
+  const handleDeleteChapter = (subId, chapterId) => {
+    const updated = subjects.map(s => {
+      if (s.id !== subId) return s;
+      const filtered = (s.chapters || []).filter(c => c.id !== chapterId);
+      return { ...s, chapters: filtered };
+    });
+    persistSubjects(updated);
+  };
+
+  const handleAddSubject = (newSub) => {
+    const updated = [...subjects, newSub];
+    persistSubjects(updated);
+    setSelectedSubjectId(newSub.id);
+    setSelectedChapterId(newSub.chapters?.[0]?.id || null);
+  };
+
+  const handleAddFlashcard = (subId, card) => {
+    const updated = subjects.map(s => {
+      if (s.id !== subId) return s;
+      return { ...s, flashcards: [...(s.flashcards || []), card] };
+    });
+    persistSubjects(updated);
+  };
 
   return (
-    <div className="flex-1 flex flex-col h-full">
-      {/* Header */}
-      <PageHeader title="My Learnings" />
+    <div className="flex-1 flex flex-col h-[calc(100vh)] overflow-hidden" style={{ background: 'var(--bg)' }}>
+      {/* Top Header with Focus timer launcher & Course actions */}
+      <PageHeader title="Study">
+        <StudyHeaderActions
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          onOpenAddModal={() => setShowAddModal(true)}
+          onTogglePomodoro={() => setShowPomodoro(!showPomodoro)}
+          pomodoroActive={isPomodoroActive}
+          pomodoroTimeLeft={pomodoroSeconds}
+        />
+      </PageHeader>
 
-      {/* Skills */}
-      <ul className="flex flex-row py-3 px-4 gap-2 border-b overflow-x-auto" style={{ borderColor: 'var(--border)' }}>
-        {skills.length === 0 ? (
-          <li
-            className="w-full border rounded-full px-3 py-2 text-xs text-center bg-black/10 dark:bg-white/20 cursor-pointer transition-colors"
-            style={{ borderColor: 'var(--border)' }}
+      {/* Horizontal Course Selection Pills */}
+      <SubjectPills
+        subjects={subjects}
+        selectedSubject={currentSubject}
+        onSelectSubject={handleSelectSubject}
+        onOpenAddModal={() => setShowAddModal(true)}
+      />
+
+      {/* Main Content Area */}
+      {activeTab === 'flashcards' ? (
+        <div className="flex-1 flex overflow-y-auto" style={{ background: 'var(--bg)' }}>
+          <FlashcardsView
+            subject={currentSubject}
+            onAddFlashcard={handleAddFlashcard}
+          />
+        </div>
+      ) : (
+        <div className="flex-1 flex flex-row overflow-hidden">
+          {/* Syllabus / Chapters Left Column */}
+          <div
+            className="flex flex-row border-r shrink-0"
+            style={{
+              borderColor: 'var(--border)',
+              width: `${sidebarWidth}px`,
+              background: 'var(--surface)'
+            }}
           >
-            No skills found
-          </li>
-        ) : (
-          skills.map(skill => {
-            const isActive = selectedSkill?.name === skill.name;
-            return (
-              <li
-                key={skill._id}
-                className={`border rounded-full px-3 py-2 text-xs text-center cursor-pointer transition-colors ${isActive
-                    ? 'bg-black/10 dark:bg-white/20'
-                    : 'hover:bg-black/10 dark:hover:bg-white/10'
-                  }`}
-                style={{ borderColor: 'var(--border)' }}
-                onClick={() => !isActive && setSelectedSkill(skill)}
-              >
-                {skill.name}
-              </li>
-            );
-          })
-        )}
-      </ul>
+            <div className="flex-1 overflow-hidden">
+              <ChapterList
+                subject={currentSubject}
+                selectedChapter={currentChapter}
+                onSelectChapter={(c) => setSelectedChapterId(c.id)}
+                onToggleChapterStatus={handleToggleChapterStatus}
+                onAddChapter={handleAddChapter}
+                onDeleteChapter={handleDeleteChapter}
+              />
+            </div>
 
-      <div className="flex-1 flex flex-row overflow-hidden">
-        <div
-          className="flex flex-row border-r shrink-0"
-          style={{ borderColor: 'var(--border)', width: sidebarVisible ? sidebarWidth : 0 }}
-        >
-          <div className="flex-1 overflow-hidden">
-            <SkillChapters skill={selectedSkill} />
-          </div>
-
-          {/* Drag handle */}
-          {sidebarVisible && (
+            {/* Resize Handle */}
             <div
               onMouseDown={onDragStart}
-              className="w-1 shrink-0 cursor-col-resize hover:bg-blue-500 transition-colors"
+              className="w-1 shrink-0 cursor-col-resize hover:bg-blue-500 transition-colors select-none"
               style={{ background: 'var(--border)' }}
             />
-          )}
-        </div>
-
-        <div className="flex-1 flex flex-col">
-          <div className="flex-1">
-            <textarea className="w-full h-full px-2 py-1 outline-none resize-none bg-transparent" placeholder="Note here..." />
           </div>
 
-          <div className="flex-1 border-t" style={{ borderColor: 'var(--border)' }}>
-            <textarea className="w-full h-full px-2 py-1 outline-none resize-none bg-transparent" placeholder="Code here..." />
+          {/* Right Dual Workspace: Notes Editor & Code Sandbox */}
+          <div className="flex-1 flex flex-col overflow-hidden" style={{ background: 'var(--surface)' }}>
+            {/* Top Half: Smart Study Notes */}
+            <div className="flex-1 flex flex-col overflow-hidden min-h-[220px]">
+              <NotesEditor
+                chapter={currentChapter}
+                onSaveNotes={handleSaveNotes}
+              />
+            </div>
+
+            {/* Bottom Half: Code Playground / Console */}
+            <div className="flex-1 flex flex-col overflow-hidden min-h-[220px]">
+              <CodePlayground
+                subject={currentSubject}
+              />
+            </div>
           </div>
         </div>
-      </div>
+      )}
+
+      {/* Floating Focus Pomodoro Timer */}
+      <PomodoroWidget
+        isOpen={showPomodoro}
+        onClose={() => setShowPomodoro(false)}
+        secondsLeft={pomodoroSeconds}
+        isActive={isPomodoroActive}
+        onToggleTimer={() => setIsPomodoroActive(!isPomodoroActive)}
+        onResetTimer={() => {
+          setIsPomodoroActive(false);
+          setPomodoroSeconds(pomodoroMode === 'focus' ? 25 * 60 : 5 * 60);
+        }}
+        mode={pomodoroMode}
+        onSetMode={(m) => {
+          setPomodoroMode(m);
+          setIsPomodoroActive(false);
+          setPomodoroSeconds(m === 'focus' ? 25 * 60 : 5 * 60);
+        }}
+        completedSessions={completedPomodoros}
+      />
+
+      {/* Add New Course Dialog */}
+      <AddSubjectModal
+        isOpen={showAddModal}
+        onClose={() => setShowAddModal(false)}
+        onAddSubject={handleAddSubject}
+      />
     </div>
   );
-};
-
-export default Progress;
+}

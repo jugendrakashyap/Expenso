@@ -129,5 +129,23 @@ const resetPassword = async (req, res) => {
     }
 };
 
-module.exports = { signup, login, googleAuth, forgotPassword, resetPassword };
+const deleteAccount = async (req, res) => {
+    try {
+        const userId = req.user?.id || req.body?.userId;
+        const email = req.user?.email || req.body?.email;
+
+        if (!userId && !email) {
+            return res.status(400).json({ message: "User identification required" });
+        }
+
+        const query = userId ? { _id: userId } : { email };
+        await User.findOneAndDelete(query);
+
+        res.status(200).json({ message: "Account and associated data deleted successfully" });
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+};
+
+module.exports = { signup, login, googleAuth, forgotPassword, resetPassword, deleteAccount };
 

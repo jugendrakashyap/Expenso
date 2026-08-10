@@ -148,7 +148,7 @@ export default function BudgetPage() {
   return (
     <div>
       {/* Top Header */}
-      <PageHeader title="Budget Management">
+      <PageHeader title="Budget">
         <BudgetHeaderActions
           setShowLimitsModal={setShowLimitsModal}
           setPopup={setPopup}

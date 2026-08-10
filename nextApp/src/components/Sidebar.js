@@ -6,15 +6,14 @@ import ExpensoLogo from './ExpensoLogo';
 import { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { toggleTheme } from '../redux/themeSlice';
+import { translations } from '../locales/translations';
 import { useSidebar } from './SidebarContext';
 import {
   LayoutDashboard,
   Clock,
   BookOpen,
   Wallet,
-  Utensils,
   Users,
-  Receipt,
   Calendar as CalendarIcon,
   FileText,
   FolderOpen,
@@ -28,23 +27,24 @@ import {
   PanelLeftOpen
 } from 'lucide-react';
 
-const menuItems = [
-  { name: 'Overview', icon: LayoutDashboard, path: '/dashboard' },
-  { name: 'Timetable', icon: Clock, path: '/dashboard/timetable' },
-  { name: 'Study', icon: BookOpen, path: '/dashboard/study' },
-  { name: 'My Budget', icon: Wallet, path: '/dashboard/budget' },
-  { name: 'My Kitchen', icon: Utensils, path: '/dashboard/kitchen' },
-  { name: 'Contacts', icon: Users, path: '/dashboard/contacts' },
-  { name: 'Money Split', icon: Receipt, path: '/dashboard/moneySplit' },
-  { name: 'Calendar', icon: CalendarIcon, path: '/dashboard/calender' },
-  { name: 'Photos', icon: ImageIcon, path: '/dashboard/photos' },
-  { name: 'Note', icon: FileText, path: '/dashboard/note' },
-  { name: 'File Manager', icon: FolderOpen, path: '/dashboard/files' },
-  { name: 'Settings', icon: Settings, path: '/dashboard/settings' },
+const MENU_CONFIG = [
+  { key: 'overview', name: 'Overview', icon: LayoutDashboard, path: '/dashboard' },
+  { key: 'timetable', name: 'Timetable', icon: Clock, path: '/dashboard/timetable' },
+  { key: 'study', name: 'Study', icon: BookOpen, path: '/dashboard/study' },
+  { key: 'budget', name: 'Budget', icon: Wallet, path: '/dashboard/budget' },
+  { key: 'contacts', name: 'Contacts', icon: Users, path: '/dashboard/contacts' },
+  { key: 'calendar', name: 'Calendar', icon: CalendarIcon, path: '/dashboard/calender' },
+  { key: 'photos', name: 'Photos', icon: ImageIcon, path: '/dashboard/photos' },
+  { key: 'note', name: 'Note', icon: FileText, path: '/dashboard/note' },
+  { key: 'fileManager', name: 'File Manager', icon: FolderOpen, path: '/dashboard/files' },
+  { key: 'settings', name: 'Settings', icon: Settings, path: '/dashboard/settings' },
 ];
 
 const Sidebar = () => {
   const mode = useSelector((state) => state.theme.mode);
+  const currentLang = useSelector((state) => state.language?.language || 'en');
+  const t = translations[currentLang] || translations.en;
+
   const dispatch = useDispatch();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -78,26 +78,28 @@ const Sidebar = () => {
         </Link>
         <button
           onClick={toggle}
-          className="shrink-0 p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+          className="hidden md:flex items-center justify-center p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
           style={{ color: 'var(--text-muted)' }}
-          title="Toggle sidebar"
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           <PanelLeftClose size={18} />
         </button>
       </div>
 
-      {/* Nav */}
+      {/* Navigation Links */}
       <nav className="flex-1 py-2 overflow-y-auto">
         <ul className="space-y-1 px-2.5">
-          {menuItems.map((item) => {
+          {MENU_CONFIG.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.path;
+            const label = t[item.key] || item.name;
+
             return (
               <li key={item.path}>
                 <Link
                   href={item.path}
                   onClick={onLinkClick}
-                  title={item.name}
+                  title={label}
                   className={`flex items-center px-3 py-2.5 text-sm rounded-xl transition-all duration-150 ${
                     isActive
                       ? 'font-semibold shadow-xs'
@@ -110,7 +112,7 @@ const Sidebar = () => {
                   }
                 >
                   <Icon size={18} className="shrink-0" />
-                  <span className="ml-3 truncate">{item.name}</span>
+                  <span className="ml-3 truncate">{label}</span>
                 </Link>
               </li>
             );
@@ -143,69 +145,128 @@ const Sidebar = () => {
 
   return (
     <>
-      {/* Mobile hamburger */}
-      <button
-        className="md:hidden fixed top-4 left-4 z-[60] p-2 rounded-lg"
-        style={{ background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--text)' }}
-        onClick={() => setMobileOpen(true)}
-        aria-label="Open menu"
-      >
-        <span className="block w-5 h-0.5 bg-current mb-1" />
-        <span className="block w-5 h-0.5 bg-current mb-1" />
-        <span className="block w-5 h-0.5 bg-current" />
-      </button>
-
-      {/* Mobile overlay */}
-      {mobileOpen && (
-        <div className="md:hidden fixed inset-0 bg-black/50 z-[55]" onClick={() => setMobileOpen(false)} />
-      )}
-
-      {/* Mobile drawer */}
+      {/* Mobile Top bar */}
       <div
-        className={`md:hidden fixed top-0 left-0 h-screen w-64 z-[60] shadow-xl transition-transform duration-300 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
-        style={{ background: 'var(--surface)', borderRight: '1px solid var(--border)' }}
+        className="md:hidden fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-4 py-3 border-b"
+        style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
       >
-        <button className="absolute top-4 right-4 text-xl p-1" onClick={() => setMobileOpen(false)} aria-label="Close menu" style={{ color: 'var(--text)' }}>✕</button>
-        <SidebarContent onLinkClick={() => setMobileOpen(false)} />
+        <Link href="/" className="flex items-center gap-2">
+          <ExpensoLogo size={28} />
+          <span className="text-base font-bold">Expenso</span>
+        </Link>
+        <button
+          onClick={() => setMobileOpen(!mobileOpen)}
+          className="p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+          style={{ color: 'var(--text)' }}
+        >
+          {mobileOpen ? <PanelLeftClose size={20} /> : <PanelLeftOpen size={20} />}
+        </button>
       </div>
 
-      {/* Desktop sidebar */}
-      <div
-        className="hidden md:flex fixed top-0 left-0 h-screen z-50 shadow-xs"
+      {/* Mobile Drawer Overlay */}
+      {mobileOpen && (
+        <div
+          className="md:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs transition-opacity"
+          onClick={() => setMobileOpen(false)}
+        >
+          <div
+            className="w-64 h-full border-r shadow-2xl flex flex-col"
+            style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <SidebarContent onLinkClick={() => setMobileOpen(false)} />
+          </div>
+        </div>
+      )}
+
+      {/* Desktop Sidebar */}
+      <aside
+        className="hidden md:flex flex-col shrink-0 h-screen sticky top-0 border-r select-none relative"
         style={{
-          width: collapsed ? 0 : width,
-          minWidth: collapsed ? 0 : undefined,
-          overflow: 'hidden',
-          transition: 'width 0.15s ease',
+          width: collapsed ? '60px' : `${width}px`,
+          minWidth: collapsed ? '60px' : '180px',
+          maxWidth: '380px',
           background: 'var(--surface)',
-          borderRight: collapsed ? 'none' : '1px solid var(--border)',
+          borderColor: 'var(--border)',
+          transition: collapsed ? 'width 0.2s ease-in-out' : 'none',
         }}
       >
-        <div style={{ width, minWidth: width }} className="h-full">
-          <SidebarContent onLinkClick={() => { }} />
-        </div>
-      </div>
+        {collapsed ? (
+          <div className="flex flex-col h-full items-center py-4 justify-between">
+            <div className="flex flex-col items-center gap-4">
+              <button
+                onClick={toggle}
+                className="p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+                title="Expand Sidebar"
+              >
+                <PanelLeftOpen size={20} />
+              </button>
+              <ExpensoLogo size={28} />
+            </div>
 
-      {/* Drag handle — desktop only */}
-      {!collapsed && (
-        <div
-          onMouseDown={onDragStart}
-          className="hidden md:block fixed top-0 z-50 h-screen w-1 cursor-col-resize hover:bg-neutral-400 transition-colors"
-          style={{ left: width, background: 'var(--border)' }}
-        />
-      )}
+            <nav className="flex-1 py-4">
+              <ul className="space-y-2 flex flex-col items-center">
+                {MENU_CONFIG.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = pathname === item.path;
+                  const label = t[item.key] || item.name;
+                  return (
+                    <li key={item.path}>
+                      <Link
+                        href={item.path}
+                        title={label}
+                        className={`p-2.5 rounded-xl flex items-center justify-center transition-all ${
+                          isActive
+                            ? 'font-bold shadow-xs'
+                            : 'hover:bg-black/5 dark:hover:bg-white/5 opacity-75 hover:opacity-100'
+                        }`}
+                        style={
+                          isActive
+                            ? { background: 'var(--text)', color: 'var(--bg)' }
+                            : { color: 'var(--text)' }
+                        }
+                      >
+                        <Icon size={18} />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
 
-      {/* Collapsed toggle button — shows when sidebar is hidden */}
-      {collapsed && (
-        <button
-          onClick={toggle}
-          className="hidden md:flex fixed top-4 left-2 z-50 p-2 rounded-lg items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 transition-colors shadow-xs"
-          style={{ background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--text-muted)' }}
-          title="Show sidebar"
-        >
-          <PanelLeftOpen size={18} />
-        </button>
-      )}
+            {/* Bottom Actions (Vertical in collapsed mode) */}
+            <div className="flex flex-col items-center gap-2 pt-3 border-t w-full" style={{ borderColor: 'var(--border)' }}>
+              <button
+                onClick={() => fullScreenHandle(isFullScreen)}
+                title={isFullScreen ? "Exit Full Screen" : "Full Screen"}
+                className="p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                {isFullScreen ? <Minimize size={18} className="shrink-0" /> : <Maximize size={18} className="shrink-0" />}
+              </button>
+
+              <button
+                onClick={() => dispatch(toggleTheme())}
+                className="p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                style={{ color: 'var(--text-muted)' }}
+                title={mode === 'dark' ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              >
+                {mode === 'dark' ? <Sun size={18} className="shrink-0" /> : <Moon size={18} className="shrink-0" />}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <SidebarContent />
+            {/* Drag handle */}
+            <div
+              onMouseDown={onDragStart}
+              className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-blue-500/40 active:bg-blue-500 transition-colors z-30"
+              title="Drag to resize sidebar"
+            />
+          </>
+        )}
+      </aside>
     </>
   );
 };

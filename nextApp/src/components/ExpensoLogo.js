@@ -48,7 +48,7 @@ export default function ExpensoLogo({ size = 44 }) {
         <circle cx="33" cy="15" r="3.5" fill="white" />
         {/* Top-right dot: Study 🖥 */}
         <circle cx="41" cy="15" r="3.5" fill="white" opacity="0.5" />
-        {/* Bottom-left dot: Kitchen 👨‍🍳 */}
+        {/* Bottom-left dot */}
         <circle cx="33" cy="24" r="3.5" fill="white" opacity="0.75" />
         {/* Bottom-right dot: Contacts 👤 */}
         <circle cx="41" cy="24" r="3.5" fill="white" opacity="0.35" />
