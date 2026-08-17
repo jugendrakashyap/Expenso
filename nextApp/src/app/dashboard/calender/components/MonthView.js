@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { Video } from 'lucide-react';
+import { formatLocalDateKey, isTodayDate } from '../utils/dateUtils';
 
 const DAYS_OF_WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -28,7 +29,7 @@ export default function MonthView({ currentDate, events, onSelectDate, onSelectE
       cells.push({ date: d, isCurrentMonth: true });
     }
 
-    // Next month padding to reach a multiple of 7 (usually 35 or 42)
+    // Next month padding to reach a multiple of 7
     const remainingCells = (7 - (cells.length % 7)) % 7;
     for (let i = 1; i <= remainingCells; i++) {
       const d = new Date(year, month + 1, i);
@@ -38,21 +39,12 @@ export default function MonthView({ currentDate, events, onSelectDate, onSelectE
     return cells;
   }, [currentDate]);
 
-  const isToday = (d) => {
-    const today = new Date();
-    return (
-      d.getDate() === today.getDate() &&
-      d.getMonth() === today.getMonth() &&
-      d.getFullYear() === today.getFullYear()
-    );
-  };
-
   const getEventsForDate = (date) => {
-    const dateStr = date.toISOString().split('T')[0];
+    const cellDateKey = formatLocalDateKey(date);
     return events.filter(e => {
       if (!e.start) return false;
-      const eventDateStr = new Date(e.start).toISOString().split('T')[0];
-      return eventDateStr === dateStr;
+      const eventDateKey = formatLocalDateKey(e.start);
+      return eventDateKey === cellDateKey;
     });
   };
 
@@ -62,18 +54,26 @@ export default function MonthView({ currentDate, events, onSelectDate, onSelectE
       style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
     >
       {/* Day header */}
-      <div className="grid grid-cols-7 border-b text-center text-xs font-semibold py-2.5" style={{ borderColor: 'var(--border)', background: 'var(--surface-muted)', color: 'var(--text-muted)' }}>
-        {DAYS_OF_WEEK.map(day => (
-          <div key={day} className="uppercase tracking-wider">
-            {day}
-          </div>
-        ))}
+      <div className="grid grid-cols-7 border-b text-center text-xs font-semibold py-2.5" style={{ borderColor: 'var(--border)', background: 'var(--surface-muted)' }}>
+        {DAYS_OF_WEEK.map((day, idx) => {
+          const isWeekend = idx === 0 || idx === 6;
+          return (
+            <div
+              key={day}
+              className={`uppercase tracking-wider ${isWeekend ? 'opacity-90 font-bold' : 'opacity-60'}`}
+              style={{ color: isWeekend ? 'var(--text)' : 'var(--text-muted)' }}
+            >
+              {day}
+            </div>
+          );
+        })}
       </div>
 
       {/* Grid cells */}
       <div className="grid grid-cols-7 grid-rows-5 md:grid-rows-6 flex-1 divide-x divide-y" style={{ borderColor: 'var(--border)' }}>
         {calendarCells.map((cell, index) => {
-          const today = isToday(cell.date);
+          const today = isTodayDate(cell.date);
+          const isWeekend = cell.date.getDay() === 0 || cell.date.getDay() === 6;
           const cellEvents = getEventsForDate(cell.date);
 
           return (
@@ -82,7 +82,7 @@ export default function MonthView({ currentDate, events, onSelectDate, onSelectE
               onClick={() => onNewEvent(cell.date)}
               className={`min-h-[90px] sm:min-h-[110px] p-1.5 sm:p-2 flex flex-col justify-between transition-colors cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 ${
                 !cell.isCurrentMonth ? 'opacity-35' : ''
-              }`}
+              } ${isWeekend ? 'bg-black/[0.02] dark:bg-white/[0.025]' : ''}`}
               style={{ borderColor: 'var(--border)' }}
             >
               {/* Date Number Header */}
@@ -91,6 +91,8 @@ export default function MonthView({ currentDate, events, onSelectDate, onSelectE
                   className={`w-6 h-6 flex items-center justify-center text-xs font-semibold rounded-full transition-all ${
                     today
                       ? 'bg-blue-600 text-white font-bold shadow-xs'
+                      : isWeekend
+                      ? 'opacity-85 font-bold'
                       : ''
                   }`}
                   style={!today ? { color: 'var(--text)' } : {}}

@@ -4,12 +4,12 @@ import React, { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import axios from 'axios';
 import PageHeader from '@/components/PageHeader';
-import OverviewHero from './components/overview/OverviewHero';
-import OverviewStats from './components/overview/OverviewStats';
-import QuickAppCards from './components/overview/QuickAppCards';
-import BudgetOverviewCard from './components/overview/BudgetOverviewCard';
-import StudyOverviewCard from './components/overview/StudyOverviewCard';
-import ActivityFeedCard from './components/overview/ActivityFeedCard';
+import OverviewStats from './overview/components/OverviewStats';
+import QuickAppCards from './overview/components/QuickAppCards';
+import TimetableConsistencyCard from './overview/components/TimetableConsistencyCard';
+import BudgetOverviewCard from './overview/components/BudgetOverviewCard';
+import StudyOverviewCard from './overview/components/StudyOverviewCard';
+import ActivityFeedCard from './overview/components/ActivityFeedCard';
 
 export default function OverviewPage() {
   const { data: session } = useSession();
@@ -69,32 +69,68 @@ export default function OverviewPage() {
     <div className="flex-1 flex flex-col h-full overflow-y-auto" style={{ background: 'var(--bg)' }}>
       <PageHeader title="Overview" />
 
-      <div className="p-4 sm:p-6 md:p-8 space-y-6 max-w-7xl mx-auto w-full">
-        {/* Welcome & Quick Action Hero */}
-        <OverviewHero userName={userName} />
-
-        {/* Real-time Metric Cards */}
-        <OverviewStats studyProgress={studyProgress} />
-
-        {/* Main Grid Content */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-          {/* Left Column (2 Cols wide on Desktop) */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Quick App Launcher Grid */}
-            <QuickAppCards />
-
-            {/* Split Summary: Budget & Study */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <BudgetOverviewCard />
-              <StudyOverviewCard />
-            </div>
+      <div className="p-4 sm:p-6 md:p-8 space-y-8 max-w-7xl mx-auto w-full">
+        {/* PRIORITY 1: COMBINED ROUTINE & CONSISTENCY COMMAND HUB */}
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold uppercase tracking-wider opacity-60">
+              Today's Focus & Routine
+            </h2>
+            <span className="text-[11px] font-mono opacity-50">Priority #1</span>
           </div>
 
-          {/* Right Column: Activity Feed */}
-          <div className="space-y-6 lg:sticky lg:top-6">
+          {/* Unified Hero Command Hub Card */}
+          <TimetableConsistencyCard />
+        </section>
+
+        {/* PRIORITY 2: ACADEMICS & FINANCIAL MANAGEMENT */}
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold uppercase tracking-wider opacity-60">
+              Academics & Financial Progress
+            </h2>
+            <span className="text-[11px] font-mono opacity-50">Priority #2</span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+            {/* Study Hub Syllabus Goals */}
+            <StudyOverviewCard />
+
+            {/* Weekly Spending & Monthly Budget Limit */}
+            <BudgetOverviewCard />
+          </div>
+        </section>
+
+        {/* PRIORITY 3: KPI METRICS STRIP */}
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold uppercase tracking-wider opacity-60">
+              Key Metrics & Summary
+            </h2>
+            <span className="text-[11px] font-mono opacity-50">Metrics</span>
+          </div>
+
+          <OverviewStats studyProgress={studyProgress} />
+        </section>
+
+        {/* PRIORITY 4: WORKSPACE APPS & ACTIVITY LOGS */}
+        <section className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          {/* Quick App Launcher Grid (2 cols) */}
+          <div className="lg:col-span-2 space-y-3">
+            <QuickAppCards />
+          </div>
+
+          {/* Live Activity Timeline (1 col) */}
+          <div className="lg:col-span-1 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-bold uppercase tracking-wider opacity-60">
+                System Activity
+              </h2>
+              <span className="text-[11px] opacity-50">Logs</span>
+            </div>
             <ActivityFeedCard logs={activityLogs} />
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );

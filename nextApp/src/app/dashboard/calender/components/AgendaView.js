@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { Calendar, Clock, MapPin, Video, ExternalLink } from 'lucide-react';
+import { formatLocalDateKey } from '../utils/dateUtils';
 
 export default function AgendaView({ events, onSelectEvent, onNewEvent }) {
   const groupedEvents = useMemo(() => {
@@ -10,12 +11,18 @@ export default function AgendaView({ events, onSelectEvent, onNewEvent }) {
 
     sorted.forEach((event) => {
       if (!event.start) return;
-      const dateKey = new Date(event.start).toLocaleDateString('en-US', {
-        weekday: 'long',
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric'
-      });
+      const rawDateKey = formatLocalDateKey(event.start);
+      const parts = rawDateKey.split('-');
+      let dateKey = rawDateKey;
+      if (parts.length === 3) {
+        const localD = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+        dateKey = localD.toLocaleDateString('en-US', {
+          weekday: 'long',
+          month: 'long',
+          day: 'numeric',
+          year: 'numeric'
+        });
+      }
       if (!groups[dateKey]) groups[dateKey] = [];
       groups[dateKey].push(event);
     });

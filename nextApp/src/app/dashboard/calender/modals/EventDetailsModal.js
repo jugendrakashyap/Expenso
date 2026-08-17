@@ -23,6 +23,12 @@ export default function EventDetailsModal({ event, onClose, onDelete }) {
 
   const formatEventTime = () => {
     if (event.allDay) {
+      const dateStr = typeof event.start === 'string' ? event.start.split('T')[0] : '';
+      const parts = dateStr.split('-');
+      if (parts.length === 3) {
+        const localD = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+        return `${localD.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })} (All Day)`;
+      }
       return `${new Date(event.start).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })} (All Day)`;
     }
     const start = new Date(event.start);

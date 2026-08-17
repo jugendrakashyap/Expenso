@@ -15,7 +15,7 @@ export default function ActivityFeedCard({ logs = [] }) {
 
   return (
     <div
-      className="p-6 rounded-3xl border shadow-2xs space-y-4"
+      className="p-6 sm:p-7 rounded-[32px] border shadow-xs space-y-4"
       style={{
         background: 'var(--surface)',
         borderColor: 'var(--border)',
@@ -23,21 +23,24 @@ export default function ActivityFeedCard({ logs = [] }) {
       }}
     >
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="p-2 rounded-xl border" style={{ borderColor: 'var(--border)', background: 'var(--surface-muted)' }}>
-            <Activity size={16} />
+        <div className="flex items-center gap-3">
+          <div
+            className="w-10 h-10 rounded-2xl border flex items-center justify-center shadow-2xs shrink-0"
+            style={{ borderColor: 'var(--border)', background: 'var(--surface-muted)' }}
+          >
+            <Activity size={18} />
           </div>
           <div>
-            <h3 className="font-bold text-sm">Recent Activity</h3>
-            <p className="text-[11px] opacity-60">Live system event log</p>
+            <h3 className="font-extrabold text-base tracking-tight">Recent Activity</h3>
+            <p className="text-xs opacity-60 mt-0.5">Live system event log</p>
           </div>
         </div>
 
         <span
-          className="text-[10px] font-bold px-2 py-0.5 rounded-full border"
+          className="text-[10px] font-bold px-2.5 py-0.5 rounded-full border uppercase tracking-wider"
           style={{ borderColor: 'var(--border)', background: 'var(--surface-muted)' }}
         >
-          Real-time
+          Live
         </span>
       </div>
 
@@ -65,7 +68,7 @@ export default function ActivityFeedCard({ logs = [] }) {
                   {log.module || 'System'}
                 </span>
               </div>
-              <p className="text-[11px] opacity-50 flex items-center gap-1">
+              <p className="text-[11px] opacity-50 flex items-center gap-1 font-mono">
                 <Clock size={11} />
                 <span>{log.time || (log.createdAt ? new Date(log.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recently')}</span>
               </p>

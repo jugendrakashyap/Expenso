@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { X, Calendar, Clock, MapPin, AlignLeft, Loader2 } from 'lucide-react';
+import { formatLocalDateKey } from '../utils/dateUtils';
 
 export default function EventModal({ isOpen, onClose, onSave, initialDate }) {
   const [summary, setSummary] = useState('');
@@ -9,13 +10,28 @@ export default function EventModal({ isOpen, onClose, onSave, initialDate }) {
   const [location, setLocation] = useState('');
   const [allDay, setAllDay] = useState(false);
 
-  const defaultDateStr = initialDate ? new Date(initialDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
-  const [startDate, setStartDate] = useState(defaultDateStr);
+  const [startDate, setStartDate] = useState('');
   const [startTime, setStartTime] = useState('09:00');
-  const [endDate, setEndDate] = useState(defaultDateStr);
+  const [endDate, setEndDate] = useState('');
   const [endTime, setEndTime] = useState('10:00');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+
+  // Sync date whenever modal opens or initialDate changes
+  useEffect(() => {
+    if (isOpen) {
+      const dateStr = formatLocalDateKey(initialDate || new Date());
+      setStartDate(dateStr);
+      setEndDate(dateStr);
+      setStartTime('09:00');
+      setEndTime('10:00');
+      setSummary('');
+      setDescription('');
+      setLocation('');
+      setAllDay(false);
+      setError('');
+    }
+  }, [isOpen, initialDate]);
 
   if (!isOpen) return null;
 

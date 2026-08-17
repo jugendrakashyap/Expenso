@@ -1,15 +1,16 @@
 'use client';
 
 import { Video, Clock, MapPin } from 'lucide-react';
+import { formatLocalDateKey } from '../utils/dateUtils';
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 
 export default function DayView({ currentDate, events, onSelectEvent, onNewEvent }) {
-  const dateStr = currentDate.toISOString().split('T')[0];
+  const dateStr = formatLocalDateKey(currentDate);
 
   const dayEvents = events.filter(e => {
     if (!e.start) return false;
-    const eventDateStr = new Date(e.start).toISOString().split('T')[0];
+    const eventDateStr = formatLocalDateKey(e.start);
     return eventDateStr === dateStr;
   });
 

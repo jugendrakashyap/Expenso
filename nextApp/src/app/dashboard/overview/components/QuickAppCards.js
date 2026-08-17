@@ -66,7 +66,7 @@ export default function QuickAppCards() {
         <h2 className="text-xs font-bold uppercase tracking-wider opacity-60">
           Core Workspace Apps
         </h2>
-        <span className="text-[11px] opacity-50">Quick Launch</span>
+        <span className="text-[11px] font-mono opacity-50">6 Available</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
@@ -76,7 +76,7 @@ export default function QuickAppCards() {
             <Link
               key={i}
               href={app.href}
-              className="group p-4 rounded-2xl border shadow-2xs transition-all hover:scale-[1.01] flex flex-col justify-between space-y-3 cursor-pointer"
+              className="group p-5 rounded-3xl border shadow-2xs transition-all hover:scale-[1.015] hover:shadow-xs flex flex-col justify-between space-y-3 cursor-pointer"
               style={{
                 background: 'var(--surface)',
                 borderColor: 'var(--border)',
@@ -85,10 +85,10 @@ export default function QuickAppCards() {
             >
               <div className="flex items-center justify-between">
                 <div
-                  className="p-2 rounded-xl border group-hover:scale-105 transition-transform"
+                  className="w-10 h-10 rounded-2xl border flex items-center justify-center group-hover:scale-105 transition-transform"
                   style={{ background: 'var(--surface-muted)', borderColor: 'var(--border)' }}
                 >
-                  <Icon size={16} />
+                  <Icon size={18} />
                 </div>
                 <div className="flex items-center gap-1 opacity-60 group-hover:opacity-100 transition-opacity text-[11px] font-semibold">
                   <span>{app.tag}</span>

@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { Video, Clock } from 'lucide-react';
+import { formatLocalDateKey, isTodayDate } from '../utils/dateUtils';
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 
@@ -21,23 +22,19 @@ export default function WeekView({ currentDate, events, onSelectEvent, onNewEven
     return days;
   }, [currentDate]);
 
-  const isToday = (d) => {
-    const today = new Date();
-    return (
-      d.getDate() === today.getDate() &&
-      d.getMonth() === today.getMonth() &&
-      d.getFullYear() === today.getFullYear()
-    );
-  };
-
   const getEventsForDayAndHour = (date, hour) => {
-    const dateStr = date.toISOString().split('T')[0];
+    const dateStr = formatLocalDateKey(date);
     return events.filter(e => {
       if (!e.start) return false;
+      const eventDateStr = formatLocalDateKey(e.start);
+      if (eventDateStr !== dateStr) return false;
+
+      if (e.allDay) {
+        return hour === 0;
+      }
+
       const eventStart = new Date(e.start);
-      const eventDateStr = eventStart.toISOString().split('T')[0];
-      if (e.allDay && hour === 0 && eventDateStr === dateStr) return true;
-      return eventDateStr === dateStr && eventStart.getHours() === hour;
+      return eventStart.getHours() === hour;
     });
   };
 
@@ -58,10 +55,15 @@ export default function WeekView({ currentDate, events, onSelectEvent, onNewEven
           Time
         </div>
         {weekDays.map((day, idx) => {
-          const today = isToday(day);
+          const today = isTodayDate(day);
+          const isWeekend = day.getDay() === 0 || day.getDay() === 6;
+
           return (
-            <div key={idx} className="flex flex-col items-center">
-              <span className="text-[10px] uppercase font-semibold" style={{ color: 'var(--text-muted)' }}>
+            <div key={idx} className={`flex flex-col items-center ${isWeekend ? 'font-bold' : ''}`}>
+              <span
+                className="text-[10px] uppercase font-semibold"
+                style={{ color: isWeekend ? 'var(--text)' : 'var(--text-muted)' }}
+              >
                 {day.toLocaleDateString('en-US', { weekday: 'short' })}
               </span>
               <span
@@ -88,7 +90,9 @@ export default function WeekView({ currentDate, events, onSelectEvent, onNewEven
 
             {/* 7 Days Columns */}
             {weekDays.map((day, dayIdx) => {
+              const isWeekend = day.getDay() === 0 || day.getDay() === 6;
               const hourEvents = getEventsForDayAndHour(day, hour);
+
               return (
                 <div
                   key={dayIdx}
@@ -97,7 +101,9 @@ export default function WeekView({ currentDate, events, onSelectEvent, onNewEven
                     d.setHours(hour, 0, 0, 0);
                     onNewEvent(d);
                   }}
-                  className="p-1 relative transition-colors hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
+                  className={`p-1 relative transition-colors hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer ${
+                    isWeekend ? 'bg-black/[0.02] dark:bg-white/[0.025]' : ''
+                  }`}
                   style={{ borderColor: 'var(--border)' }}
                 >
                   {hourEvents.map((event) => (

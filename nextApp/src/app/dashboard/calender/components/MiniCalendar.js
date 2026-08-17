@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { isTodayDate, isSameDay } from '../utils/dateUtils';
 
 const DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
@@ -27,23 +28,6 @@ export default function MiniCalendar({ currentDate, onSelectDate }) {
     }
     return list;
   }, [currentDate]);
-
-  const isToday = (d) => {
-    const today = new Date();
-    return (
-      d.getDate() === today.getDate() &&
-      d.getMonth() === today.getMonth() &&
-      d.getFullYear() === today.getFullYear()
-    );
-  };
-
-  const isSelected = (d) => {
-    return (
-      d.getDate() === currentDate.getDate() &&
-      d.getMonth() === currentDate.getMonth() &&
-      d.getFullYear() === currentDate.getFullYear()
-    );
-  };
 
   const handlePrev = () => {
     const d = new Date(currentDate);
@@ -82,15 +66,21 @@ export default function MiniCalendar({ currentDate, onSelectDate }) {
       </div>
 
       <div className="grid grid-cols-7 text-center text-[10px] font-semibold" style={{ color: 'var(--text-muted)' }}>
-        {DAYS.map((d, i) => (
-          <div key={i}>{d}</div>
-        ))}
+        {DAYS.map((d, i) => {
+          const isWeekend = i === 0 || i === 6;
+          return (
+            <div key={i} className={isWeekend ? 'font-bold opacity-90' : 'opacity-60'} style={{ color: isWeekend ? 'var(--text)' : 'var(--text-muted)' }}>
+              {d}
+            </div>
+          );
+        })}
       </div>
 
       <div className="grid grid-cols-7 text-center text-xs gap-y-1">
         {cells.map((c, i) => {
-          const today = isToday(c.date);
-          const sel = isSelected(c.date);
+          const today = isTodayDate(c.date);
+          const sel = isSameDay(c.date, currentDate);
+          const isWeekend = c.date.getDay() === 0 || c.date.getDay() === 6;
 
           return (
             <button
@@ -103,6 +93,8 @@ export default function MiniCalendar({ currentDate, onSelectDate }) {
                   ? 'bg-blue-600 text-white font-bold'
                   : today
                   ? 'border border-blue-600 font-bold'
+                  : isWeekend
+                  ? 'bg-black/[0.04] dark:bg-white/[0.05] font-semibold'
                   : 'hover:bg-black/5 dark:hover:bg-white/10'
               }`}
               style={!sel ? { color: 'var(--text)' } : {}}
