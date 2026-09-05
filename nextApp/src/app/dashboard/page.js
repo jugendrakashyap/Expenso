@@ -10,6 +10,7 @@ import TimetableConsistencyCard from './overview/components/TimetableConsistency
 import BudgetOverviewCard from './overview/components/BudgetOverviewCard';
 import StudyOverviewCard from './overview/components/StudyOverviewCard';
 import ActivityFeedCard from './overview/components/ActivityFeedCard';
+import GithubActivityCard from './overview/components/GithubActivityCard';
 
 export default function OverviewPage() {
   const { data: session } = useSession();
@@ -120,15 +121,18 @@ export default function OverviewPage() {
             <QuickAppCards />
           </div>
 
-          {/* Live Activity Timeline (1 col) */}
-          <div className="lg:col-span-1 space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xs font-bold uppercase tracking-wider opacity-60">
-                System Activity
-              </h2>
-              <span className="text-[11px] opacity-50">Logs</span>
+          {/* Live Activity Timeline & GitHub Pulse (1 col) */}
+          <div className="lg:col-span-1 space-y-6">
+            <GithubActivityCard />
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xs font-bold uppercase tracking-wider opacity-60">
+                  System Activity
+                </h2>
+                <span className="text-[11px] opacity-50">Logs</span>
+              </div>
+              <ActivityFeedCard logs={activityLogs} />
             </div>
-            <ActivityFeedCard logs={activityLogs} />
           </div>
         </section>
       </div>

@@ -6,6 +6,14 @@ const { addContact, getContacts } = require("../controller/contact");
 const { saveTimetable, getTimetables, fetchActivityLogs } = require("../controller/timetableController");
 const authMiddleware = require("../middleware/auth");
 const { getNotes, addNote, updateNote, deleteNote } = require("../controller/addNote");
+const {
+    getGithubConfig,
+    saveGithubConfig,
+    getUserRepos,
+    getRepoDetails,
+    getRepoContents,
+    getUserActivity,
+} = require("../controller/githubController");
 
 route.get("/", home);
 route.post("/auth/signup", signup);
@@ -37,5 +45,13 @@ route.get("/notes", getNotes);
 route.post("/note", addNote);
 route.put("/note/:id", updateNote);
 route.delete("/note/:id", deleteNote);
+
+// GitHub Integrations
+route.get("/github/config", authMiddleware, getGithubConfig);
+route.post("/github/config", authMiddleware, saveGithubConfig);
+route.get("/github/repos", authMiddleware, getUserRepos);
+route.get("/github/repo", authMiddleware, getRepoDetails);
+route.get("/github/contents", authMiddleware, getRepoContents);
+route.get("/github/activity", authMiddleware, getUserActivity);
 
 module.exports = route;

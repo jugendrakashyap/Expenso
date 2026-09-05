@@ -10,6 +10,7 @@ export const translations = {
     photos: 'Photos',
     note: 'Note',
     fileManager: 'File Manager',
+    repos: 'Repos',
     settings: 'Settings',
 
     // General Settings
@@ -57,6 +58,7 @@ export const translations = {
     photos: 'फ़ोटो',
     note: 'नोट्स',
     fileManager: 'फ़ाइल प्रबंधक',
+    repos: 'रेपोस (Repos)',
     settings: 'सेटिंग्स',
 
     // General Settings

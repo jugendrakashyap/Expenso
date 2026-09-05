@@ -9,6 +9,7 @@ import {
   Image as ImageIcon,
   FileText,
   FolderOpen,
+  FolderGit2,
   Users,
   ChevronRight,
   ArrowUpRight
@@ -28,6 +29,13 @@ const APPS = [
     icon: BookOpen,
     href: '/dashboard/study',
     tag: 'Active Recall',
+  },
+  {
+    title: 'GitHub Repos',
+    description: 'Sync repositories, inspect code trees, and track commit streak.',
+    icon: FolderGit2,
+    href: '/dashboard/repos',
+    tag: 'Code & Git',
   },
   {
     title: 'Timetable',
@@ -66,7 +74,7 @@ export default function QuickAppCards() {
         <h2 className="text-xs font-bold uppercase tracking-wider opacity-60">
           Core Workspace Apps
         </h2>
-        <span className="text-[11px] font-mono opacity-50">6 Available</span>
+        <span className="text-[11px] font-mono opacity-50">{APPS.length} Available</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
