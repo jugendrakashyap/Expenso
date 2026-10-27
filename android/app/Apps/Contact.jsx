@@ -137,7 +137,7 @@ const Contact = () => {
     }, [theme, borderColor, labelColor, isDark]);
 
     return (
-        <View style={{ flex: 1, backgroundColor: theme.bg }}>
+        <View className="flex-1" style={{ backgroundColor: theme.bg }}>
             <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
             <ContactProfile
@@ -171,14 +171,14 @@ const Contact = () => {
             </View>
 
             {loading ? (
-                <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+                <View className="flex-1 items-center justify-center">
                     <ActivityIndicator size="large" color="#3b82f6" />
-                    <Text style={{ color: labelColor, fontSize: 14, marginTop: 10 }}>Loading contacts...</Text>
+                    <Text className="text-sm mt-2.5" style={{ color: labelColor }}>Loading contacts...</Text>
                 </View>
             ) : filteredContacts.length === 0 ? (
-                <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+                <View className="flex-1 items-center justify-center">
                     <Ionicons name="search-outline" size={40} color={labelColor} />
-                    <Text style={{ color: labelColor, fontSize: 14, marginTop: 10 }}>No contacts found</Text>
+                    <Text className="text-sm mt-2.5" style={{ color: labelColor }}>No contacts found</Text>
                 </View>
             ) : (
                 <FlatList

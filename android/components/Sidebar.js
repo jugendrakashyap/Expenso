@@ -10,7 +10,6 @@ const Sidebar = () => {
     { name: 'Dashboard', icon: '📊', path: '/dashboard' },
     { name: "Study", icon: '🖥', path: '/study' },
     { name: 'My Budget', icon: '💰', path: '/budget' },
-    { name: 'My Kitchen', icon: '👨‍🍳', path: '/kitchen' },
     { name: 'Report', icon: '📈', path: '/reports' },
     { name: 'Settings', icon: '⚙️', path: '/settings' },
   ];

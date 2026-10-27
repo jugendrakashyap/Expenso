@@ -95,42 +95,45 @@ const Calender = () => {
     return (
         <ScrollView
             ref={scrollRef}
-            style={{ flex: 1, backgroundColor: theme.bg }}
+            className="flex-1"
+            style={{ backgroundColor: theme.bg }}
             contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
         >
             <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
             {/* Month navigator */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+            <View className="flex-row items-center justify-between mb-5">
                 <TouchableOpacity
                     onPress={prevMonth}
-                    style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: surfaceBg, borderWidth: 1, borderColor }}
+                    className="w-9 h-9 rounded-full items-center justify-center border"
+                    style={{ backgroundColor: surfaceBg, borderColor }}
                 >
                     <Ionicons name="chevron-back" size={18} color={theme.text} />
                 </TouchableOpacity>
-                <View style={{ alignItems: 'center' }}>
-                    <Text style={{ color: theme.text, fontSize: 18, fontWeight: '700' }}>{MONTHS[month]}</Text>
-                    <Text style={{ color: labelColor, fontSize: 13 }}>{year}</Text>
+                <View className="items-center">
+                    <Text className="text-lg font-bold" style={{ color: theme.text }}>{MONTHS[month]}</Text>
+                    <Text className="text-xs" style={{ color: labelColor }}>{year}</Text>
                 </View>
                 <TouchableOpacity
                     onPress={nextMonth}
-                    style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: surfaceBg, borderWidth: 1, borderColor }}
+                    className="w-9 h-9 rounded-full items-center justify-center border"
+                    style={{ backgroundColor: surfaceBg, borderColor }}
                 >
                     <Ionicons name="chevron-forward" size={18} color={theme.text} />
                 </TouchableOpacity>
             </View>
 
             {/* Calendar grid */}
-            <View style={{ borderWidth: 1, borderColor, borderRadius: 14, overflow: 'hidden' }}>
-                <View style={{ flexDirection: 'row', backgroundColor: surfaceBg }}>
+            <View className="border rounded-2xl overflow-hidden" style={{ borderColor }}>
+                <View className="flex-row" style={{ backgroundColor: surfaceBg }}>
                     {DAYS.map((d, i) => (
-                        <View key={d} style={{ flex: 1, alignItems: 'center', paddingVertical: 10 }}>
-                            <Text style={{ fontSize: 12, fontWeight: '600', color: i === 0 || i === 6 ? '#ef4444' : labelColor }}>{d}</Text>
+                        <View key={d} className="flex-1 items-center py-2.5">
+                            <Text className={`text-xs font-semibold ${i === 0 || i === 6 ? 'text-red-500' : ''}`} style={i !== 0 && i !== 6 ? { color: labelColor } : undefined}>{d}</Text>
                         </View>
                     ))}
                 </View>
                 {rows.map((row, ri) => (
-                    <View key={ri} style={{ flexDirection: 'row', borderTopWidth: 1, borderColor }}>
+                    <View key={ri} className="flex-row border-t" style={{ borderColor }}>
                         {row.map((day, ci) => {
                             const today = isToday(day);
                             const isSelected = day === selectedDay;
@@ -140,24 +143,23 @@ const Calender = () => {
                                 <TouchableOpacity
                                     key={ci}
                                     onPress={() => handleDayPress(day)}
+                                    className="flex-1 items-center justify-center py-2.5"
                                     style={{
-                                        flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 10,
                                         backgroundColor: isSelected && !today ? (isDark ? '#1e3a5f' : '#dbeafe') : 'transparent',
                                     }}
                                     activeOpacity={day ? 0.6 : 1}
                                 >
                                     {day ? (
-                                        <View style={{ alignItems: 'center' }}>
-                                            <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: today ? '#16a34a' : 'transparent' }}>
-                                                <Text style={{
-                                                    fontSize: 14,
-                                                    fontWeight: today || isSelected ? '700' : '400',
-                                                    color: today ? '#fff' : isHoliday ? '#f97316' : isWeekend ? '#ef4444' : theme.text,
-                                                }}>
+                                        <View className="items-center">
+                                            <View className={`w-8 h-8 rounded-full items-center justify-center ${today ? 'bg-green-600' : ''}`}>
+                                                <Text
+                                                    className={`text-sm ${today || isSelected ? 'font-bold' : 'font-normal'} ${today ? 'text-white' : isHoliday ? 'text-orange-500' : isWeekend ? 'text-red-500' : ''}`}
+                                                    style={!today && !isHoliday && !isWeekend ? { color: theme.text } : undefined}
+                                                >
                                                     {day}
                                                 </Text>
                                             </View>
-                                            {isHoliday ? <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: '#f97316', marginTop: 2 }} /> : null}
+                                            {isHoliday ? <View className="w-1 h-1 rounded-full bg-orange-500 mt-0.5" /> : null}
                                         </View>
                                     ) : null}
                                 </TouchableOpacity>
@@ -168,11 +170,11 @@ const Calender = () => {
             </View>
 
             {/* Legend */}
-            <View style={{ flexDirection: 'row', gap: 16, marginTop: 12, marginLeft: 4 }}>
+            <View className="flex-row gap-4 mt-3 ml-1">
                 {[{ color: '#16a34a', label: 'Today' }, { color: '#f97316', label: 'Holiday' }, { color: '#ef4444', label: 'Weekend' }].map(({ color, label }) => (
-                    <View key={label} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} />
-                        <Text style={{ color: labelColor, fontSize: 11 }}>{label}</Text>
+                    <View key={label} className="flex-row items-center gap-1.5">
+                        <View className="w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
+                        <Text className="text-[11px]" style={{ color: labelColor }}>{label}</Text>
                     </View>
                 ))}
             </View>
@@ -180,27 +182,27 @@ const Calender = () => {
             {/* Selected day event panel */}
             <View onLayout={(e) => { eventPanelY.current = e.nativeEvent.layout.y; }}>
                 {selectedDay ? (
-                    <View style={{ marginTop: 20, padding: 16, borderRadius: 14, borderWidth: 1, borderColor, backgroundColor: surfaceBg }}>
-                        <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15, marginBottom: 10 }}>
+                    <View className="mt-5 p-4 rounded-2xl border" style={{ borderColor, backgroundColor: surfaceBg }}>
+                        <Text className="font-bold text-sm mb-2.5" style={{ color: theme.text }}>
                             {selectedDay} {MONTHS[month]} {year}
                         </Text>
                         {selectedHoliday ? (
-                            <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
-                                <View style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: isDark ? '#431407' : '#fff7ed', alignItems: 'center', justifyContent: 'center' }}>
+                            <View className="flex-row gap-3 items-start">
+                                <View className="w-10 h-10 rounded-xl items-center justify-center" style={{ backgroundColor: isDark ? '#431407' : '#fff7ed' }}>
                                     <Ionicons name="calendar" size={20} color="#f97316" />
                                 </View>
-                                <View style={{ flex: 1 }}>
-                                    <Text style={{ color: theme.text, fontWeight: '600', fontSize: 14 }}>{selectedHoliday.event}</Text>
-                                    <Text style={{ color: '#f97316', fontSize: 12, marginTop: 2 }}>{selectedHoliday.type}</Text>
+                                <View className="flex-1">
+                                    <Text className="font-semibold text-sm" style={{ color: theme.text }}>{selectedHoliday.event}</Text>
+                                    <Text className="text-orange-500 text-xs mt-0.5">{selectedHoliday.type}</Text>
                                     {selectedHoliday.extras ? (
-                                        <Text style={{ color: labelColor, fontSize: 11, marginTop: 3 }}>{selectedHoliday.extras}</Text>
+                                        <Text className="text-[11px] mt-0.5" style={{ color: labelColor }}>{selectedHoliday.extras}</Text>
                                     ) : null}
                                 </View>
                             </View>
                         ) : (
-                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                            <View className="flex-row items-center gap-2.5">
                                 <Ionicons name="checkmark-circle-outline" size={20} color={labelColor} />
-                                <Text style={{ color: labelColor, fontSize: 13 }}>No events on this day</Text>
+                                <Text className="text-xs" style={{ color: labelColor }}>No events on this day</Text>
                             </View>
                         )}
                     </View>
@@ -208,15 +210,15 @@ const Calender = () => {
             </View>
 
             {/* All holidays this month */}
-            <View style={{ marginTop: 20 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-                    <Text style={{ color: theme.text, fontWeight: '700', fontSize: 15 }}>
+            <View className="mt-5">
+                <View className="flex-row items-center justify-between mb-2.5">
+                    <Text className="font-bold text-sm" style={{ color: theme.text }}>
                         Holidays in {MONTHS[month]}
                     </Text>
                     {loadingHolidays && <ActivityIndicator size="small" color="#f97316" />}
                 </View>
                 {Object.keys(monthHolidays).length === 0 && !loadingHolidays ? (
-                    <Text style={{ color: labelColor, fontSize: 13 }}>No holidays this month</Text>
+                    <Text className="text-xs" style={{ color: labelColor }}>No holidays this month</Text>
                 ) : (
                     Object.entries(monthHolidays)
                         .sort(([a], [b]) => Number(a) - Number(b))
@@ -224,14 +226,15 @@ const Calender = () => {
                             <TouchableOpacity
                                 key={day}
                                 onPress={() => handleDayPress(Number(day))}
-                                style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderColor }}
+                                className="flex-row items-center gap-3 py-2.5 border-b"
+                                style={{ borderColor }}
                             >
-                                <View style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: isDark ? '#431407' : '#fff7ed', alignItems: 'center', justifyContent: 'center' }}>
-                                    <Text style={{ color: '#f97316', fontWeight: '700', fontSize: 14 }}>{day}</Text>
+                                <View className="w-9 h-9 rounded-xl items-center justify-center" style={{ backgroundColor: isDark ? '#431407' : '#fff7ed' }}>
+                                    <Text className="text-orange-500 font-bold text-sm">{day}</Text>
                                 </View>
-                                <View style={{ flex: 1 }}>
-                                    <Text style={{ color: theme.text, fontSize: 13, fontWeight: '500' }}>{info.event}</Text>
-                                    <Text style={{ color: labelColor, fontSize: 11, marginTop: 1 }}>{info.type}</Text>
+                                <View className="flex-1">
+                                    <Text className="text-xs font-medium" style={{ color: theme.text }}>{info.event}</Text>
+                                    <Text className="text-[11px] mt-0.5" style={{ color: labelColor }}>{info.type}</Text>
                                 </View>
                                 <Ionicons name="chevron-forward" size={14} color={labelColor} />
                             </TouchableOpacity>

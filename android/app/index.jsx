@@ -5,6 +5,7 @@ import {
     TouchableOpacity,
     StatusBar,
     ActivityIndicator,
+    Image,
 } from "react-native";
 
 import { useEffect, useState } from "react";
@@ -110,8 +111,13 @@ export default function Index() {
     // ── Render ────────────────────────────────────────────────────────────────
     if (status === STATUS.LOADING || status === STATUS.NEEDS_LOGIN) {
         return (
-            <View style={{ flex: 1, backgroundColor: "#0f172a", alignItems: "center", justifyContent: "center" }}>
+            <View className="flex-1 bg-slate-900 items-center justify-center">
                 <StatusBar barStyle="light-content" backgroundColor="#0f172a" />
+                <Image
+                    source={require("../assets/icon/logo.png")}
+                    className="w-24 h-24 mb-6 rounded-2xl"
+                    resizeMode="contain"
+                />
                 <ActivityIndicator size="large" color="#4ade80" />
             </View>
         );
@@ -124,8 +130,13 @@ export default function Index() {
         <View className="flex-1 bg-[#0f172a] items-center justify-center px-8">
             <StatusBar barStyle="light-content" backgroundColor="#0f172a" />
 
+            <Image
+                source={require("../assets/icon/logo.png")}
+                className="w-20 h-20 mb-4 rounded-2xl"
+                resizeMode="contain"
+            />
             <Text className="text-white text-3xl font-bold mb-1 tracking-wide">Expenso</Text>
-            <Text className="text-slate-400 text-sm mb-16">Your personal finance manager</Text>
+            <Text className="text-slate-400 text-sm mb-12">Your personal finance manager</Text>
 
             <TouchableOpacity
                 onPress={status !== STATUS.UNAVAILABLE ? authenticate : undefined}

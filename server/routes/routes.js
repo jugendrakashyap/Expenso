@@ -14,6 +14,12 @@ const {
     getRepoContents,
     getUserActivity,
 } = require("../controller/githubController");
+const {
+    getWhatsappConfig,
+    saveWhatsappConfig,
+    disconnectWhatsapp,
+    sendTestAlert,
+} = require("../controller/whatsappController");
 
 route.get("/", home);
 route.post("/auth/signup", signup);
@@ -53,5 +59,11 @@ route.get("/github/repos", authMiddleware, getUserRepos);
 route.get("/github/repo", authMiddleware, getRepoDetails);
 route.get("/github/contents", authMiddleware, getRepoContents);
 route.get("/github/activity", authMiddleware, getUserActivity);
+
+// WhatsApp Integrations
+route.get("/whatsapp/config", authMiddleware, getWhatsappConfig);
+route.post("/whatsapp/config", authMiddleware, saveWhatsappConfig);
+route.post("/whatsapp/disconnect", authMiddleware, disconnectWhatsapp);
+route.post("/whatsapp/send-test-alert", authMiddleware, sendTestAlert);
 
 module.exports = route;

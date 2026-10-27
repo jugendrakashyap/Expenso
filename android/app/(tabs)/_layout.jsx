@@ -1,77 +1,99 @@
-import { Tabs, useRouter } from "expo-router";
+import { Tabs } from "expo-router";
 import { Ionicons } from '@expo/vector-icons';
-import { TouchableOpacity, View, Text, Platform, Alert } from "react-native";
-import { useDispatch } from "react-redux";
-import { toggleTheme } from "../../redux/themeSlice";
-import { logout } from "../../redux/authSlice";
+import { TouchableOpacity, View, Text, Image, Platform, Alert } from "react-native";
 import useTheme from "../../hooks/useTheme";
 
 const TABS = [
     { name: "Dashboard", label: "Home",    icon: "home",         iconOutline: "home-outline"         },
     { name: "Budget",    label: "Budget",  icon: "bar-chart",    iconOutline: "bar-chart-outline"    },
-    { name: "Kitchen",   label: "Kitchen", icon: "nutrition",    iconOutline: "nutrition-outline"    },
-    { name: "Study",     label: "Scan",    icon: "scan-circle",  iconOutline: "scan-circle-outline"  },
+    { name: "Study",     label: "Study",   icon: "book",         iconOutline: "book-outline"         },
+    { name: "Profile",   label: "Profile", icon: "person",       iconOutline: "person-outline"       },
 ];
 
-const TabIcon = ({ icon, iconOutline, label, focused, isDark }) => {
-    const activeColor = isDark ? '#4ade80' : '#16a34a';
-    const inactiveColor = isDark ? '#6b7280' : '#9ca3af';
+const HomeHeaderLogo = ({ isDark, theme }) => {
+    const logoSource = isDark
+        ? require('../../assets/icon/logo_white.png')
+        : require('../../assets/icon/logo_black.png');
+
+    return (
+        <View className="flex-row items-center gap-2">
+            <Image
+                source={logoSource}
+                style={{ width: 28, height: 28 }}
+                resizeMode="contain"
+            />
+            <Text className="text-lg font-bold tracking-wide" style={{ color: theme.text }}>
+                Expenso
+            </Text>
+        </View>
+    );
+};
+
+const TabIcon = ({ icon, iconOutline, label, focused, theme }) => {
+    const activeColor = theme.text;
+    const inactiveColor = theme['text-muted'] || (theme.bg === '#ffffff' ? '#6b7280' : '#9ca3af');
     const color = focused ? activeColor : inactiveColor;
 
     return (
-        <View style={{ alignItems: 'center', justifyContent: 'center', width: 60 }}>
+        <View className="items-center justify-center w-14">
             {focused && (
-                <View style={{
-                    position: 'absolute',
-                    top: -8,
-                    width: 32,
-                    height: 3,
-                    borderRadius: 2,
-                    backgroundColor: activeColor,
-                }} />
+                <View
+                    className="absolute -top-2 w-8 h-1 rounded-full"
+                    style={{ backgroundColor: activeColor }}
+                />
             )}
             <Ionicons
                 name={focused ? icon : iconOutline}
                 size={22}
                 color={color}
             />
-            <Text style={{
-                fontSize: 10,
-                marginTop: 3,
-                fontWeight: focused ? '600' : '400',
-                color,
-                textAlign: 'center',
-                includeFontPadding: false,
-            }}>
+            <Text
+                className={`text-[10px] mt-0.5 text-center ${focused ? 'font-semibold' : 'font-normal'}`}
+                style={{ color, includeFontPadding: false }}
+            >
                 {label}
             </Text>
         </View>
     );
 };
 
+const HeaderButton = ({ icon, onPress, theme, isDark, showBadge }) => (
+    <TouchableOpacity
+        onPress={onPress}
+        activeOpacity={0.7}
+        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        className="w-9 h-9 rounded-full items-center justify-center mr-3.5"
+        style={{
+            backgroundColor: isDark ? '#2a2a2a' : '#f3f4f6',
+        }}
+    >
+        <Ionicons name={icon} size={19} color={theme.text} />
+        {showBadge && (
+            <View
+                className="absolute top-2 right-2 w-2 h-2 rounded-full bg-red-500 border"
+                style={{
+                    borderColor: isDark ? '#2a2a2a' : '#f3f4f6',
+                }}
+            />
+        )}
+    </TouchableOpacity>
+);
+
 const _layout = () => {
-    const dispatch = useDispatch();
-    const router = useRouter();
     const { theme, isDark } = useTheme();
 
-    const handleLogout = () => {
-        Alert.alert("Sign Out", "Are you sure you want to sign out?", [
-            { text: "Cancel", style: "cancel" },
-            {
-                text: "Sign Out",
-                style: "destructive",
-                onPress: async () => {
-                    dispatch(logout());
-                    router.replace("/Login");
-                },
-            },
-        ]);
+    const handleNotificationPress = () => {
+        Alert.alert("Notifications", "You're all caught up! No new notifications at this time.");
+    };
+
+    const handleSettingsPress = () => {
+        Alert.alert("Settings", "App preferences and account settings are available right here in your Profile section.");
     };
 
     const tabBarStyle = {
         backgroundColor: theme.bg,
         borderTopWidth: 1,
-        borderTopColor: isDark ? '#2a2a2a' : '#f0f0f0',
+        borderTopColor: theme.border || (isDark ? '#333333' : '#e5e7eb'),
         height: Platform.OS === 'ios' ? 80 : 62,
         paddingBottom: Platform.OS === 'ios' ? 20 : 6,
         paddingTop: 4,
@@ -91,45 +113,6 @@ const _layout = () => {
         elevation: 4,
     };
 
-    const ThemeToggle = () => (
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: 10, gap: 8 }}>
-            <TouchableOpacity
-                onPress={() => dispatch(toggleTheme())}
-                style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: 17,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    backgroundColor: isDark ? '#2a2a2a' : '#f3f4f6',
-                }}
-            >
-                <Ionicons
-                    name={isDark ? 'sunny' : 'moon'}
-                    size={17}
-                    color={isDark ? '#fbbf24' : '#6366f1'}
-                />
-            </TouchableOpacity>
-            <TouchableOpacity
-                onPress={handleLogout}
-                style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: 17,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    backgroundColor: isDark ? '#2a2a2a' : '#f3f4f6',
-                }}
-            >
-                <Ionicons
-                    name="log-out-outline"
-                    size={18}
-                    color={isDark ? '#f87171' : '#ef4444'}
-                />
-            </TouchableOpacity>
-        </View>
-    );
-
     const commonOptions = {
         headerStyle,
         headerTintColor: theme.text,
@@ -137,7 +120,6 @@ const _layout = () => {
         tabBarStyle,
         tabBarShowLabel: false,
         tabBarItemStyle: { paddingVertical: 4 },
-        headerRight: () => <ThemeToggle />,
         headerShown: true,
     };
 
@@ -149,13 +131,32 @@ const _layout = () => {
                     name={name}
                     options={{
                         title: label,
+                        headerTitle: name === "Dashboard" ? () => <HomeHeaderLogo isDark={isDark} theme={theme} /> : label,
+                        headerRight: () => (
+                            name === "Profile" ? (
+                                <HeaderButton
+                                    icon="settings-outline"
+                                    onPress={handleSettingsPress}
+                                    theme={theme}
+                                    isDark={isDark}
+                                />
+                            ) : (
+                                <HeaderButton
+                                    icon="notifications-outline"
+                                    onPress={handleNotificationPress}
+                                    theme={theme}
+                                    isDark={isDark}
+                                    showBadge
+                                />
+                            )
+                        ),
                         tabBarIcon: ({ focused }) => (
                             <TabIcon
                                 icon={icon}
                                 iconOutline={iconOutline}
                                 label={label}
                                 focused={focused}
-                                isDark={isDark}
+                                theme={theme}
                             />
                         ),
                     }}

@@ -10,10 +10,6 @@ const _layout = () => {
     return (
         <Stack>
             <Stack.Screen
-                name="MoneySplit"
-                options={{ headerShown: false }}
-            />
-            <Stack.Screen
                 name="Calculator"
                 options={{ headerShown: true, title: "Calculator", headerStyle, headerTintColor }}
             />

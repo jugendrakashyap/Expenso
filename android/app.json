@@ -12,6 +12,7 @@
       "supportsTablet": true
     },
     "android": {
+      "usesCleartextTraffic": true,
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon/logo.png",
         "backgroundColor": "#000000"
@@ -19,6 +20,8 @@
       "edgeToEdgeEnabled": true,
       "package": "com.jugendrakashyap.Expenso",
       "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
         "READ_CALL_LOG",
         "INTERNET",
         "READ_CONTACTS",

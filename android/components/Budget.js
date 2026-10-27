@@ -61,18 +61,18 @@ const Budget = () => {
 
     if (loading) {
         return (
-            <View style={{ borderColor, borderWidth: 1, borderRadius: 12, padding: 16, gap: 12 }}>
+            <View className="border rounded-xl p-4 gap-3" style={{ borderColor }}>
                 <Skeleton w={100} h={12} />
                 <View className="flex-row gap-2">
                     {[0,1,2].map(i => (
-                        <View key={i} className="flex-1 rounded-xl p-3" style={{ gap: 6, backgroundColor: surfaceBg }}>
+                        <View key={i} className="flex-1 rounded-xl p-3 gap-1.5" style={{ backgroundColor: surfaceBg }}>
                             <Skeleton w={40} h={8} />
                             <Skeleton w={60} h={14} />
                         </View>
                     ))}
                 </View>
                 {[0,1,2,3,4].map(i => (
-                    <View key={i} style={{ gap: 6 }}>
+                    <View key={i} className="gap-1.5">
                         <View className="flex-row justify-between">
                             <Skeleton w={80} h={9} />
                             <Skeleton w={50} h={9} />
@@ -85,7 +85,7 @@ const Budget = () => {
     }
 
     return (
-        <View style={{ borderColor, borderWidth: 1, borderRadius: 12, padding: 16, backgroundColor: theme.bg }}>
+        <View className="border rounded-xl p-4" style={{ borderColor, backgroundColor: theme.bg }}>
             <Text style={{ color: theme.text }} className="text-base font-bold mb-3">Budget Summary</Text>
 
             {/* Top summary row */}
@@ -110,7 +110,7 @@ const Budget = () => {
                     <View key={key} className="mb-3">
                         <View className="flex-row justify-between mb-1">
                             <View className="flex-row items-center gap-2">
-                                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} />
+                                <View className="w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
                                 <Text style={{ color: theme.text }} className="text-xs font-medium">{label}</Text>
                             </View>
                             <View className="flex-row items-center gap-2">
@@ -119,7 +119,7 @@ const Budget = () => {
                             </View>
                         </View>
                         <View className="w-full h-1.5 rounded-full" style={{ backgroundColor: isDark ? '#333' : '#e5e7eb' }}>
-                            <View style={{ width: `${pct}%`, height: 6, borderRadius: 3, backgroundColor: color }} />
+                            <View className="h-1.5 rounded-full" style={{ width: `${pct}%`, backgroundColor: color }} />
                         </View>
                     </View>
                 );

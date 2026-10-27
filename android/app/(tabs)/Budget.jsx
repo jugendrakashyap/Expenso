@@ -278,9 +278,9 @@ const Budget = () => {
             {loading ? (
                 <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
                     {/* Summary cards skeleton */}
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 4 }}>
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-1">
                         {[0,1,2,3,4,5].map(i => (
-                            <View key={i} style={{ width: 144, padding: 16, borderRadius: 12, borderWidth: 1, borderColor, marginRight: 12, gap: 8 }}>
+                            <View key={i} className="w-36 p-4 rounded-xl border mr-3 gap-2" style={{ borderColor }}>
                                 <Skeleton w={80} h={9} />
                                 <Skeleton w={100} h={20} />
                                 <Skeleton w='100%' h={4} />
@@ -288,21 +288,21 @@ const Budget = () => {
                         ))}
                     </ScrollView>
                     {/* Filter box skeleton */}
-                    <View style={{ padding: 16, borderRadius: 12, borderWidth: 1, borderColor, backgroundColor: surfaceBg, gap: 12 }}>
+                    <View className="p-4 rounded-xl border gap-3" style={{ borderColor, backgroundColor: surfaceBg }}>
                         <Skeleton w='100%' h={36} />
                         {[0,1,2].map(i => (
-                            <View key={i} style={{ flexDirection: 'row', gap: 8 }}>
+                            <View key={i} className="flex-row gap-2">
                                 {[0,1,2,3].map(j => <Skeleton key={j} w={60} h={28} />)}
                             </View>
                         ))}
                     </View>
                     {/* Table rows skeleton */}
-                    <View style={{ borderRadius: 12, borderWidth: 1, borderColor, overflow: 'hidden' }}>
-                        <View style={{ flexDirection: 'row', padding: 12, backgroundColor: surfaceBg, gap: 8 }}>
+                    <View className="rounded-xl border overflow-hidden" style={{ borderColor }}>
+                        <View className="flex-row p-3 gap-2" style={{ backgroundColor: surfaceBg }}>
                             {[20, 80, 70, 60].map((w, i) => <Skeleton key={i} w={w} h={9} />)}
                         </View>
                         {[0,1,2,3,4,5,6,7].map(i => (
-                            <View key={i} style={{ flexDirection: 'row', padding: 14, gap: 8, borderTopWidth: 1, borderColor, backgroundColor: i % 2 === 0 ? theme.bg : surfaceBg }}>
+                            <View key={i} className="flex-row p-3.5 gap-2 border-t" style={{ borderColor, backgroundColor: i % 2 === 0 ? theme.bg : surfaceBg }}>
                                 {[20, 80, 70, 60].map((w, j) => <Skeleton key={j} w={w} h={10} />)}
                             </View>
                         ))}
