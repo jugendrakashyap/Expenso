@@ -23,7 +23,7 @@ export const getSessionRange = (label) => {
   const session = COLLEGE_SESSIONS.find(s => s.label === label);
   if (!session) return null;
   return {
-    start: new Date(session.startYear, 6, 1),
-    end: new Date(session.endYear, 5, 30),
+    start: new Date(session.startYear, 5, 1),
+    end: new Date(session.endYear, 4, 30),
   };
 };

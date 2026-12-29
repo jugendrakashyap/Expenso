@@ -85,7 +85,7 @@ export default function BudgetFilters({
         value={filter}
       >
         <option value="All">All Sources</option>
-        {['Bhai', 'Papa', 'Renu', 'Sister'].map(s => <option key={s} value={s}>{s}</option>)}
+        {['Bhai', 'Papa', 'Renu', 'Sister', 'Student Loan', 'TVS Loan'].map(s => <option key={s} value={s}>{s}</option>)}
       </select>
 
       {isFiltered && (

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 
-const INCOME_SOURCES = ['Bhai', 'Papa', 'Renu', 'Sister'];
+const INCOME_SOURCES = ['Bhai', 'Papa', 'Renu', 'Sister', 'Student Loan', 'TVS Loan'];
 const EXPENSE_CATEGORIES = ['Petrol', 'Ration', 'Home Essentials', 'Home Rent', 'Grocery', 'Academic', 'Hostel', 'Other'];
 
 const inputStyle = { borderColor: 'var(--border)', background: 'var(--input-bg)', color: 'var(--text)' };
