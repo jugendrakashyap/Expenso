@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 
 const INCOME_SOURCES = ['Bhai', 'Papa', 'Renu', 'Sister'];
-const EXPENSE_CATEGORIES = ['Petrol', 'Ration', 'Home Essentials', 'Home Rent', 'Grocery', 'Other'];
+const EXPENSE_CATEGORIES = ['Petrol', 'Ration', 'Home Essentials', 'Home Rent', 'Grocery', 'Academic', 'Hostel', 'Other'];
 
 const inputStyle = { borderColor: 'var(--border)', background: 'var(--input-bg)', color: 'var(--text)' };
 const inputCls = "border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500 w-full";

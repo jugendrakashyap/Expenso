@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 
-const CATEGORIES = ['Petrol', 'Ration', 'Home Essentials', 'Home Rent', 'Grocery', 'Other'];
+const CATEGORIES = ['Petrol', 'Ration', 'Home Essentials', 'Home Rent', 'Grocery', 'Academic', 'Hostel', 'Other'];
 
 const categoryColor = {
   Petrol: '#ca8a04',
@@ -8,6 +8,8 @@ const categoryColor = {
   'Home Rent': '#9333ea',
   'Home Essentials': '#db2777',
   Grocery: '#0891b2',
+  Academic: '#2563eb',
+  Hostel: '#0d9488',
   Other: '#dc2626',
 };
 

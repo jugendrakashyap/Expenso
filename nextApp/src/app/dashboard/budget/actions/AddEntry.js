@@ -86,7 +86,7 @@ export default function AddEntry({ setPopup, onSuccess, getHeaders }) {
               {expenses.map((item, index) => <span key={index} className="px-3 py-2 rounded-lg text-sm" style={fieldBg}>{item.category}</span>)}
               <select className={inputCls} style={inputStyle} onChange={e => setExpenseCategory(e.target.value)} value={expenseCategory}>
                 <option value="">Select category</option>
-                {['Petrol', 'Ration', 'Home Essentials', 'Home Rent', 'Grocery', 'Other'].map(c => <option key={c} value={c}>{c}</option>)}
+                {['Petrol', 'Ration', 'Home Essentials', 'Home Rent', 'Grocery', 'Academic', 'Hostel', 'Other'].map(c => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
             <button
