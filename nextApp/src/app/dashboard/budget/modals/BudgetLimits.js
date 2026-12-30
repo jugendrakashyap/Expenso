@@ -1,12 +1,15 @@
 import { useState } from 'react'
 
 const CATEGORIES = [
-    { key: 'Petrol', color: '#ca8a04' },
+    { key: 'Bike', color: '#ca8a04' },
     { key: 'Ration', color: '#ea580c' },
     { key: 'Home Rent', color: '#9333ea' },
     { key: 'Home Essentials', label: 'Essentials', color: '#db2777' },
     { key: 'Academic', color: '#2563eb' },
     { key: 'Hostel', color: '#0d9488' },
+    { key: 'Laptop', color: '#4f46e5' },
+    { key: 'Electricity Bill', color: '#059669' },
+    { key: 'Recharge', color: '#0284c7' },
     { key: 'Other', color: '#dc2626' },
 ];
 
