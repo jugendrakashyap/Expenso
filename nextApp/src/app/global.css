@@ -2,6 +2,16 @@
 
 @variant dark (&:where(.dark, .dark *));
 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-text: var(--text);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-text-muted: var(--text-muted);
+  --color-input-bg: var(--input-bg);
+}
+
 :root {
   --bg: #ffffff;
   --text: #171717;

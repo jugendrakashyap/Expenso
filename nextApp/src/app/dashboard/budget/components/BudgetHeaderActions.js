@@ -18,8 +18,7 @@ export default function BudgetHeaderActions({
   return (
     <div className="flex gap-2 flex-wrap items-center">
       <button
-        className="px-3 py-2 rounded-lg text-sm border transition-colors hover:opacity-70 flex items-center gap-1.5 cursor-pointer"
-        style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
+        className="px-3 py-2 rounded-lg text-sm border border-border text-text-muted transition-colors hover:opacity-70 flex items-center gap-1.5 cursor-pointer"
         onClick={() => setShowLimitsModal(true)}
       >
         <SlidersHorizontal size={14} />
@@ -27,8 +26,7 @@ export default function BudgetHeaderActions({
       </button>
 
       <button
-        className="px-3 py-2 rounded-lg text-sm border transition-colors hover:opacity-70 flex items-center gap-1.5 cursor-pointer"
-        style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
+        className="px-3 py-2 rounded-lg text-sm border border-border text-text-muted transition-colors hover:opacity-70 flex items-center gap-1.5 cursor-pointer"
         onClick={() => exportCSV({ filteredEntries, sessionFilter })}
       >
         <FileSpreadsheet size={14} />
@@ -36,8 +34,7 @@ export default function BudgetHeaderActions({
       </button>
 
       <button
-        className="px-3 py-2 rounded-lg text-sm border transition-colors hover:opacity-70 flex items-center gap-1.5 cursor-pointer"
-        style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
+        className="px-3 py-2 rounded-lg text-sm border border-border text-text-muted transition-colors hover:opacity-70 flex items-center gap-1.5 cursor-pointer"
         onClick={() => exportPDF({ sessionFilter, yearFilter, monthFilter, MONTHS, CATEGORIES, stats, limits, filteredEntries })}
       >
         <Download size={14} />
@@ -45,8 +42,7 @@ export default function BudgetHeaderActions({
       </button>
 
       <button
-        className="px-4 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer hover:opacity-90 shadow-xs flex items-center gap-1.5"
-        style={{ background: 'var(--text)', color: 'var(--bg)' }}
+        className="px-4 py-2 rounded-lg text-sm font-semibold bg-text text-bg transition-all cursor-pointer hover:opacity-90 shadow-xs flex items-center gap-1.5"
         onClick={() => setPopup('AddEntry')}
       >
         <Plus size={15} />

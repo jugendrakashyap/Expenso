@@ -31,7 +31,7 @@ export default function MonthlyTrendChart({ entries, monthFilter }) {
     }, [entries, monthFilter]);
 
     if (data.length === 0) return (
-        <div className="flex items-center justify-center h-40 text-sm" style={{ color: 'var(--text-muted)' }}>
+        <div className="flex items-center justify-center h-40 text-sm text-text-muted">
             No data for selected filters
         </div>
     );
@@ -51,7 +51,7 @@ export default function MonthlyTrendChart({ entries, monthFilter }) {
 
     return (
         <div className="relative w-full overflow-x-auto">
-            <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ minWidth: 320 }}>
+            <svg viewBox={`0 0 ${W} ${H}`} className="w-full min-w-80">
                 <defs>
                     <linearGradient id="incGrad" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stopColor="#22c55e" stopOpacity="0.25" />
@@ -68,8 +68,8 @@ export default function MonthlyTrendChart({ entries, monthFilter }) {
                     const y = yScale(v);
                     return (
                         <g key={i}>
-                            <line x1={PL} y1={y} x2={W - PR} y2={y} stroke="var(--border)" strokeWidth="1" strokeDasharray="4 3" />
-                            <text x={PL - 6} y={y + 4} textAnchor="end" fontSize="10" fill="var(--text-muted)">
+                            <line x1={PL} y1={y} x2={W - PR} y2={y} className="stroke-border" strokeWidth="1" strokeDasharray="4 3" />
+                            <text x={PL - 6} y={y + 4} textAnchor="end" fontSize="10" className="fill-text-muted">
                                 {v >= 1000 ? `${Math.round(v / 1000)}k` : v}
                             </text>
                         </g>
@@ -81,29 +81,29 @@ export default function MonthlyTrendChart({ entries, monthFilter }) {
                 <path d={toArea('expense')} fill="url(#expGrad)" />
 
                 {/* Lines */}
-                <path d={toPath('income')} stroke="#22c55e" strokeWidth="1" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                <path d={toPath('expense')} stroke="#ef4444" strokeWidth="1" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                <path d={toPath('income')} className="stroke-green-500" strokeWidth="1" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                <path d={toPath('expense')} className="stroke-red-500" strokeWidth="1" fill="none" strokeLinecap="round" strokeLinejoin="round" />
 
                 {/* Points + hover */}
                 {data.map((d, i) => {
                     const x = xPos(i);
                     const isH = hovered === i;
                     return (
-                        <g key={i} onMouseEnter={() => setHovered(i)} onMouseLeave={() => setHovered(null)} style={{ cursor: 'pointer' }}>
+                        <g key={i} onMouseEnter={() => setHovered(i)} onMouseLeave={() => setHovered(null)} className="cursor-pointer">
                             <rect x={x - 20} y={PT} width={40} height={cH} fill="transparent" />
-                            {isH && <line x1={x} y1={PT} x2={x} y2={H - PB} stroke="var(--border)" strokeWidth="1" strokeDasharray="3 2" />}
-                            <circle cx={x} cy={yScale(d.income)} r={isH ? 5 : 4} fill="#22c55e" stroke="#fff" strokeWidth="2" />
-                            <circle cx={x} cy={yScale(d.expense)} r={isH ? 5 : 4} fill="#ef4444" stroke="#fff" strokeWidth="2" />
+                            {isH && <line x1={x} y1={PT} x2={x} y2={H - PB} className="stroke-border" strokeWidth="1" strokeDasharray="3 2" />}
+                            <circle cx={x} cy={yScale(d.income)} r={isH ? 5 : 4} className="fill-green-500 stroke-white" strokeWidth="2" />
+                            <circle cx={x} cy={yScale(d.expense)} r={isH ? 5 : 4} className="fill-red-500 stroke-white" strokeWidth="2" />
                             {isH && (
                                 <g>
-                                    <rect x={Math.min(x - 4, W - 130)} y={PT} width={120} height={52} rx="6" fill="var(--surface)" stroke="var(--border)" strokeWidth="1" />
-                                    <text x={Math.min(x - 4, W - 130) + 8} y={PT + 16} fontSize="10" fontWeight="600" fill="var(--text)">{d.label}</text>
-                                    <text x={Math.min(x - 4, W - 130) + 8} y={PT + 30} fontSize="10" fill="#22c55e">↑ ₹{d.income.toLocaleString()}</text>
-                                    <text x={Math.min(x - 4, W - 130) + 8} y={PT + 44} fontSize="10" fill="#ef4444">↓ ₹{d.expense.toLocaleString()}</text>
+                                    <rect x={Math.min(x - 4, W - 130)} y={PT} width={120} height={52} rx="6" className="fill-surface stroke-border" strokeWidth="1" />
+                                    <text x={Math.min(x - 4, W - 130) + 8} y={PT + 16} fontSize="10" fontWeight="600" className="fill-text">{d.label}</text>
+                                    <text x={Math.min(x - 4, W - 130) + 8} y={PT + 30} fontSize="10" className="fill-green-500">↑ ₹{d.income.toLocaleString()}</text>
+                                    <text x={Math.min(x - 4, W - 130) + 8} y={PT + 44} fontSize="10" className="fill-red-500">↓ ₹{d.expense.toLocaleString()}</text>
                                 </g>
                             )}
                             {data.length <= 8 && (
-                                <text x={x} y={H - PB + 14} textAnchor="middle" fontSize="9" fill="var(--text-muted)">{d.label}</text>
+                                <text x={x} y={H - PB + 14} textAnchor="middle" fontSize="9" className="fill-text-muted">{d.label}</text>
                             )}
                         </g>
                     );
@@ -111,10 +111,10 @@ export default function MonthlyTrendChart({ entries, monthFilter }) {
 
                 {/* Legend */}
                 <g>
-                    <circle cx={PL} cy={H - 6} r={4} fill="#22c55e" />
-                    <text x={PL + 8} y={H - 2} fontSize="10" fill="var(--text-muted)">Income</text>
-                    <circle cx={PL + 65} cy={H - 6} r={4} fill="#ef4444" />
-                    <text x={PL + 73} y={H - 2} fontSize="10" fill="var(--text-muted)">Expenses</text>
+                    <circle cx={PL} cy={H - 6} r={4} className="fill-green-500" />
+                    <text x={PL + 8} y={H - 2} fontSize="10" className="fill-text-muted">Income</text>
+                    <circle cx={PL + 65} cy={H - 6} r={4} className="fill-red-500" />
+                    <text x={PL + 73} y={H - 2} fontSize="10" className="fill-text-muted">Expenses</text>
                 </g>
             </svg>
         </div>

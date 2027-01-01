@@ -30,23 +30,19 @@ export default function CategoryDetailsModal({ category, entries, onClose }) {
       className="w-full h-full fixed z-50 top-0 left-0 flex justify-center items-center bg-black/50 p-4"
       onClick={e => e.target === e.currentTarget && onClose()}
     >
-      <div
-        className="w-full max-w-2xl max-h-[85vh] border rounded-2xl shadow-2xl overflow-hidden flex flex-col"
-        style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
-      >
-        <div className="flex justify-between items-center px-6 py-4 border-b flex-shrink-0" style={{ borderColor: 'var(--border)' }}>
+      <div className="w-full max-w-2xl max-h-[85vh] border border-border bg-surface rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+        <div className="flex justify-between items-center px-6 py-4 border-b border-border flex-shrink-0">
           <div className="flex items-center gap-3">
-            <span className="w-4 h-4 rounded-full" style={{ background: categoryConfig.color }} />
+            <span className="w-4 h-4 rounded-full" style={{ backgroundColor: categoryConfig.color }} />
             <div>
               <h2 className="font-bold text-lg">{categoryConfig.label || categoryConfig.key} Details</h2>
-              <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                {expenses.length} entries · Total: <span className="font-semibold text-[color:var(--text)]">₹{total.toLocaleString()}</span>
+              <p className="text-xs mt-0.5 text-text-muted">
+                {expenses.length} entries · Total: <span className="font-semibold text-text">₹{total.toLocaleString()}</span>
               </p>
             </div>
           </div>
           <button
-            className="w-8 h-8 border rounded-lg text-xl flex items-center justify-center hover:opacity-60 cursor-pointer"
-            style={{ borderColor: 'var(--border)' }}
+            className="w-8 h-8 border border-border rounded-lg text-xl flex items-center justify-center hover:opacity-60 cursor-pointer"
             onClick={onClose}
           >
             ×
@@ -55,24 +51,24 @@ export default function CategoryDetailsModal({ category, entries, onClose }) {
 
         <div className="p-6 overflow-y-auto flex-1">
           {expenses.length > 0 ? (
-            <div className="border rounded-xl overflow-hidden" style={{ borderColor: 'var(--border)' }}>
+            <div className="border border-border rounded-xl overflow-hidden">
               <table className="w-full text-left text-sm whitespace-nowrap">
-                <thead className="bg-gray-50 border-b" style={{ background: 'var(--surface-muted)', borderColor: 'var(--border)' }}>
+                <thead className="bg-surface-muted border-b border-border">
                   <tr>
-                    <th className="px-4 py-3 font-semibold text-xs uppercase" style={{ color: 'var(--text-muted)' }}>Date</th>
-                    <th className="px-4 py-3 font-semibold text-xs uppercase" style={{ color: 'var(--text-muted)' }}>Type</th>
-                    <th className="px-4 py-3 font-semibold text-xs uppercase" style={{ color: 'var(--text-muted)' }}>From (Income)</th>
-                    <th className="px-4 py-3 font-semibold text-xs uppercase text-right" style={{ color: 'var(--text-muted)' }}>Amount</th>
+                    <th className="px-4 py-3 font-semibold text-xs uppercase text-text-muted">Date</th>
+                    <th className="px-4 py-3 font-semibold text-xs uppercase text-text-muted">Type</th>
+                    <th className="px-4 py-3 font-semibold text-xs uppercase text-text-muted">From (Income)</th>
+                    <th className="px-4 py-3 font-semibold text-xs uppercase text-right text-text-muted">Amount</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y" style={{ borderColor: 'var(--border)' }}>
+                <tbody className="divide-y divide-border">
                   {expenses.map((exp, i) => (
-                    <tr key={i} className="hover:bg-black/5 transaction-colors">
-                      <td className="px-4 py-3" style={{ color: 'var(--text-muted)' }}>
+                    <tr key={i} className="hover:bg-black/5 transition-colors">
+                      <td className="px-4 py-3 text-text-muted">
                         {new Date(exp.date || exp.parentDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                       </td>
                       <td className="px-4 py-3 font-medium">{exp.type || '—'}</td>
-                      <td className="px-4 py-3" style={{ color: 'var(--text-muted)' }}>{exp.source}</td>
+                      <td className="px-4 py-3 text-text-muted">{exp.source}</td>
                       <td className="px-4 py-3 font-semibold text-right">₹{Number(exp.amount).toLocaleString()}</td>
                     </tr>
                   ))}
@@ -80,7 +76,7 @@ export default function CategoryDetailsModal({ category, entries, onClose }) {
               </table>
             </div>
           ) : (
-            <div className="py-10 text-center" style={{ color: 'var(--text-muted)' }}>
+            <div className="py-10 text-center text-text-muted">
               No expenses recorded for this category in the selected period.
             </div>
           )}

@@ -180,12 +180,11 @@ export default function BudgetPage() {
           <CategoryCardsGrid stats={stats} limits={limits} onSelectCategory={setSelectedCategory} />
 
           {/* 3. Monthly Trend Chart Accordion */}
-          <div className="rounded-xl border mb-5 overflow-hidden" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-            <div className="flex justify-between items-center px-5 py-3.5 border-b" style={{ borderColor: 'var(--border)' }}>
+          <div className="rounded-xl border border-border bg-surface mb-5 overflow-hidden">
+            <div className="flex justify-between items-center px-5 py-3.5 border-b border-border">
               <h2 className="font-semibold text-sm">{monthFilter !== 'All' ? 'Daily' : 'Monthly'} Income vs Expenses</h2>
               <button
-                className="text-xs px-3 py-1 rounded-lg border transition-colors hover:opacity-70 cursor-pointer"
-                style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
+                className="text-xs px-3 py-1 rounded-lg border border-border text-text-muted transition-colors hover:opacity-70 cursor-pointer"
                 onClick={() => setShowChart(p => !p)}
               >
                 {showChart ? 'Hide' : 'Show'} Chart

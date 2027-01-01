@@ -2,15 +2,14 @@
 
 export default function BudgetTable({ pagedEntries, page, pageSize = 10, onRowClick }) {
   return (
-    <div className="rounded-xl border overflow-hidden mb-5" style={{ borderColor: 'var(--border)' }}>
+    <div className="rounded-xl border border-border overflow-hidden mb-5">
       <table className="w-full">
-        <thead style={{ borderBottom: '1px solid var(--border)', background: 'var(--surface-muted)' }}>
+        <thead className="border-b border-border bg-surface-muted">
           <tr>
             {['Sr.', 'Date', 'Amount', 'Income Source'].map(h => (
               <th
                 key={h}
-                className="px-6 py-3 text-left text-xs font-semibold uppercase"
-                style={{ color: 'var(--text-muted)' }}
+                className="px-6 py-3 text-left text-xs font-semibold uppercase text-text-muted"
               >
                 {h}
               </th>
@@ -22,29 +21,26 @@ export default function BudgetTable({ pagedEntries, page, pageSize = 10, onRowCl
             pagedEntries.map((value, index) => (
               <tr
                 key={value._id || index}
-                className="cursor-pointer transition-colors"
-                style={{ borderBottom: '1px solid var(--border)' }}
+                className="cursor-pointer transition-colors border-b border-border hover:bg-surface-muted"
                 onClick={() => onRowClick(value)}
-                onMouseEnter={e => e.currentTarget.style.background = 'var(--surface-muted)'}
-                onMouseLeave={e => e.currentTarget.style.background = ''}
               >
-                <td className="px-6 py-4 font-medium" style={{ color: 'var(--text)' }}>
+                <td className="px-6 py-4 font-medium text-text">
                   {(page - 1) * pageSize + index + 1}
                 </td>
-                <td className="px-6 py-4" style={{ color: 'var(--text-muted)' }}>
+                <td className="px-6 py-4 text-text-muted">
                   {new Date(value.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                 </td>
                 <td className="px-6 py-4 font-semibold text-emerald-600 dark:text-emerald-400">
                   ₹{Number(value.amount).toLocaleString()}
                 </td>
-                <td className="px-6 py-4" style={{ color: 'var(--text)' }}>
+                <td className="px-6 py-4 text-text">
                   {value.incomeSource}
                 </td>
               </tr>
             ))
           ) : (
             <tr>
-              <td colSpan={4} className="px-6 py-8 text-center" style={{ color: 'var(--text-muted)' }}>
+              <td colSpan={4} className="px-6 py-8 text-center text-text-muted">
                 No data found
               </td>
             </tr>

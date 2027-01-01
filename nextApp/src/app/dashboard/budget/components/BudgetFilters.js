@@ -17,7 +17,7 @@ export default function BudgetFilters({
   setPage,
   availableYears
 }) {
-  const inputCls = 'border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-neutral-400';
+  const inputCls = 'border border-border bg-input-bg text-text rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-neutral-400';
 
   const isFiltered = search || filter !== 'All' || monthFilter !== 'All' || yearFilter !== 'All' || sessionFilter !== 'All';
 
@@ -31,22 +31,17 @@ export default function BudgetFilters({
   };
 
   return (
-    <div
-      className="p-4 rounded-xl border mb-5 flex gap-3 flex-wrap items-center"
-      style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
-    >
+    <div className="p-4 rounded-xl border border-border bg-surface mb-5 flex gap-3 flex-wrap items-center">
       <input
         type="text"
         placeholder="Search by source or amount"
         className={`${inputCls} min-w-52`}
-        style={{ background: 'var(--input-bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
         value={search}
         onChange={(e) => { setSearch(e.target.value); setPage(1); }}
       />
 
       <select
         className={inputCls}
-        style={{ background: 'var(--input-bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
         onChange={(e) => { setSessionFilter(e.target.value); setPage(1); }}
         value={sessionFilter}
       >
@@ -60,7 +55,6 @@ export default function BudgetFilters({
 
       <select
         className={inputCls}
-        style={{ background: 'var(--input-bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
         onChange={(e) => { setYearFilter(e.target.value); setPage(1); }}
         value={yearFilter}
       >
@@ -70,7 +64,6 @@ export default function BudgetFilters({
 
       <select
         className={inputCls}
-        style={{ background: 'var(--input-bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
         onChange={(e) => { setMonthFilter(e.target.value); setPage(1); }}
         value={monthFilter}
       >
@@ -80,7 +73,6 @@ export default function BudgetFilters({
 
       <select
         className={inputCls}
-        style={{ background: 'var(--input-bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
         onChange={(e) => { setFilter(e.target.value); setPage(1); }}
         value={filter}
       >
@@ -90,8 +82,7 @@ export default function BudgetFilters({
 
       {isFiltered && (
         <button
-          className="px-3 py-2 rounded-lg text-sm transition-colors hover:opacity-70 flex items-center gap-1 cursor-pointer"
-          style={{ background: 'var(--surface-muted)', color: 'var(--text-muted)' }}
+          className="px-3 py-2 rounded-lg text-sm bg-surface-muted text-text-muted transition-colors hover:opacity-70 flex items-center gap-1 cursor-pointer"
           onClick={clearAllFilters}
         >
           <X size={14} />

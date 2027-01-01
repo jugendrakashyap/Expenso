@@ -4,8 +4,7 @@ import axios from 'axios';
 const INCOME_SOURCES = ['Bhai', 'Papa', 'Renu', 'Sister', 'Student Loan', 'TVS Loan'];
 const EXPENSE_CATEGORIES = ['Bike', 'Ration', 'Home Essentials', 'Home Rent', 'Grocery', 'Academic', 'Hostel', 'Laptop', 'Electricity Bill', 'Recharge', 'Other'];
 
-const inputStyle = { borderColor: 'var(--border)', background: 'var(--input-bg)', color: 'var(--text)' };
-const inputCls = "border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500 w-full";
+const inputCls = "border border-border bg-input-bg text-text rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500 w-full";
 
 function formatDateForInput(dateStr) {
   const d = new Date(dateStr);
@@ -76,32 +75,27 @@ export default function EditEntry({ setPopup, onSuccess, id, setId, entry, getHe
       className="w-full h-full fixed z-50 top-0 left-0 flex justify-center items-center bg-black/50"
       onClick={(e) => { if (e.target === e.currentTarget) setPopup('View'); }}
     >
-      <div
-        className="w-full max-w-3xl mx-4 border rounded-2xl shadow-2xl overflow-hidden"
-        style={{ background: 'var(--surface)', borderColor: 'var(--border)', maxHeight: '90vh' }}
-      >
+      <div className="w-full max-w-3xl max-h-[90vh] mx-4 border border-border bg-surface rounded-2xl shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex justify-between items-center px-6 py-4 border-b" style={{ borderColor: 'var(--border)' }}>
+        <div className="flex justify-between items-center px-6 py-4 border-b border-border">
           <h1 className="text-lg font-bold">Edit Entry</h1>
           <button
-            className="w-8 h-8 border rounded-lg text-xl cursor-pointer flex items-center justify-center transition-opacity hover:opacity-60"
-            style={{ borderColor: 'var(--border)' }}
+            className="w-8 h-8 border border-border rounded-lg text-xl cursor-pointer flex items-center justify-center transition-opacity hover:opacity-60"
             onClick={() => setPopup('View')}
             aria-label="Close"
           >×</button>
         </div>
 
-        <form onSubmit={handleSubmit} className="overflow-y-auto" style={{ maxHeight: 'calc(90vh - 64px)' }}>
+        <form onSubmit={handleSubmit} className="overflow-y-auto max-h-[calc(90vh-64px)]">
 
           {/* Income fields */}
-          <div className="px-6 py-5 border-b" style={{ borderColor: 'var(--border)' }}>
-            <p className="text-xs font-semibold uppercase mb-3" style={{ color: 'var(--text-muted)' }}>Income</p>
+          <div className="px-6 py-5 border-b border-border">
+            <p className="text-xs font-semibold uppercase mb-3 text-text-muted">Income</p>
             <div className="flex flex-wrap gap-4">
               <div className="flex flex-col gap-1 flex-1 min-w-40">
-                <label className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>Amount (₹)</label>
+                <label className="text-xs font-medium text-text-muted">Amount (₹)</label>
                 <input
                   className={inputCls}
-                  style={inputStyle}
                   type="number"
                   min="0"
                   required
@@ -110,10 +104,9 @@ export default function EditEntry({ setPopup, onSuccess, id, setId, entry, getHe
                 />
               </div>
               <div className="flex flex-col gap-1 flex-1 min-w-40">
-                <label className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>Date</label>
+                <label className="text-xs font-medium text-text-muted">Date</label>
                 <input
                   className={inputCls}
-                  style={inputStyle}
                   type="date"
                   required
                   value={date}
@@ -121,10 +114,9 @@ export default function EditEntry({ setPopup, onSuccess, id, setId, entry, getHe
                 />
               </div>
               <div className="flex flex-col gap-1 flex-1 min-w-40">
-                <label className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>Income Source</label>
+                <label className="text-xs font-medium text-text-muted">Income Source</label>
                 <select
                   className={inputCls}
-                  style={inputStyle}
                   required
                   value={incomeSource}
                   onChange={e => setIncomeSource(e.target.value)}
@@ -137,36 +129,34 @@ export default function EditEntry({ setPopup, onSuccess, id, setId, entry, getHe
           </div>
 
           {/* Expense table */}
-          <div className="px-6 py-5 border-b" style={{ borderColor: 'var(--border)' }}>
+          <div className="px-6 py-5 border-b border-border">
             <div className="flex items-center justify-between mb-3">
-              <p className="text-xs font-semibold uppercase" style={{ color: 'var(--text-muted)' }}>Expenses</p>
+              <p className="text-xs font-semibold uppercase text-text-muted">Expenses</p>
               <span
-                className="text-xs font-semibold px-2.5 py-1 rounded-full"
-                style={{
-                  background: isBalanced ? 'rgba(22,163,74,0.12)' : 'rgba(220,38,38,0.1)',
-                  color: isBalanced ? '#16a34a' : '#dc2626',
-                }}
+                className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+                  isBalanced ? 'bg-green-600/12 text-green-600' : 'bg-red-600/10 text-red-600'
+                }`}
               >
                 ₹{totalExpense} / ₹{amount} {isBalanced ? '✓' : ''}
               </span>
             </div>
 
             {expenses.length > 0 && (
-              <div className="rounded-xl overflow-hidden border mb-4" style={{ borderColor: 'var(--border)' }}>
+              <div className="rounded-xl overflow-hidden border border-border mb-4">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr style={{ background: 'var(--surface-muted)', borderBottom: '1px solid var(--border)' }}>
+                    <tr className="bg-surface-muted border-b border-border">
                       {['#', 'Amount', 'Date', 'Type', 'Category', ''].map(h => (
-                        <th key={h} className="px-3 py-2 text-left text-xs font-semibold uppercase" style={{ color: 'var(--text-muted)' }}>{h}</th>
+                        <th key={h} className="px-3 py-2 text-left text-xs font-semibold uppercase text-text-muted">{h}</th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {expenses.map((exp, i) => (
-                      <tr key={i} style={{ borderBottom: i < expenses.length - 1 ? '1px solid var(--border)' : 'none' }}>
-                        <td className="px-3 py-2.5 text-xs" style={{ color: 'var(--text-muted)' }}>{i + 1}</td>
+                      <tr key={i} className="border-b border-border last:border-b-0">
+                        <td className="px-3 py-2.5 text-xs text-text-muted">{i + 1}</td>
                         <td className="px-3 py-2.5 font-semibold">₹{exp.amount}</td>
-                        <td className="px-3 py-2.5 text-xs" style={{ color: 'var(--text-muted)' }}>{exp.date ? new Date(exp.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}</td>
+                        <td className="px-3 py-2.5 text-xs text-text-muted">{exp.date ? new Date(exp.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}</td>
                         <td className="px-3 py-2.5 text-xs">{exp.type || '—'}</td>
                         <td className="px-3 py-2.5 text-xs">{exp.category || '—'}</td>
                         <td className="px-3 py-2.5">
@@ -185,32 +175,31 @@ export default function EditEntry({ setPopup, onSuccess, id, setId, entry, getHe
             )}
 
             {/* Add new expense row */}
-            <div className="rounded-xl border p-4" style={{ borderColor: 'var(--border)', background: 'var(--surface-muted)' }}>
-              <p className="text-xs font-medium mb-3" style={{ color: 'var(--text-muted)' }}>Add expense</p>
+            <div className="rounded-xl border border-border bg-surface-muted p-4">
+              <p className="text-xs font-medium mb-3 text-text-muted">Add expense</p>
               <div className="flex flex-wrap gap-3 items-end">
                 <div className="flex flex-col gap-1 min-w-32">
-                  <label className="text-xs" style={{ color: 'var(--text-muted)' }}>Amount (₹)</label>
-                  <input className={inputCls} style={inputStyle} type="number" min="0" placeholder="0" value={newExpense} onChange={e => setNewExpense(e.target.value)} />
+                  <label className="text-xs text-text-muted">Amount (₹)</label>
+                  <input className={inputCls} type="number" min="0" placeholder="0" value={newExpense} onChange={e => setNewExpense(e.target.value)} />
                 </div>
                 <div className="flex flex-col gap-1 min-w-36">
-                  <label className="text-xs" style={{ color: 'var(--text-muted)' }}>Date</label>
-                  <input className={inputCls} style={inputStyle} type="date" value={newExpenseDate} onChange={e => setNewExpenseDate(e.target.value)} />
+                  <label className="text-xs text-text-muted">Date</label>
+                  <input className={inputCls} type="date" value={newExpenseDate} onChange={e => setNewExpenseDate(e.target.value)} />
                 </div>
                 <div className="flex flex-col gap-1 min-w-36">
-                  <label className="text-xs" style={{ color: 'var(--text-muted)' }}>Type</label>
-                  <input className={inputCls} style={inputStyle} type="text" placeholder="e.g. Grocery" value={newExpenseType} onChange={e => setNewExpenseType(e.target.value)} />
+                  <label className="text-xs text-text-muted">Type</label>
+                  <input className={inputCls} type="text" placeholder="e.g. Grocery" value={newExpenseType} onChange={e => setNewExpenseType(e.target.value)} />
                 </div>
                 <div className="flex flex-col gap-1 min-w-40">
-                  <label className="text-xs" style={{ color: 'var(--text-muted)' }}>Category</label>
-                  <select className={inputCls} style={inputStyle} value={newExpenseCategory} onChange={e => setNewExpenseCategory(e.target.value)}>
+                  <label className="text-xs text-text-muted">Category</label>
+                  <select className={inputCls} value={newExpenseCategory} onChange={e => setNewExpenseCategory(e.target.value)}>
                     <option value="">Select category</option>
                     {EXPENSE_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>
                 <button
                   type="button"
-                  className="px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-all hover:opacity-90 shadow-xs whitespace-nowrap"
-                  style={{ background: 'var(--text)', color: 'var(--bg)' }}
+                  className="px-4 py-2 rounded-lg text-sm font-semibold bg-text text-bg cursor-pointer transition-all hover:opacity-90 shadow-xs whitespace-nowrap"
                   onClick={addExpenseRow}
                 >
                   + Add Row
@@ -224,8 +213,7 @@ export default function EditEntry({ setPopup, onSuccess, id, setId, entry, getHe
           <div className="flex justify-between items-center px-6 py-4">
             <button
               type="button"
-              className="px-4 py-2 rounded-lg text-sm font-medium cursor-pointer transition-colors border"
-              style={{ borderColor: 'var(--border)', color: 'var(--text)' }}
+              className="px-4 py-2 rounded-lg text-sm font-medium cursor-pointer transition-colors border border-border text-text"
               onClick={() => setPopup('View')}
             >
               Cancel
@@ -233,8 +221,7 @@ export default function EditEntry({ setPopup, onSuccess, id, setId, entry, getHe
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-all hover:opacity-90 shadow-xs disabled:opacity-50"
-              style={{ background: 'var(--text)', color: 'var(--bg)' }}
+              className="px-5 py-2 rounded-lg text-sm font-semibold bg-text text-bg cursor-pointer transition-all hover:opacity-90 shadow-xs disabled:opacity-50"
             >
               {submitting ? 'Saving…' : 'Save Changes'}
             </button>
