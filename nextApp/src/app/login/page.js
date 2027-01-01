@@ -1,12 +1,12 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { signIn, useSession } from 'next-auth/react';
+import { signIn, signOut, useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
 import Link from 'next/link';
 import ExpensoLogo from '@/components/ExpensoLogo';
-import { setToken } from '../lib/auth';
+import { removeToken, setToken } from '../lib/auth';
 
 export default function LoginPage() {
     const { data: session, status } = useSession();
@@ -18,7 +18,16 @@ export default function LoginPage() {
     const [googleLoading, setGoogleLoading] = useState(false);
 
     useEffect(() => {
-        if (session?.appToken) {
+        if (status === 'authenticated' && (session?.error === 'RefreshAccessTokenError' || !session?.accessToken)) {
+            removeToken();
+            document.cookie = 'token=; path=/; max-age=0';
+            setError('Your Google session expired. Please sign in with Google again to sync Contacts, Calendar, and Drive.');
+            signOut({ redirect: false });
+            setGoogleLoading(false);
+            return;
+        }
+
+        if (session?.appToken && session?.accessToken) {
             setToken(session.appToken);
             router.replace('/dashboard');
         } else if (status === 'authenticated' && !session?.appToken) {

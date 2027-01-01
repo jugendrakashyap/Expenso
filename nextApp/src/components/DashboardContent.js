@@ -1,47 +1,66 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useSession } from 'next-auth/react';
+import { useEffect, useRef, useState } from 'react';
+import { signOut, useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { getToken } from '../app/lib/auth';
+import { getToken, setToken, removeToken } from '../app/lib/auth';
 
 export default function DashboardContent({ children }) {
   const { data: session, status } = useSession();
   const router = useRouter();
   const [isAuthorized, setIsAuthorized] = useState(false);
+  const signingOutRef = useRef(false);
 
   useEffect(() => {
     const token = getToken();
 
     if (status === 'loading') {
-      // Still checking NextAuth session
+      return;
+    }
+
+    // If NextAuth session exists but Google access token expired / cannot refresh -> force logout
+    if (
+      status === 'authenticated' &&
+      (session?.error === 'RefreshAccessTokenError' || !session?.accessToken)
+    ) {
+      if (!signingOutRef.current) {
+        signingOutRef.current = true;
+        setIsAuthorized(false);
+        removeToken();
+        document.cookie = 'token=; path=/; max-age=0';
+        signOut({ callbackUrl: '/login?reason=reauth' });
+      }
+      return;
+    }
+
+    if (status === 'authenticated' && session?.appToken) {
+      if (token !== session.appToken) {
+        setToken(session.appToken);
+      }
+      setIsAuthorized(true);
       return;
     }
 
     if (status === 'authenticated' || token) {
-      // User is properly authenticated
       setIsAuthorized(true);
     } else {
-      // Guest access not allowed - redirect to login
       setIsAuthorized(false);
       router.replace('/login');
     }
   }, [status, session, router]);
 
-  // While checking auth, prevent flashing dashboard content to guests
-  if (!isAuthorized && status === 'loading') {
+  // Prevent flashing dashboard content while verifying or signing out
+  if (!isAuthorized) {
     return (
-      <main className="flex-1 min-w-0 min-h-screen flex items-center justify-center" style={{ background: 'var(--bg)' }}>
+      <main className="flex-1 min-w-0 min-h-screen flex items-center justify-center bg-bg">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: 'var(--text)', borderTopColor: 'transparent' }} />
-          <p className="text-xs opacity-60">Verifying authentication...</p>
+          <div className="w-8 h-8 rounded-full border-2 border-text border-t-transparent animate-spin" />
+          <p className="text-xs text-text-muted">
+            {signingOutRef.current ? 'Session expired. Redirecting to login...' : 'Verifying authentication...'}
+          </p>
         </div>
       </main>
     );
-  }
-
-  if (!isAuthorized && status === 'unauthenticated' && !getToken()) {
-    return null;
   }
 
   return (
