@@ -9,6 +9,7 @@ import { BudgetSkeleton } from '@/components/Skeleton';
 
 // Constants & Utilities
 import { CATEGORIES, PAGE_SIZE, getSessionRange } from './constants';
+import FinanceTabs from '../components/FinanceTabs';
 
 // Modular Sub-Components
 import BudgetHeaderActions from './components/BudgetHeaderActions';
@@ -20,13 +21,13 @@ import BudgetPagination from './components/BudgetPagination';
 
 // Modals & Action Popups
 const Toast = dynamic(() => import('@/components/Toast'));
-const AddEntry = dynamic(() => import('@/app/dashboard/budget/actions/AddEntry'));
-const ViewEntry = dynamic(() => import('@/app/dashboard/budget/actions/ViewEntry'));
-const EditEntry = dynamic(() => import('@/app/dashboard/budget/actions/EditEntry'));
-const DeleteEntry = dynamic(() => import('@/app/dashboard/budget/actions/DeleteEntry'));
-const MonthlyTrendChart = dynamic(() => import('@/app/dashboard/budget/modals/MonthlyTrendChart'));
-const BudgetLimits = dynamic(() => import('@/app/dashboard/budget/modals/BudgetLimits'));
-const CategoryDetailsModal = dynamic(() => import('@/app/dashboard/budget/modals/CategoryDetailsModal'));
+const AddEntry = dynamic(() => import('@/app/dashboard/finance/budget/actions/AddEntry'));
+const ViewEntry = dynamic(() => import('@/app/dashboard/finance/budget/actions/ViewEntry'));
+const EditEntry = dynamic(() => import('@/app/dashboard/finance/budget/actions/EditEntry'));
+const DeleteEntry = dynamic(() => import('@/app/dashboard/finance/budget/actions/DeleteEntry'));
+const MonthlyTrendChart = dynamic(() => import('@/app/dashboard/finance/budget/modals/MonthlyTrendChart'));
+const BudgetLimits = dynamic(() => import('@/app/dashboard/finance/budget/modals/BudgetLimits'));
+const CategoryDetailsModal = dynamic(() => import('@/app/dashboard/finance/budget/modals/CategoryDetailsModal'));
 
 export default function BudgetPage() {
   const [allEntries, setAllEntries] = useState([]);
@@ -173,6 +174,8 @@ export default function BudgetPage() {
 
         {/* Print / Main Content Area */}
         <div ref={printRef} className="space-y-4">
+          <FinanceTabs />
+
           {/* 1. Main 3-in-1 Financial Summary Card */}
           <FinancialSummaryCard stats={stats} limits={limits} transactionCount={filteredEntries.length} />
 

@@ -19,7 +19,7 @@ import LoansSummaryCard from './components/LoansSummaryCard';
 import { formatINR, getAuthHeaders } from './constants';
 
 const Toast = dynamic(() => import('@/components/Toast'));
-const AddBudgetEntry = dynamic(() => import('@/app/dashboard/budget/actions/AddEntry'));
+const AddBudgetEntry = dynamic(() => import('@/app/dashboard/finance/budget/actions/AddEntry'));
 const LoanModal = dynamic(() => import('./modals/LoanModal'));
 const InstallmentScheduleModal = dynamic(() => import('./modals/InstallmentScheduleModal'));
 
@@ -271,73 +271,6 @@ export default function FinancePage() {
                   </div>
                 </div>
               ))}
-            </div>
-
-            {/* Combined Cashflow Allocation Strip */}
-            <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5 shadow-2xs space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <h2 className="text-sm font-bold text-text">Budget vs Debt Balance</h2>
-                  <p className="text-xs text-text-muted">
-                    {period === 'month'
-                      ? 'Income split across living expenses, monthly EMIs, and surplus'
-                      : 'Net savings compared against active debt obligations'}
-                  </p>
-                </div>
-                <div className="flex items-center gap-4 text-xs flex-wrap">
-                  <span className="text-text-muted">
-                    Net Savings:{' '}
-                    <strong className={metrics.netSavings >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}>
-                      {formatINR(metrics.netSavings)}
-                    </strong>
-                  </span>
-                  {period === 'month' && (
-                    <span className="text-text-muted">
-                      After EMIs:{' '}
-                      <strong className={metrics.afterEmiSurplus >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}>
-                        {formatINR(metrics.afterEmiSurplus)}
-                      </strong>
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <div className="w-full h-2.5 rounded-full bg-surface-muted overflow-hidden flex">
-                {(() => {
-                  const base = Math.max(metrics.totalIncome, metrics.totalSpent + (period === 'month' ? metrics.monthlyEmi : 0), 1);
-                  const expW = (metrics.totalSpent / base) * 100;
-                  const emiW = period === 'month' ? (metrics.monthlyEmi / base) * 100 : 0;
-                  const savW = Math.max(0, 100 - expW - emiW);
-                  return (
-                    <>
-                      <div className="h-full bg-rose-500 transition-all duration-500" style={{ width: `${expW}%` }} title={`Expenses: ${formatINR(metrics.totalSpent)}`} />
-                      {emiW > 0 && (
-                        <div className="h-full bg-amber-500 transition-all duration-500" style={{ width: `${emiW}%` }} title={`Monthly EMIs: ${formatINR(metrics.monthlyEmi)}`} />
-                      )}
-                      {savW > 0 && metrics.totalIncome > 0 && (
-                        <div className="h-full bg-emerald-500 transition-all duration-500" style={{ width: `${savW}%` }} title="Remaining surplus" />
-                      )}
-                    </>
-                  );
-                })()}
-              </div>
-
-              <div className="flex items-center gap-4 text-[11px] text-text-muted flex-wrap">
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-                  Expenses ({formatINR(metrics.totalSpent)})
-                </span>
-                {period === 'month' && (
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-                    Monthly EMIs ({formatINR(metrics.monthlyEmi)})
-                  </span>
-                )}
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                  Available Surplus
-                </span>
-              </div>
             </div>
 
             {/* Dual Management Workspace */}

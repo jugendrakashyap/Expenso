@@ -266,7 +266,7 @@ function LoansPageContent() {
 
   return (
     <div className="flex-1 flex flex-col min-h-full bg-bg text-text">
-      <PageHeader title={lenderFilter === 'All' ? 'Loans & EMIs' : `${lenderFilter} Loans`}>
+      <PageHeader title={lenderFilter === 'All' ? 'Loans' : `${lenderFilter} Loans`}>
         {lenderFilter !== 'All' && scopedLoans.length > 0 && (
           <button
             onClick={() => setMasterScheduleLender(lenderFilter)}

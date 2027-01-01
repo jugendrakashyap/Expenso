@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { ArrowRight, Plus, Wallet } from 'lucide-react';
-import { CATEGORIES } from '../../budget/constants';
+import { CATEGORIES } from '../budget/constants';
 import { formatINR, formatShortDate } from '../constants';
 
 export default function BudgetSummaryCard({ entries, onAddEntry }) {
@@ -150,7 +150,7 @@ export default function BudgetSummaryCard({ entries, onAddEntry }) {
       </div>
 
       <Link
-        href="/dashboard/budget"
+        href="/dashboard/finance/budget"
         className="mt-auto flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text hover:bg-surface-muted transition-colors"
       >
         <span>Manage Full Budget</span>

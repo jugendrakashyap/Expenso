@@ -20,7 +20,7 @@ const APPS = [
     title: 'Budget',
     description: 'Expense logs, monthly limits, and cash flow analytics.',
     icon: Wallet,
-    href: '/dashboard/budget',
+    href: '/dashboard/finance/budget',
     tag: 'Daily Spend',
   },
   {

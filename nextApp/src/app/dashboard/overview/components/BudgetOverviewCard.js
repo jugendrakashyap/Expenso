@@ -39,7 +39,7 @@ export default function BudgetOverviewCard() {
         </div>
 
         <Link
-          href="/dashboard/budget"
+          href="/dashboard/finance/budget"
           className="flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-xl border hover:bg-black/5 dark:hover:bg-white/10 transition-all shadow-2xs shrink-0"
           style={{ borderColor: 'var(--border)', color: 'var(--text)' }}
         >

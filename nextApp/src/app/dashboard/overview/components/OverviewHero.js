@@ -49,7 +49,7 @@ export default function OverviewHero({ userName }) {
       {/* Action shortcuts */}
       <div className="flex items-center gap-2.5 flex-wrap z-10">
         <Link
-          href="/dashboard/budget"
+          href="/dashboard/finance/budget"
           className="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all hover:opacity-90 shadow-xs cursor-pointer"
           style={{ background: 'var(--text)', color: 'var(--bg)' }}
         >

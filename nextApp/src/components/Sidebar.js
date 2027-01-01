@@ -34,7 +34,6 @@ const MENU_CONFIG = [
   { key: 'timetable', name: 'Timetable', icon: Clock, path: '/dashboard/timetable' },
   { key: 'study', name: 'Study', icon: BookOpen, path: '/dashboard/study' },
   { key: 'repos', name: 'Repos', icon: FolderGit2, path: '/dashboard/repos' },
-  { key: 'budget', name: 'Budget', icon: Wallet, path: '/dashboard/budget' },
   { key: 'finance', name: 'Finance', icon: Landmark, path: '/dashboard/finance' },
   { key: 'contacts', name: 'Contacts', icon: Users, path: '/dashboard/contacts' },
   { key: 'calendar', name: 'Calendar', icon: CalendarIcon, path: '/dashboard/calender' },
@@ -95,7 +94,10 @@ const Sidebar = () => {
         <ul className="space-y-1 px-2.5">
           {MENU_CONFIG.map((item) => {
             const Icon = item.icon;
-            const isActive = pathname === item.path;
+            const isActive =
+              item.path === '/dashboard'
+                ? pathname === '/dashboard'
+                : pathname === item.path || pathname.startsWith(`${item.path}/`);
             const label = t[item.key] || item.name;
 
             return (
@@ -212,7 +214,10 @@ const Sidebar = () => {
               <ul className="space-y-2 flex flex-col items-center">
                 {MENU_CONFIG.map((item) => {
                   const Icon = item.icon;
-                  const isActive = pathname === item.path;
+                  const isActive =
+              item.path === '/dashboard'
+                ? pathname === '/dashboard'
+                : pathname === item.path || pathname.startsWith(`${item.path}/`);
                   const label = t[item.key] || item.name;
                   return (
                     <li key={item.path}>
