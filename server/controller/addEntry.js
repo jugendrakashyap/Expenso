@@ -1,5 +1,6 @@
 const entryModel = require("../models/addEntrySchema");
 const installment = require("../models/Installment");
+const { requireSecurityPin } = require("./securityPinController");
 
 const home = (req, res) => {
   res.json({ message: "This is '/' route!" });
@@ -33,6 +34,8 @@ const updateEntry = async (req, res) => {
 
 const deleteEntry = async (req, res) => {
   try {
+    const allowed = await requireSecurityPin(req, res);
+    if (!allowed) return;
     const { id } = req.body;
     await entryModel.findOneAndDelete({ _id: id, userEmail: req.user.email });
     res.status(200).json({ message: "Entry deleted successfully!" });
@@ -56,7 +59,7 @@ const getEntries = async (req, res) => {
 const addInstallment = async (req, res) => {
   try {
     const { installmentNo, dueDate, EMI, principle, interest, balance, remark } = req.body;
-    const data = new installment({ installmentNo, dueDate, EMI, principle, interest, balance, remark });
+    const data = new installment({ userEmail: req.user.email, installmentNo, dueDate, EMI, principle, interest, balance, remark });
     await data.save();
     res.status(201).json({ message: "Data saved successfully!" })
   }
@@ -68,8 +71,7 @@ const addInstallment = async (req, res) => {
 
 const getInstallments = async (req, res) => {
   try {
-    const data = await installment.find();
-    console.log(data)
+    const data = await installment.find({ userEmail: req.user.email });
     res.status(200).json({ message: "Data fetched successfully!", data })
   }
   catch (err) {

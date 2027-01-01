@@ -9,6 +9,8 @@ const userSchema = new mongoose.Schema({
     avatar: { type: String },
     resetToken: { type: String },
     resetTokenExpiry: { type: Date },
+    securityPinHash: { type: String, default: null },
+    securityPinEnabled: { type: Boolean, default: false },
 }, { timestamps: true });
 
 const User = mongoose.model("user", userSchema);

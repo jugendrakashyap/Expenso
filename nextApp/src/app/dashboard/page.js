@@ -56,7 +56,11 @@ export default function OverviewPage() {
     // 3. Fetch Activity Logs
     const fetchLogs = async () => {
       try {
-        const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/activity-logs`);
+        const token = session?.appToken || session?.accessToken || localStorage.getItem('token');
+        if (!token) return;
+        const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/activity-logs`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         if (res.data?.success && Array.isArray(res.data.data)) {
           setActivityLogs(res.data.data);
         }

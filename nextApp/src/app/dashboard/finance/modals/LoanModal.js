@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import { X } from 'lucide-react';
-import { LOAN_CATEGORIES, LOAN_PRESETS, calculateEmi, formatINR, toInputDate } from '../constants';
+import { LOAN_CATEGORIES, LOAN_PRESETS, calculateEmi, formatINR, parseNoteData, toInputDate } from '../constants';
 
 const inputCls =
   'w-full border border-border bg-input-bg text-text rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500';
@@ -26,6 +26,8 @@ export default function LoanModal({ loan, defaultLender = '', onClose, onSuccess
   const [generateSchedule, setGenerateSchedule] = useState(!isEditing);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  const noteData = useMemo(() => parseNoteData(loan?.notes), [loan?.notes]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -72,7 +74,7 @@ export default function LoanModal({ loan, defaultLender = '', onClose, onSuccess
         emiAmount: Number(customEmi) > 0 ? Number(customEmi) : preview.autoEmi,
         startDate,
         status,
-        notes,
+        ...(!isEditing ? { notes } : {}),
         generateSchedule: !isEditing && generateSchedule,
       };
 
@@ -133,111 +135,216 @@ export default function LoanModal({ loan, defaultLender = '', onClose, onSuccess
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-text-muted">Loan Name *</label>
-              <input
-                className={inputCls}
-                type="text"
-                placeholder="e.g. Student Loan"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-              />
-            </div>
+          {/* Read-only Additional Details (from Notes) when editing */}
+          {isEditing && (noteData.fields.length > 0 || noteData.groups.length > 0) && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                  Additional Details
+                </p>
+              </div>
 
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-text-muted">Lender / Bank</label>
-              <input
-                className={inputCls}
-                type="text"
-                placeholder="e.g. SBI, TVS Credit"
-                value={lender}
-                onChange={(e) => setLender(e.target.value)}
-              />
-            </div>
+              {noteData.fields.length > 0 && (
+                <div className="rounded-xl border border-border overflow-hidden">
+                  <table className="w-full text-xs text-left">
+                    <tbody className="divide-y divide-border">
+                      {noteData.fields.map((item, i) => (
+                        <tr key={i} className="align-top">
+                          <td className="px-4 py-2.5 w-2/5 sm:w-48 text-text-muted font-medium bg-surface-muted/50 border-r border-border/60">
+                            {item.label}
+                          </td>
+                          <td className="px-3.5 py-2.5 text-text font-semibold bg-surface break-words">
+                            <span>{item.value}</span>
+                            {item.subItems.length > 0 && (
+                              <div className="flex flex-wrap gap-1.5 mt-1.5">
+                                {item.subItems.map((sub, si) => (
+                                  <span
+                                    key={si}
+                                    className="px-2 py-0.5 rounded-full text-[11px] font-medium border border-border bg-surface-muted text-text"
+                                  >
+                                    {sub}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
 
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-text-muted">Category</label>
-              <select className={inputCls} value={category} onChange={(e) => setCategory(e.target.value)}>
-                {LOAN_CATEGORIES.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-text-muted">Principal Amount (₹) *</label>
-              <input
-                className={inputCls}
-                type="number"
-                min="1"
-                step="any"
-                placeholder="e.g. 100000"
-                value={principal}
-                onChange={(e) => setPrincipal(e.target.value)}
-                required
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-text-muted">Interest Rate (% / year)</label>
-              <input
-                className={inputCls}
-                type="number"
-                min="0"
-                step="0.01"
-                placeholder="e.g. 10.5"
-                value={interestRate}
-                onChange={(e) => setInterestRate(e.target.value)}
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-text-muted">Tenure (Months)</label>
-              <input
-                className={inputCls}
-                type="number"
-                min="1"
-                placeholder="12"
-                value={tenureMonths}
-                onChange={(e) => setTenureMonths(e.target.value)}
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-text-muted">Start Date</label>
-              <input
-                className={inputCls}
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-text-muted">Custom Monthly EMI (Optional)</label>
-              <input
-                className={inputCls}
-                type="number"
-                min="0"
-                step="any"
-                placeholder={preview.autoEmi > 0 ? `Auto: ₹${Math.round(preview.autoEmi)}` : 'Auto-calculated'}
-                value={customEmi}
-                onChange={(e) => setCustomEmi(e.target.value)}
-              />
-            </div>
-          </div>
-
-          {isEditing && (
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-text-muted">Status</label>
-              <select className={inputCls} value={status} onChange={(e) => setStatus(e.target.value)}>
-                <option value="Active">Active</option>
-                <option value="Closed">Closed</option>
-              </select>
+              {noteData.groups.map((group) => (
+                <div key={group.title} className="space-y-1.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                    {group.title}
+                  </p>
+                  <div className="rounded-xl border border-border divide-y divide-border overflow-hidden bg-surface">
+                    {group.items.map((item, i) => (
+                      <div key={i} className="px-4 py-2.5 flex items-center gap-2.5 text-xs text-text font-medium">
+                        <span className="w-1.5 h-1.5 rounded-full bg-text-muted shrink-0" />
+                        <span>{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           )}
+
+          {isEditing && (
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+              Editable Loan Terms
+            </p>
+          )}
+
+          <div className="rounded-xl border border-border overflow-hidden">
+            <table className="w-full text-xs text-left">
+              <tbody className="divide-y divide-border">
+                {[
+                  {
+                    label: 'Loan Name *',
+                    field: (
+                      <input
+                        className={inputCls}
+                        type="text"
+                        placeholder="e.g. Student Loan"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        required
+                      />
+                    ),
+                  },
+                  {
+                    label: 'Lender / Bank',
+                    field: (
+                      <input
+                        className={inputCls}
+                        type="text"
+                        placeholder="e.g. SBI, TVS Credit"
+                        value={lender}
+                        onChange={(e) => setLender(e.target.value)}
+                      />
+                    ),
+                  },
+                  {
+                    label: 'Category',
+                    field: (
+                      <select className={inputCls} value={category} onChange={(e) => setCategory(e.target.value)}>
+                        {LOAN_CATEGORIES.map((c) => (
+                          <option key={c} value={c}>{c}</option>
+                        ))}
+                      </select>
+                    ),
+                  },
+                  {
+                    label: 'Principal Amount (₹) *',
+                    field: (
+                      <input
+                        className={inputCls}
+                        type="number"
+                        min="1"
+                        step="any"
+                        placeholder="e.g. 100000"
+                        value={principal}
+                        onChange={(e) => setPrincipal(e.target.value)}
+                        required
+                      />
+                    ),
+                  },
+                  {
+                    label: 'Interest Rate (% / year)',
+                    field: (
+                      <input
+                        className={inputCls}
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        placeholder="e.g. 10.5"
+                        value={interestRate}
+                        onChange={(e) => setInterestRate(e.target.value)}
+                      />
+                    ),
+                  },
+                  {
+                    label: 'Tenure (Months)',
+                    field: (
+                      <input
+                        className={inputCls}
+                        type="number"
+                        min="1"
+                        placeholder="12"
+                        value={tenureMonths}
+                        onChange={(e) => setTenureMonths(e.target.value)}
+                      />
+                    ),
+                  },
+                  {
+                    label: 'Start Date',
+                    field: (
+                      <input
+                        className={inputCls}
+                        type="date"
+                        value={startDate}
+                        onChange={(e) => setStartDate(e.target.value)}
+                      />
+                    ),
+                  },
+                  {
+                    label: 'Custom Monthly EMI',
+                    field: (
+                      <input
+                        className={inputCls}
+                        type="number"
+                        min="0"
+                        step="any"
+                        placeholder={preview.autoEmi > 0 ? `Auto: ₹${Math.round(preview.autoEmi)}` : 'Auto-calculated'}
+                        value={customEmi}
+                        onChange={(e) => setCustomEmi(e.target.value)}
+                      />
+                    ),
+                  },
+                  ...(isEditing
+                    ? [
+                        {
+                          label: 'Status',
+                          field: (
+                            <select className={inputCls} value={status} onChange={(e) => setStatus(e.target.value)}>
+                              <option value="Active">Active</option>
+                              <option value="Closed">Closed</option>
+                            </select>
+                          ),
+                        },
+                      ]
+                    : []),
+                  ...(!isEditing
+                    ? [
+                        {
+                          label: 'Notes',
+                          field: (
+                            <textarea
+                              className={`${inputCls} resize-y`}
+                              rows={3}
+                              placeholder="Account number, moratorium info, or reminders..."
+                              value={notes}
+                              onChange={(e) => setNotes(e.target.value)}
+                            />
+                          ),
+                        },
+                      ]
+                    : []),
+                ].map((row) => (
+                  <tr key={row.label} className="align-middle">
+                    <td className="px-4 py-2.5 w-2/5 sm:w-48 text-text-muted font-medium bg-surface-muted/40 border-r border-border/60">
+                      {row.label}
+                    </td>
+                    <td className="px-3 py-2">{row.field}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
           {/* Live EMI Preview */}
           <div className="grid grid-cols-3 gap-2 p-3.5 rounded-xl border border-border bg-surface-muted">
@@ -268,17 +375,6 @@ export default function LoanModal({ loan, defaultLender = '', onClose, onSuccess
               <span>Auto-generate {Math.max(1, Math.round(Number(tenureMonths) || 1))} monthly EMI installments</span>
             </label>
           )}
-
-          <div className="space-y-1">
-            <label className="text-xs font-medium text-text-muted">Notes</label>
-            <textarea
-              className={`${inputCls} resize-none`}
-              rows={2}
-              placeholder="Account number, moratorium info, or reminders..."
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-            />
-          </div>
 
           {error && (
             <p className="text-xs font-medium text-red-500 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">

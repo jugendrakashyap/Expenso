@@ -1,5 +1,6 @@
 const Loan = require("../models/loanSchema");
 const Installment = require("../models/Installment");
+const { requireSecurityPin } = require("./securityPinController");
 
 function round2(value) {
   return Math.round((Number(value) || 0) * 100) / 100;
@@ -58,7 +59,7 @@ function buildSchedule({ userEmail, loanId, principal, annualRate, tenureMonths,
 const getLoans = async (req, res) => {
   try {
     const userEmail = req.user.email;
-    const loans = await Loan.find({ userEmail }).sort({ createdAt: -1 }).lean();
+    const loans = await Loan.find({ userEmail }).sort({ startDate: -1, createdAt: 1 }).lean();
     const loanIds = loans.map((l) => l._id);
     const installments = await Installment.find({
       $or: [{ loanId: { $in: loanIds } }, { userEmail }],
@@ -228,6 +229,8 @@ const updateLoan = async (req, res) => {
 
 const deleteLoan = async (req, res) => {
   try {
+    const allowed = await requireSecurityPin(req, res);
+    if (!allowed) return;
     const userEmail = req.user.email;
     const { id } = req.params;
     const deleted = await Loan.findOneAndDelete({ _id: id, userEmail });
@@ -311,6 +314,8 @@ const updateInstallment = async (req, res) => {
 
 const deleteInstallment = async (req, res) => {
   try {
+    const allowed = await requireSecurityPin(req, res);
+    if (!allowed) return;
     const userEmail = req.user.email;
     const { id } = req.params;
     const existing = await Installment.findById(id);

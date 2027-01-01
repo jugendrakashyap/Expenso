@@ -58,6 +58,7 @@ export function getLenderKey(loan) {
   if (!raw) return 'Other';
   if (/mpokket/i.test(raw)) return 'mPokket';
   if (/axis/i.test(raw)) return 'Axis Bank';
+  if (/union\s*bank/i.test(raw)) return 'Union Bank';
   if (/tvs/i.test(raw)) return 'TVS Credit';
   return raw;
 }
@@ -70,7 +71,12 @@ export function groupLoansByLender(loans = []) {
     map.get(key).push(loan);
   });
 
-  return Array.from(map.entries()).map(([lender, items]) => {
+  return Array.from(map.entries()).map(([lender, rawItems]) => {
+    const items = [...rawItems].sort((a, b) => {
+      const dateDiff = new Date(b.startDate || b.createdAt) - new Date(a.startDate || a.createdAt);
+      if (dateDiff !== 0) return dateDiff;
+      return new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
+    });
     const active = items.filter((l) => l.status !== 'Closed');
     const totalBorrowed = items.reduce((s, l) => s + (Number(l.principal) || 0), 0);
     const principalPaid = items.reduce((s, l) => s + (Number(l.stats?.principalPaid) || 0), 0);
@@ -104,7 +110,71 @@ export function groupLoansByLender(loans = []) {
       repaidPct,
       nextDue,
     };
-  }).sort((a, b) => b.remainingBalance - a.remainingBalance || a.lender.localeCompare(b.lender));
+  }).sort((a, b) => {
+    const order = ['mPokket', 'Axis Bank', 'Union Bank'];
+    const idxA = order.indexOf(a.lender);
+    const idxB = order.indexOf(b.lender);
+    const rankA = idxA === -1 ? order.length : idxA;
+    const rankB = idxB === -1 ? order.length : idxB;
+    if (rankA !== rankB) return rankA - rankB;
+    return b.remainingBalance - a.remainingBalance || a.lender.localeCompare(b.lender);
+  });
+}
+
+export function parseNoteData(notes) {
+  if (!notes) return { fields: [], groups: [] };
+  const fields = [];
+  const groups = [];
+
+  String(notes)
+    .split('•')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .forEach((section) => {
+      const parts = section
+        .split('|')
+        .map((p) => p.trim())
+        .filter(Boolean);
+
+      if (parts.length === 0) return;
+
+      const firstColon = parts[0].indexOf(':');
+      const hasGroupHeader =
+        parts.length > 1 &&
+        firstColon > 0 &&
+        firstColon < 30 &&
+        parts.slice(1).every((p) => !/^[A-Za-z0-9/().\s-]{1,28}:/.test(p));
+
+      if (hasGroupHeader) {
+        const title = parts[0].slice(0, firstColon).trim();
+        const firstVal = parts[0].slice(firstColon + 1).trim();
+        const items = [firstVal, ...parts.slice(1)].filter(Boolean);
+        groups.push({ title, items });
+        return;
+      }
+
+      parts.forEach((part) => {
+        const idx = part.indexOf(':');
+        if (idx > 0 && idx < 30) {
+          const label = part.slice(0, idx).trim();
+          const rawValue = part.slice(idx + 1).trim();
+          const parenMatch = rawValue.match(/^([^()]+?)\s*\(([^()]+,[^()]+)\)$/);
+          if (parenMatch) {
+            fields.push({
+              label,
+              value: parenMatch[1].trim(),
+              subItems: parenMatch[2].split(',').map((x) => x.trim()).filter(Boolean),
+            });
+          } else {
+            fields.push({ label, value: rawValue, subItems: [] });
+          }
+        } else {
+          fields.push({ label: 'Vehicle / Note', value: part, subItems: [] });
+        }
+      });
+    });
+
+  return { fields, groups };
 }
 
 export function getAuthHeaders(session) {

@@ -29,6 +29,12 @@ const {
     updateInstallment,
     deleteInstallment,
 } = require("../controller/loanController");
+const {
+    getPinStatus,
+    setupPin,
+    verifyPin,
+    removePin,
+} = require("../controller/securityPinController");
 
 route.get("/", home);
 route.post("/auth/signup", signup);
@@ -46,8 +52,8 @@ route.post("/update-entry", authMiddleware, updateEntry);
 route.post("/delete", authMiddleware, deleteEntry);
 route.get('/entries', authMiddleware, getEntries);
 
-route.post("/add-installment", addInstallment);
-route.get("/installments", getInstallments);
+route.post("/add-installment", authMiddleware, addInstallment);
+route.get("/installments", authMiddleware, getInstallments);
 
 // Loans & Installments
 route.get("/loans", authMiddleware, getLoans);
@@ -58,17 +64,23 @@ route.post("/loans/:id/installments", authMiddleware, addLoanInstallment);
 route.put("/installments/:id", authMiddleware, updateInstallment);
 route.delete("/installments/:id", authMiddleware, deleteInstallment);
 
+// Security PIN (App-wide destructive action verification)
+route.get("/security-pin/status", authMiddleware, getPinStatus);
+route.post("/security-pin/setup", authMiddleware, setupPin);
+route.post("/security-pin/verify", authMiddleware, verifyPin);
+route.delete("/security-pin", authMiddleware, removePin);
+
 route.post("/contact", authMiddleware, addContact);
 route.get("/contacts", authMiddleware, getContacts);
 
-route.post("/timetable", saveTimetable);
-route.get("/timetables", getTimetables);
-route.get("/activity-logs", fetchActivityLogs);
+route.post("/timetable", authMiddleware, saveTimetable);
+route.get("/timetables", authMiddleware, getTimetables);
+route.get("/activity-logs", authMiddleware, fetchActivityLogs);
 
-route.get("/notes", getNotes);
-route.post("/note", addNote);
-route.put("/note/:id", updateNote);
-route.delete("/note/:id", deleteNote);
+route.get("/notes", authMiddleware, getNotes);
+route.post("/note", authMiddleware, addNote);
+route.put("/note/:id", authMiddleware, updateNote);
+route.delete("/note/:id", authMiddleware, deleteNote);
 
 // GitHub Integrations
 route.get("/github/config", authMiddleware, getGithubConfig);

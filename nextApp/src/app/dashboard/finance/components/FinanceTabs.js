@@ -6,8 +6,8 @@ import { LayoutGrid, Landmark, Wallet } from 'lucide-react';
 
 const TABS = [
   { label: 'Overview', href: '/dashboard/finance', icon: LayoutGrid },
-  { label: 'Loans', href: '/dashboard/finance/loans', icon: Landmark },
   { label: 'Budget', href: '/dashboard/finance/budget', icon: Wallet },
+  { label: 'Loans', href: '/dashboard/finance/loans', icon: Landmark },
 ];
 
 export default function FinanceTabs() {

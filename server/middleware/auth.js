@@ -15,7 +15,7 @@ const authMiddleware = (req, res, next) => {
             return res.status(401).json({ message: 'Invalid token: missing user id. Please login again.' });
         next();
     } catch (err) {
-        console.error('JWT verify error:', err.message, '| token prefix:', token?.slice(0, 20));
+        console.error('JWT verify error:', err.message);
         return res.status(401).json({ message: 'Invalid or expired token. Please login again.' });
     }
 };

@@ -318,6 +318,7 @@ export default function FinancePage() {
       {scheduleLoan && (
         <InstallmentScheduleModal
           loan={scheduleLoan}
+          initialTab="schedule"
           getHeaders={getHeaders}
           onClose={() => setScheduleLoanId(null)}
           onUpdated={fetchAll}
