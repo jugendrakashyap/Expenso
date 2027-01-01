@@ -1,15 +1,23 @@
 const mongoose = require("mongoose");
 
 const installmentSchema = new mongoose.Schema({
-    installmentNo: {type: Number},
-    dueDate: {type: Date},
-    EMI: {type: Number},
-    principle: {type: Number},
-    interest: {type: Number},
-    balance: {type: Number},
-    remark: {type: String}
-});
+    userEmail: { type: String, index: true },
+    loanId: { type: mongoose.Schema.Types.ObjectId, ref: "loan", index: true },
+    installmentNo: { type: Number },
+    dueDate: { type: Date },
+    EMI: { type: Number },
+    principle: { type: Number },
+    interest: { type: Number },
+    balance: { type: Number },
+    status: {
+        type: String,
+        enum: ["Pending", "Paid", "Overdue"],
+        default: "Pending",
+    },
+    paidDate: { type: Date },
+    remark: { type: String }
+}, { timestamps: true });
 
-const installment = new mongoose.model("installment", installmentSchema);
+const installment = mongoose.model("installment", installmentSchema);
 
 module.exports = installment;

@@ -20,6 +20,15 @@ const {
     disconnectWhatsapp,
     sendTestAlert,
 } = require("../controller/whatsappController");
+const {
+    getLoans,
+    createLoan,
+    updateLoan,
+    deleteLoan,
+    addLoanInstallment,
+    updateInstallment,
+    deleteInstallment,
+} = require("../controller/loanController");
 
 route.get("/", home);
 route.post("/auth/signup", signup);
@@ -39,6 +48,15 @@ route.get('/entries', authMiddleware, getEntries);
 
 route.post("/add-installment", addInstallment);
 route.get("/installments", getInstallments);
+
+// Loans & Installments
+route.get("/loans", authMiddleware, getLoans);
+route.post("/loans", authMiddleware, createLoan);
+route.put("/loans/:id", authMiddleware, updateLoan);
+route.delete("/loans/:id", authMiddleware, deleteLoan);
+route.post("/loans/:id/installments", authMiddleware, addLoanInstallment);
+route.put("/installments/:id", authMiddleware, updateInstallment);
+route.delete("/installments/:id", authMiddleware, deleteInstallment);
 
 route.post("/contact", authMiddleware, addContact);
 route.get("/contacts", authMiddleware, getContacts);
