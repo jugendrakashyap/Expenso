@@ -19,6 +19,8 @@ const {
     saveWhatsappConfig,
     disconnectWhatsapp,
     sendTestAlert,
+    previewEmiAlerts,
+    sendEmiAlertsNow,
 } = require("../controller/whatsappController");
 const {
     getLoans,
@@ -95,5 +97,7 @@ route.get("/whatsapp/config", authMiddleware, getWhatsappConfig);
 route.post("/whatsapp/config", authMiddleware, saveWhatsappConfig);
 route.post("/whatsapp/disconnect", authMiddleware, disconnectWhatsapp);
 route.post("/whatsapp/send-test-alert", authMiddleware, sendTestAlert);
+route.get("/whatsapp/emi-alerts/preview", authMiddleware, previewEmiAlerts);
+route.post("/whatsapp/send-emi-alerts", authMiddleware, sendEmiAlertsNow);
 
 module.exports = route;

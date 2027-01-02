@@ -6,8 +6,10 @@ const https = require("https");
 
 const connectDb = require("../config/db")
 const route = require("../routes/routes");
+const { startEmiAlertScheduler } = require("../services/whatsappAgent");
 
 connectDb();
+startEmiAlertScheduler();
 
 app.use(express.json());
 // app.use(bodyParser.json());

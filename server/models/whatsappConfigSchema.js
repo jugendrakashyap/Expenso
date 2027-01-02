@@ -28,6 +28,19 @@ const whatsappConfigSchema = new mongoose.Schema({
     type: Boolean,
     default: true,
   },
+  notifyEmiAlerts: {
+    type: Boolean,
+    default: true,
+  },
+  callmebotApiKey: {
+    type: String,
+    default: '',
+    trim: true,
+  },
+  lastEmiCheckAt: {
+    type: Date,
+    default: null,
+  },
   connectedAt: {
     type: Date,
     default: Date.now,

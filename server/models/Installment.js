@@ -15,6 +15,7 @@ const installmentSchema = new mongoose.Schema({
         default: "Pending",
     },
     paidDate: { type: Date },
+    alertedStages: { type: [String], default: [] },
     remark: { type: String }
 }, { timestamps: true });
 

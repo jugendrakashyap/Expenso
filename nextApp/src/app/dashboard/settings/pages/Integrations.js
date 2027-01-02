@@ -16,16 +16,45 @@ export default function Integrations() {
 
   // WhatsApp State
   const [whatsappPhone, setWhatsappPhone] = useState('');
+  const [callmebotApiKey, setCallmebotApiKey] = useState('');
+  const [hasApiKey, setHasApiKey] = useState(false);
   const [isWhatsappConnected, setIsWhatsappConnected] = useState(false);
   const [notifyExpenses, setNotifyExpenses] = useState(true);
   const [notifyReminders, setNotifyReminders] = useState(true);
   const [notifyBudgetAlerts, setNotifyBudgetAlerts] = useState(true);
+  const [notifyEmiAlerts, setNotifyEmiAlerts] = useState(true);
+  const [lastEmiCheckAt, setLastEmiCheckAt] = useState(null);
   const [showWhatsappModal, setShowWhatsappModal] = useState(false);
   const [savingWhatsapp, setSavingWhatsapp] = useState(false);
   const [whatsappSuccessMsg, setWhatsappSuccessMsg] = useState('');
+  const [whatsappSaveError, setWhatsappSaveError] = useState('');
   const [sendingTestAlert, setSendingTestAlert] = useState(false);
   const [testAlertDetails, setTestAlertDetails] = useState(null);
   const [testAlertError, setTestAlertError] = useState('');
+  const [emiAlerts, setEmiAlerts] = useState([]);
+  const [loadingEmiAlerts, setLoadingEmiAlerts] = useState(false);
+  const [sendingEmiAlerts, setSendingEmiAlerts] = useState(false);
+  const [emiAlertResult, setEmiAlertResult] = useState(null);
+  const [emiAlertError, setEmiAlertError] = useState('');
+
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+
+  const loadEmiAlertPreview = async () => {
+    setLoadingEmiAlerts(true);
+    try {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      const res = await fetch(`${apiBase}/whatsapp/emi-alerts/preview`, { headers });
+      if (res.ok) {
+        const data = await res.json();
+        setEmiAlerts(Array.isArray(data.alerts) ? data.alerts : []);
+      }
+    } catch (e) {
+      setEmiAlerts([]);
+    } finally {
+      setLoadingEmiAlerts(false);
+    }
+  };
 
   // Fetch GitHub & WhatsApp configuration
   const loadConfig = async () => {
@@ -49,20 +78,30 @@ export default function Integrations() {
     try {
       const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      const waRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'}/whatsapp/config`, { headers });
+      const waRes = await fetch(`${apiBase}/whatsapp/config`, { headers });
       if (waRes.ok) {
         const waData = await waRes.json();
-        const phone = waData.phoneNumber || (typeof window !== 'undefined' ? localStorage.getItem('expenso_whatsapp_phone') : '') || '';
-        setWhatsappPhone(phone);
-        setIsWhatsappConnected(waData.isConnected || !!phone);
+        const serverConnected = Boolean(waData.isConnected && waData.phoneNumber);
+        const cachedPhone = typeof window !== 'undefined' ? localStorage.getItem('expenso_whatsapp_phone') : '';
+        setWhatsappPhone(serverConnected ? waData.phoneNumber : (waData.phoneNumber || cachedPhone || ''));
+        setIsWhatsappConnected(serverConnected);
+        setHasApiKey(Boolean(waData.hasApiKey));
+        setLastEmiCheckAt(waData.lastEmiCheckAt || null);
         if (typeof waData.notifyExpenses === 'boolean') setNotifyExpenses(waData.notifyExpenses);
         if (typeof waData.notifyReminders === 'boolean') setNotifyReminders(waData.notifyReminders);
         if (typeof waData.notifyBudgetAlerts === 'boolean') setNotifyBudgetAlerts(waData.notifyBudgetAlerts);
+        if (typeof waData.notifyEmiAlerts === 'boolean') setNotifyEmiAlerts(waData.notifyEmiAlerts);
+        if (serverConnected && typeof window !== 'undefined') {
+          localStorage.setItem('expenso_whatsapp_phone', waData.phoneNumber);
+        } else if (!serverConnected && typeof window !== 'undefined') {
+          localStorage.removeItem('expenso_whatsapp_phone');
+        }
+        loadEmiAlertPreview();
       }
     } catch (e) {
       const localWaPhone = typeof window !== 'undefined' ? localStorage.getItem('expenso_whatsapp_phone') : '';
       setWhatsappPhone(localWaPhone || '');
-      setIsWhatsappConnected(!!localWaPhone);
+      setIsWhatsappConnected(false);
     }
   };
 
@@ -137,12 +176,10 @@ export default function Integrations() {
     e.preventDefault();
     setSavingWhatsapp(true);
     setWhatsappSuccessMsg('');
+    setWhatsappSaveError('');
 
     const trimmedPhone = whatsappPhone.trim();
-
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('expenso_whatsapp_phone', trimmedPhone);
-    }
+    const trimmedKey = callmebotApiKey.trim();
 
     try {
       const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
@@ -150,26 +187,46 @@ export default function Integrations() {
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       };
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'}/whatsapp/config`, {
+      const payload = {
+        phoneNumber: trimmedPhone,
+        notifyExpenses,
+        notifyReminders,
+        notifyBudgetAlerts,
+        notifyEmiAlerts,
+      };
+      if (trimmedKey) {
+        payload.callmebotApiKey = trimmedKey;
+      }
+
+      const res = await fetch(`${apiBase}/whatsapp/config`, {
         method: 'POST',
         headers,
-        body: JSON.stringify({
-          phoneNumber: trimmedPhone,
-          notifyExpenses,
-          notifyReminders,
-          notifyBudgetAlerts,
-        }),
-      }).catch(() => {});
-    } catch (err) {}
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.message || 'Failed to save WhatsApp configuration');
+      }
 
-    setWhatsappSuccessMsg('WhatsApp integration updated!');
-    setIsWhatsappConnected(true);
-    setTimeout(() => {
-      setShowWhatsappModal(false);
-      setWhatsappSuccessMsg('');
-      loadConfig();
-    }, 800);
-    setSavingWhatsapp(false);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('expenso_whatsapp_phone', trimmedPhone);
+      }
+      setCallmebotApiKey('');
+      setHasApiKey(Boolean(data.config?.hasApiKey || trimmedKey || hasApiKey));
+      setIsWhatsappConnected(true);
+      setTestAlertError('');
+      setEmiAlertError('');
+      setWhatsappSuccessMsg('WhatsApp integration updated!');
+      setTimeout(() => {
+        setShowWhatsappModal(false);
+        setWhatsappSuccessMsg('');
+        loadConfig();
+      }, 800);
+    } catch (err) {
+      setWhatsappSaveError(err.message || 'Could not save WhatsApp configuration');
+    } finally {
+      setSavingWhatsapp(false);
+    }
   };
 
   const handleDisconnectWhatsapp = async () => {
@@ -183,19 +240,57 @@ export default function Integrations() {
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       };
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'}/whatsapp/disconnect`, {
+      await fetch(`${apiBase}/whatsapp/disconnect`, {
         method: 'POST',
         headers,
       }).catch(() => {});
     } catch (e) {}
 
     setWhatsappPhone('');
+    setCallmebotApiKey('');
+    setHasApiKey(false);
+    setLastEmiCheckAt(null);
+    setEmiAlerts([]);
+    setEmiAlertResult(null);
+    setEmiAlertError('');
     setIsWhatsappConnected(false);
     setShowWhatsappModal(false);
   };
 
   const handleSendTestAlert = async () => {
     setSendingTestAlert(true);
+    setTestAlertError('');
+    setTestAlertDetails(null);
+    setEmiAlertError('');
+    setEmiAlertResult(null);
+
+    try {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+      const headers = {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      };
+      const res = await fetch(`${apiBase}/whatsapp/send-test-alert`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ alertType: 'EMI Alert Agent Test' }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || 'Failed to send test alert');
+      }
+      setTestAlertDetails({ ...data.details, statusMessage: data.message });
+    } catch (err) {
+      setTestAlertError(err.message || 'Error sending test alert');
+    } finally {
+      setSendingTestAlert(false);
+    }
+  };
+
+  const handleSendEmiAlerts = async (force = false) => {
+    setSendingEmiAlerts(true);
+    setEmiAlertError('');
+    setEmiAlertResult(null);
     setTestAlertError('');
     setTestAlertDetails(null);
 
@@ -205,20 +300,22 @@ export default function Integrations() {
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       };
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'}/whatsapp/send-test-alert`, {
+      const res = await fetch(`${apiBase}/whatsapp/send-emi-alerts`, {
         method: 'POST',
         headers,
-        body: JSON.stringify({ alertType: 'Budget & Daily Expense Alert' }),
+        body: JSON.stringify({ force }),
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || 'Failed to send test alert');
+        throw new Error(data.message || 'Failed to check/send EMI alerts');
       }
-      setTestAlertDetails(data.details);
+      setEmiAlertResult(data);
+      loadEmiAlertPreview();
+      loadConfig();
     } catch (err) {
-      setTestAlertError(err.message || 'Error sending test alert');
+      setEmiAlertError(err.message || 'Error sending EMI alerts');
     } finally {
-      setSendingTestAlert(false);
+      setSendingEmiAlerts(false);
     }
   };
 
@@ -316,28 +413,50 @@ export default function Integrations() {
               </svg>
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h4 className="font-semibold text-base">WhatsApp Notification Bot</h4>
+              <div className="flex flex-wrap items-center gap-2">
+                <h4 className="font-semibold text-base">WhatsApp EMI Alert Agent</h4>
                 {isWhatsappConnected && (
                   <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono">
                     {whatsappPhone}
                   </span>
                 )}
+                {isWhatsappConnected && (
+                  <span
+                    className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                      hasApiKey
+                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                        : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+                    }`}
+                  >
+                    {hasApiKey ? 'CallMeBot Active' : 'API Key Needed'}
+                  </span>
+                )}
               </div>
               <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                Send & receive daily expense alerts, budget warnings, and transaction receipts directly on WhatsApp.
+                Automated WhatsApp alerts via CallMeBot — 3 days before due date and on the due date at 9:00 AM IST.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 self-end sm:self-auto shrink-0">
+          <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto shrink-0">
             {isWhatsappConnected ? (
               <>
                 <button
                   type="button"
+                  onClick={() => handleSendEmiAlerts(false)}
+                  disabled={sendingEmiAlerts}
+                  className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20 transition-all cursor-pointer flex items-center gap-1.5"
+                  title="Check pending EMIs due today or in 3 days and send alert"
+                >
+                  {sendingEmiAlerts ? <RefreshCw size={12} className="animate-spin" /> : <Send size={12} />}
+                  <span>{sendingEmiAlerts ? 'Checking...' : 'Check EMIs'}</span>
+                </button>
+                <button
+                  type="button"
                   onClick={handleSendTestAlert}
                   disabled={sendingTestAlert}
-                  className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20 transition-all cursor-pointer flex items-center gap-1.5"
+                  className="text-xs font-semibold px-3 py-1.5 rounded-lg border hover:opacity-80 transition-all cursor-pointer flex items-center gap-1.5"
+                  style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text)' }}
                   title="Send a test notification alert"
                 >
                   {sendingTestAlert ? <RefreshCw size={12} className="animate-spin" /> : <Bell size={12} />}
@@ -345,7 +464,10 @@ export default function Integrations() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setShowWhatsappModal(true)}
+                  onClick={() => {
+                    setWhatsappSaveError('');
+                    setShowWhatsappModal(true);
+                  }}
                   className="text-xs font-semibold px-3.5 py-1.5 rounded-full border cursor-pointer hover:opacity-80 transition-opacity flex items-center gap-1.5"
                   style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text)' }}
                   title="Manage WhatsApp settings"
@@ -357,7 +479,10 @@ export default function Integrations() {
             ) : (
               <button
                 type="button"
-                onClick={() => setShowWhatsappModal(true)}
+                onClick={() => {
+                  setWhatsappSaveError('');
+                  setShowWhatsappModal(true);
+                }}
                 className="px-5 py-2 text-xs font-semibold rounded-lg hover:opacity-80 transition-opacity cursor-pointer shadow-xs bg-emerald-600 text-white"
               >
                 Connect
@@ -366,12 +491,144 @@ export default function Integrations() {
           </div>
         </div>
 
+        {(isWhatsappConnected || emiAlerts.length > 0) && (
+          <div className="p-4 rounded-xl border text-xs space-y-3" style={cardStyle}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Bell size={14} className="text-emerald-500" />
+                <span className="font-semibold">Incoming EMI Alerts (3d & Due Date)</span>
+                <span className="text-[10px] px-2 py-0.5 rounded-full border" style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text-muted)' }}>
+                  {!isWhatsappConnected ? 'Connect WhatsApp to send' : notifyEmiAlerts ? 'Auto 9:00 AM IST' : 'Paused'}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                {lastEmiCheckAt && (
+                  <span>
+                    Last checked:{' '}
+                    {new Date(lastEmiCheckAt).toLocaleString('en-IN', {
+                      day: '2-digit',
+                      month: 'short',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </span>
+                )}
+                {isWhatsappConnected && emiAlerts.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => handleSendEmiAlerts(true)}
+                    disabled={sendingEmiAlerts}
+                    className="px-2.5 py-1 rounded-md border border-emerald-500/30 text-emerald-500 hover:bg-emerald-500/10 cursor-pointer font-semibold"
+                  >
+                    Resend
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {loadingEmiAlerts ? (
+              <div className="text-[11px] opacity-60 flex items-center gap-1.5">
+                <RefreshCw size={11} className="animate-spin" />
+                <span>Checking upcoming EMIs...</span>
+              </div>
+            ) : emiAlerts.length === 0 ? (
+              <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                No pending EMIs due today or in 3 days.
+                {!hasApiKey && ' Add your CallMeBot API key in settings to enable automatic WhatsApp delivery.'}
+              </p>
+            ) : (
+              <div className="space-y-1.5">
+                {emiAlerts.map((item) => (
+                  <div
+                    key={`${item.installmentId}-${item.stage}`}
+                    className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg border"
+                    style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                          item.stage === '0d'
+                            ? 'bg-red-500/15 text-red-400 border border-red-500/30'
+                            : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                        }`}
+                      >
+                        {item.stage === '0d' ? 'Due Today' : 'In 3 Days'}
+                      </span>
+                      <span className="font-semibold">{item.loanName}</span>
+                      <span className="opacity-60">#{item.installmentNo}</span>
+                      {item.alreadyAlerted && (
+                        <span className="text-[10px] text-emerald-500 font-medium">Sent</span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-3 font-mono text-[11px]">
+                      <span>₹{Math.round(Number(item.EMI) || 0).toLocaleString('en-IN')}</span>
+                      <span style={{ color: 'var(--text-muted)' }}>
+                        {new Date(item.dueDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {emiAlertResult && (
+          <div
+            className={`p-4 rounded-xl border text-xs space-y-2 ${
+              emiAlertResult.sent
+                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+                : 'border-amber-500/30 bg-amber-500/10 text-amber-400'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
+              <div className="flex items-center gap-1.5">
+                {emiAlertResult.sent ? <Check size={14} /> : <Bell size={14} />}
+                <span>{emiAlertResult.message}</span>
+              </div>
+              {emiAlertResult.details?.waUrl && (
+                <a
+                  href={emiAlertResult.details.waUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2.5 py-1 rounded-md bg-emerald-600 text-white flex items-center gap-1 hover:bg-emerald-500 transition-colors"
+                >
+                  <span>Open in WhatsApp</span>
+                  <ExternalLink size={12} />
+                </a>
+              )}
+            </div>
+            {emiAlertResult.details?.messageText && (
+              <pre className="p-2.5 rounded-lg bg-black/20 font-mono text-[11px] whitespace-pre-wrap">
+                {emiAlertResult.details.messageText}
+              </pre>
+            )}
+          </div>
+        )}
+
+        {emiAlertError && (
+          <div className="p-3 rounded-xl border border-red-500/30 bg-red-500/10 text-red-400 text-xs font-semibold">
+            {emiAlertError}
+          </div>
+        )}
+
         {testAlertDetails && (
-          <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-xs space-y-2 text-emerald-400">
-            <div className="flex items-center justify-between font-semibold">
+          <div
+            className={`p-4 rounded-xl border text-xs space-y-2 ${
+              testAlertDetails.sent
+                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+                : 'border-amber-500/30 bg-amber-500/10 text-amber-400'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
               <div className="flex items-center gap-1.5">
                 <Check size={14} />
-                <span>Test Alert Sent to {testAlertDetails.recipient}</span>
+                <span>
+                  {testAlertDetails.statusMessage ||
+                    (testAlertDetails.sent
+                      ? `Test Alert Delivered to ${testAlertDetails.recipient}`
+                      : `Preview Prepared for ${testAlertDetails.recipient}`)}
+                </span>
               </div>
               <a
                 href={testAlertDetails.waUrl}
@@ -383,7 +640,7 @@ export default function Integrations() {
                 <ExternalLink size={12} />
               </a>
             </div>
-            <pre className="p-2.5 rounded-lg bg-black/20 font-mono text-[11px] whitespace-pre-wrap text-emerald-300">
+            <pre className="p-2.5 rounded-lg bg-black/20 font-mono text-[11px] whitespace-pre-wrap">
               {testAlertDetails.messageText}
             </pre>
           </div>
@@ -509,7 +766,7 @@ export default function Integrations() {
       {showWhatsappModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div
-            className="w-full max-w-md p-6 rounded-3xl border shadow-2xl space-y-5 relative"
+            className="w-full max-w-md max-h-[90vh] overflow-y-auto p-6 rounded-3xl border shadow-2xl space-y-5 relative"
             style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text)' }}
           >
             <div className="flex items-center justify-between">
@@ -541,8 +798,44 @@ export default function Integrations() {
                 <p className="text-[11px] opacity-50">Include your country code to receive instant WhatsApp notifications.</p>
               </div>
 
+              <div className="space-y-1.5">
+                <label className="font-semibold flex items-center justify-between">
+                  <span>CallMeBot API Key</span>
+                  <span className="text-[10px] opacity-60 font-normal">
+                    {hasApiKey ? 'Configured' : 'Required for auto-send'}
+                  </span>
+                </label>
+                <input
+                  type="password"
+                  placeholder={hasApiKey ? 'Key saved (leave blank to keep)' : 'Enter CallMeBot API key'}
+                  value={callmebotApiKey}
+                  onChange={(e) => setCallmebotApiKey(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border bg-transparent outline-none font-mono"
+                  style={{ background: 'var(--surface-muted)', borderColor: 'var(--border)', color: 'var(--text)' }}
+                />
+                <div className="p-2.5 rounded-lg border text-[11px] space-y-1" style={{ background: 'var(--surface-muted)', borderColor: 'var(--border)', color: 'var(--text-muted)' }}>
+                  <p className="font-semibold" style={{ color: 'var(--text)' }}>Free 3-step CallMeBot setup:</p>
+                  <p>1. Save <span className="font-mono">+34 644 71 81 99</span> in your phone contacts.</p>
+                  <p>2. Send <span className="font-mono">I allow callmebot to send me messages</span> on WhatsApp.</p>
+                  <p>3. Copy the API key replied by CallMeBot and paste it above.</p>
+                </div>
+              </div>
+
               <div className="space-y-2 pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
                 <span className="font-semibold block">Notification Preferences</span>
+
+                <label className="flex items-center justify-between p-2.5 rounded-xl border cursor-pointer hover:bg-black/5 dark:hover:bg-white/5" style={{ borderColor: 'var(--border)' }}>
+                  <div>
+                    <span className="block font-medium">EMI Alerts (3 days before & due date)</span>
+                    <span className="block text-[10px] opacity-60">Runs daily at 09:00 AM IST via CallMeBot</span>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={notifyEmiAlerts}
+                    onChange={(e) => setNotifyEmiAlerts(e.target.checked)}
+                    className="w-4 h-4 accent-emerald-500 cursor-pointer"
+                  />
+                </label>
 
                 <label className="flex items-center justify-between p-2.5 rounded-xl border cursor-pointer hover:bg-black/5 dark:hover:bg-white/5" style={{ borderColor: 'var(--border)' }}>
                   <span>Daily Expense Summaries</span>
@@ -574,6 +867,12 @@ export default function Integrations() {
                   />
                 </label>
               </div>
+
+              {whatsappSaveError && (
+                <div className="p-3 rounded-xl bg-red-500/10 text-red-400 border border-red-500/30 text-xs font-semibold">
+                  {whatsappSaveError}
+                </div>
+              )}
 
               {whatsappSuccessMsg && (
                 <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-500 text-xs font-semibold flex items-center gap-2">
